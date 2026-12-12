@@ -1,0 +1,87 @@
+package com.bicloglish.core.io
+
+import com.bicloglish.core.model.Entry
+import com.bicloglish.core.model.EntrySource
+import com.bicloglish.core.model.PartOfSpeech
+import com.bicloglish.core.search.TextNormalizer
+
+/**
+ * Reads and writes dictionary entries as tab-separated values with a header row.
+ * Columns are matched by header name, so column order does not matter and extra columns are ignored.
+ * Lines starting with '#' and blank lines are skipped.
+ */
+object TsvDictionaryCodec {
+    const val ID = "id"
+    const val ENGLISH = "english"
+    const val BIKOL = "bikol"
+    const val TAGALOG = "tagalog"
+    const val POS = "pos"
+    const val CATEGORY = "category"
+    const val NOTE = "note"
+    const val EXAMPLE_BIKOL = "example_bikol"
+    const val EXAMPLE_ENGLISH = "example_english"
+
+    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH)
+
+    fun decode(text: String, source: EntrySource = EntrySource.BUILT_IN): List<Entry> {
+        val lines = text.lineSequence()
+            .map { it.trimEnd('\r') }
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .toList()
+        if (lines.isEmpty()) return emptyList()
+
+        val header = lines.first().split('\t').map { it.trim().lowercase() }
+        val col = header.withIndex().associate { (i, name) -> name to i }
+        require(ENGLISH in col && BIKOL in col) { "Dictionary header must contain '$ENGLISH' and '$BIKOL' columns" }
+
+        val usedIds = HashSet<String>()
+        return lines.drop(1).mapNotNull { line ->
+            val cells = line.split('\t')
+            fun cell(name: String): String = col[name]?.let { cells.getOrNull(it) }?.trim().orEmpty()
+
+            val english = cell(ENGLISH)
+            val bikol = cell(BIKOL)
+            if (english.isEmpty() || bikol.isEmpty()) return@mapNotNull null
+
+            val id = uniqueId(cell(ID).ifEmpty { generatedId(source, bikol, english) }, usedIds)
+            Entry(
+                id = id,
+                english = english,
+                bikol = bikol,
+                tagalog = cell(TAGALOG),
+                partOfSpeech = PartOfSpeech.fromKey(cell(POS)),
+                categoryKey = cell(CATEGORY),
+                note = cell(NOTE),
+                exampleBikol = cell(EXAMPLE_BIKOL),
+                exampleEnglish = cell(EXAMPLE_ENGLISH),
+                source = source,
+            )
+        }
+    }
+
+    fun encode(entries: List<Entry>): String = buildString {
+        appendLine(writeColumns.joinToString("\t"))
+        entries.forEach { e ->
+            val values = listOf(
+                e.id, e.english, e.bikol, e.tagalog, e.partOfSpeech.key,
+                e.categoryKey, e.note, e.exampleBikol, e.exampleEnglish,
+            )
+            appendLine(values.joinToString("\t") { sanitize(it) })
+        }
+    }
+
+    /** Tabs and line breaks would break the format, so they become spaces. */
+    fun sanitize(value: String): String = value.replace(Regex("[\\t\\r\\n]+"), " ").trim()
+
+    private fun generatedId(source: EntrySource, bikol: String, english: String): String {
+        val prefix = if (source == EntrySource.USER) "u" else "b"
+        return "$prefix-${TextNormalizer.slug("$bikol $english")}"
+    }
+
+    private fun uniqueId(base: String, used: MutableSet<String>): String {
+        var id = base
+        var n = 2
+        while (!used.add(id)) id = "$base-${n++}"
+        return id
+    }
+}

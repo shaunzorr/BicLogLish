@@ -1,0 +1,168 @@
+package com.bicloglish.app.ui.detail
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bicloglish.app.ui.AppViewModelProvider
+import com.bicloglish.app.ui.components.EmptyState
+import com.bicloglish.app.ui.components.LanguageTag
+import com.bicloglish.app.ui.components.ScreenScaffold
+import com.bicloglish.app.ui.theme.languageColor
+import com.bicloglish.core.model.Entry
+import com.bicloglish.core.model.Language
+
+@Composable
+fun EntryDetailScreen(
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    viewModel: EntryDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val entry = state.entry
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    ScreenScaffold(
+        title = entry?.bikol ?: "",
+        onBack = onBack,
+        actions = {
+            if (entry != null) {
+                IconButton(onClick = viewModel::toggleFavorite) {
+                    Icon(
+                        if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = if (state.isFavorite) "Remove from saved" else "Save",
+                        tint = if (state.isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                if (entry.isUserEntry) {
+                    IconButton(onClick = { onEdit(entry.id) }) { Icon(Icons.Filled.Edit, contentDescription = "Edit") }
+                    IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Delete") }
+                }
+            }
+        },
+    ) { padding ->
+        when {
+            entry != null -> EntryDetailContent(entry, Modifier.padding(padding))
+            state.isLoaded -> EmptyState("Entry not found", "It may have been deleted.", Modifier.padding(padding))
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete this word?") },
+            text = { Text("This removes it from My Words. It can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    viewModel.delete(onDeleted = onBack)
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun EntryDetailContent(entry: Entry, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AssistChip(onClick = {}, label = { Text(entry.partOfSpeech.label) })
+            if (entry.categoryKey.isNotBlank()) AssistChip(onClick = {}, label = { Text(entry.category.label) })
+        }
+
+        listOf(Language.BIKOL, Language.ENGLISH, Language.TAGALOG).forEach { language ->
+            val text = entry.text(language)
+            if (text.isNotBlank()) LanguageBlock(language, text, emphasised = language == Language.BIKOL)
+        }
+
+        if (entry.exampleBikol.isNotBlank()) {
+            InfoCard(title = "Example") {
+                Text(
+                    entry.exampleBikol,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = languageColor(Language.BIKOL),
+                    fontStyle = FontStyle.Italic,
+                )
+                if (entry.exampleEnglish.isNotBlank()) {
+                    Text(entry.exampleEnglish, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+        if (entry.note.isNotBlank()) {
+            InfoCard(title = "Note") { Text(entry.note, style = MaterialTheme.typography.bodyLarge) }
+        }
+        Text(
+            "Long-press a word to copy it.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun LanguageBlock(language: Language, text: String, emphasised: Boolean) {
+    val clipboard = LocalClipboardManager.current
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = languageColor(language).copy(alpha = 0.08f)),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LanguageTag(language)
+                Text(language.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(language))
+            }
+            Text(
+                text = text,
+                style = if (emphasised) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                fontWeight = if (emphasised) FontWeight.Bold else FontWeight.Medium,
+                modifier = Modifier.copyOnLongPress { clipboard.setText(AnnotatedString(text)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun InfoCard(title: String, content: @Composable () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            content()
+        }
+    }
+}
