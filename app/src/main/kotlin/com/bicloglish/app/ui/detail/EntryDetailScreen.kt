@@ -127,6 +127,13 @@ private fun EntryDetailContent(entry: Entry, modifier: Modifier = Modifier) {
         if (entry.note.isNotBlank()) {
             InfoCard(title = "Note") { Text(entry.note, style = MaterialTheme.typography.bodyLarge) }
         }
+        if (entry.isFromWiktionary) {
+            Text(
+                "Source: Wiktionary (CC BY-SA 4.0). Tagalog was matched automatically by meaning and may be approximate.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             "Long-press a word to copy it.",
             style = MaterialTheme.typography.bodySmall,

@@ -24,6 +24,7 @@ object Categories {
         Category("colors", "Colours"),
         Category("words", "Connectors & Particles"),
         Category("culture", "Bicol Culture"),
+        Category("nouns", "More Nouns (A–Z)"),
         Category("mine", "My Words"),
     )
 

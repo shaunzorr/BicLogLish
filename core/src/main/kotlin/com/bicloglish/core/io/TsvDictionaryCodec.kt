@@ -20,8 +20,9 @@ object TsvDictionaryCodec {
     const val NOTE = "note"
     const val EXAMPLE_BIKOL = "example_bikol"
     const val EXAMPLE_ENGLISH = "example_english"
+    const val ORIGIN = "origin"
 
-    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH)
+    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH, ORIGIN)
 
     fun decode(text: String, source: EntrySource = EntrySource.BUILT_IN): List<Entry> {
         val lines = text.lineSequence()
@@ -54,6 +55,7 @@ object TsvDictionaryCodec {
                 note = cell(NOTE),
                 exampleBikol = cell(EXAMPLE_BIKOL),
                 exampleEnglish = cell(EXAMPLE_ENGLISH),
+                origin = cell(ORIGIN),
                 source = source,
             )
         }
@@ -64,7 +66,7 @@ object TsvDictionaryCodec {
         entries.forEach { e ->
             val values = listOf(
                 e.id, e.english, e.bikol, e.tagalog, e.partOfSpeech.key,
-                e.categoryKey, e.note, e.exampleBikol, e.exampleEnglish,
+                e.categoryKey, e.note, e.exampleBikol, e.exampleEnglish, e.origin,
             )
             appendLine(values.joinToString("\t") { sanitize(it) })
         }

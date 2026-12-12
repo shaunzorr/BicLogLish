@@ -13,7 +13,11 @@ data class Entry(
     val exampleBikol: String = "",
     val exampleEnglish: String = "",
     val source: EntrySource = EntrySource.BUILT_IN,
+    /** Where a built-in entry came from: blank for hand-curated, "wiktionary" for imported. */
+    val origin: String = "",
 ) {
+    val isFromWiktionary: Boolean get() = origin.equals(ORIGIN_WIKTIONARY, ignoreCase = true)
+
     val category: Category get() = Categories.forKey(categoryKey)
 
     val isUserEntry: Boolean get() = source == EntrySource.USER
@@ -22,5 +26,9 @@ data class Entry(
         Language.ENGLISH -> english
         Language.BIKOL -> bikol
         Language.TAGALOG -> tagalog
+    }
+
+    companion object {
+        const val ORIGIN_WIKTIONARY = "wiktionary"
     }
 }
