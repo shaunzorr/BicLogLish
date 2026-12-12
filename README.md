@@ -8,6 +8,8 @@ English · Bikol · Tagalog dictionary for Android, built for learning Central B
 2. Tap **BicLogLish.apk**, open the download, and allow "install unknown apps" for your browser when asked.
 3. New builds install over the old one; your saved words are kept.
 
+Each release also has `BicLogLish-debug.apk`: a debug build (shown as "BicLogLish Debug") that installs as a separate app next to the normal one. Both are signed with the key committed in `app/release.keystore`, so there is nothing to set up.
+
 Every push to `main` (or a `claude/*` branch) builds a new APK and publishes it as a GitHub release automatically.
 
 ## Features

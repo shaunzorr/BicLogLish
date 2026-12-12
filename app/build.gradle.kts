@@ -33,6 +33,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Same committed key as release, so debug builds also update in place. Separate app id
+            // lets the debug and release apps be installed side by side.
+            signingConfig = signingConfigs.getByName("release")
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
