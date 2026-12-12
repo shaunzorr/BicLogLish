@@ -60,6 +60,8 @@ TOPIC_KEYWORDS = {
 TOPIC_LOOKUP = {w: cat for cat, words in TOPIC_KEYWORDS.items() for w in words.split()}
 TOPIC_ALSO = {"anatomy": "body"}
 
+JUNK_GLOSS = re.compile(r"given name|surname|Basahan spelling|^(synonym|alternative form|alternative spelling|plural|intensified form) of|aspect of", re.I)
+
 BAD_TL_TAGS = {"archaic", "obsolete", "dated", "rare", "dialectal", "regional", "slang", "vulgar", "historical"}
 
 
@@ -148,6 +150,9 @@ def overlap(a, b):
     return len(wa & wb)
 
 
+AMBIGUOUS = set()
+
+
 def match_tagalog(bikol_word, pos, glosses, tl_by_en, lemma_phrases, phrase_to_tl):
     """Returns (tagalog text, method) or ('', '')."""
     all_gloss = " ".join(glosses)
@@ -168,6 +173,8 @@ def match_tagalog(bikol_word, pos, glosses, tl_by_en, lemma_phrases, phrase_to_t
         if not cands:
             continue
         best = max(cands, key=lambda c: (overlap(c[1], all_gloss), -cands.index(c)))
+        if overlap(best[1], all_gloss) == 0 and len({c[1] for c in cands}) > 1:
+            AMBIGUOUS.add((norm_word(bikol_word), glosses[0]))
         words = []
         for w, sense, _ in cands:
             if sense == best[1] and w not in words:
@@ -231,6 +238,7 @@ lemma_phrases, phrase_to_tl = load_tagalog(tl_path)
 tl_by_en, _ = load_english_translations(en_path)
 
 stats = collections.Counter()
+METHODS = []
 imported = []
 seen = set()
 for line in open(bcl_path, encoding="utf-8"):
@@ -244,6 +252,9 @@ for line in open(bcl_path, encoding="utf-8"):
     if not senses:
         continue
 
+    if all(JUNK_GLOSS.search(s["glosses"][-1]) for s in senses):
+        stats["skipped: name/spelling/inflection note"] += 1
+        continue
     canonical = next((f["form"] for f in e.get("forms", []) if "canonical" in f.get("tags", [])), e["word"])
     bikol = clean_text(canonical)
     glosses = [clean_text(s["glosses"][-1]) for s in senses][:4]
@@ -284,7 +295,10 @@ for line in open(bcl_path, encoding="utf-8"):
         tagalog, method = override, "override"
     else:
         tagalog, method = match_tagalog(e["word"], pos, glosses, tl_by_en, lemma_phrases, phrase_to_tl)
+    if (norm_word(e["word"]), glosses[0]) in AMBIGUOUS and method == "translation":
+        method = "translation-ambiguous"
     stats["tagalog: " + (method or "none")] += 1
+    METHODS.append((bikol, english, tagalog, method, pos))
 
     topics = {t for s in senses for t in s.get("topics", [])}
     imported.append({
@@ -303,3 +317,8 @@ print(f"curated: {len(curated)}  imported: {len(imported)}  total: {len(curated)
 for k, v in sorted(stats.items()):
     print(f"  {k}: {v}")
 print("categories:", collections.Counter(r["category"] for r in imported).most_common())
+
+if len(sys.argv) > 7:
+    with open(sys.argv[7], "w", encoding="utf-8") as f:
+        for row in METHODS:
+            f.write("\t".join(row) + "\n")

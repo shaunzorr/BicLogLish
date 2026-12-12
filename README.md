@@ -14,19 +14,37 @@ Every push to `main` (or a `claude/*` branch) builds a new APK and publishes it 
 
 ## Features
 
+- About 6,100 Bikol entries with English and Tagalog.
 - Search in any of the three languages at once, or filter to one; ignores case and accents.
 - Browse by topic (greetings, food, verbs, family, false friends in notes...).
 - Entry pages with notes, example sentences and "false friend" warnings (words that mean something different in Tagalog).
 - Flashcards: English → Bikol, Tagalog → Bikol or Bikol → English, by topic or just your saved words.
 - Save favourites, and add your own words (stored on the phone).
 
-## Editing the dictionary
+## The dictionary data
 
-All built-in words live in [`app/src/main/assets/dictionary.tsv`](app/src/main/assets/dictionary.tsv), a tab-separated file you can open in Excel / Google Sheets.
-Columns: `english, bikol, tagalog, pos, category, note, example_bikol, example_english`.
-Keep the `english` and `bikol` text of an existing row stable if you can: the row's id (used for favourites) is built from them.
+`app/src/main/assets/dictionary.tsv` (about 6,100 entries) is generated; don't edit it by hand. It is built from:
 
-The word list is Central Bikol (Naga/Legazpi standard). It was compiled without a native-speaker review, so check anything important with a Bikolano speaker and fix rows as you go.
+- `data/curated.tsv`: about 330 hand-written entries with notes, examples and false-friend warnings. **Edit this one** (it opens in Excel / Google Sheets). Curated entries always take priority.
+- Central Bikol entries from [Wiktionary](https://en.wiktionary.org/), via the kaikki.org extracts. Licensed CC BY-SA 4.0; imported rows have `origin=wiktionary`, and the app credits Wiktionary on those entries.
+- Tagalog for imported entries, matched by meaning: Tagalog translation tables on English Wiktionary words, cognates (same word in Tagalog with a matching meaning), and reverse lookup of Tagalog glosses. Gaps and known bad matches are written by hand in `data/tagalog_overrides.tsv`.
+
+Accuracy: the curated words and the hand-written Tagalog were compiled without a native-speaker review, and the automatic Tagalog matches can be approximate. Check anything important with a Bikolano speaker.
+
+To regenerate (needs network access to kaikki.org):
+
+```sh
+mkdir -p /tmp/wikt && cd /tmp/wikt
+curl -LO "https://kaikki.org/dictionary/Central%20Bikol/kaikki.org-dictionary-CentralBikol.jsonl"
+curl -LO "https://kaikki.org/dictionary/Tagalog/kaikki.org-dictionary-Tagalog.jsonl"
+curl -L "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl" | python3 /path/to/repo/tools/extract_en_translations.py en_tr.jsonl
+cd /path/to/repo
+python3 tools/import_wiktionary.py /tmp/wikt/kaikki.org-dictionary-CentralBikol.jsonl \
+  /tmp/wikt/kaikki.org-dictionary-Tagalog.jsonl /tmp/wikt/en_tr.jsonl \
+  data/curated.tsv app/src/main/assets/dictionary.tsv data/tagalog_overrides.tsv
+```
+
+Columns: `english, bikol, tagalog, pos, category, note, example_bikol, example_english, origin`. A row's id (used for favourites) is built from its `bikol` and `english` text.
 
 ## Project layout
 
