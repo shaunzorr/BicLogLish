@@ -8,6 +8,8 @@ import com.bicloglish.core.grammar.GrammarParser
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
 import com.bicloglish.core.search.SearchEngine
+import com.bicloglish.core.progress.ActivityLog
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.SrsScheduler
 import org.junit.Assert.assertEquals
@@ -23,15 +25,18 @@ class BackupAndGrammarTest {
         val word = Entry("u-1", "river", "salog", "ilog", source = EntrySource.USER)
         val old = SrsScheduler.review(null, "b-x", Grade.GOOD, 100)
         val newer = SrsScheduler.review(old, "b-x", Grade.GOOD, 105)
-        val data = BackupData(setOf("b-x", "u-1"), listOf(word), mapOf("b-x" to newer))
+        val activity = ActivityLog.EMPTY.plus(Deck.BIKOL, 105, 12).plus(Deck.TAGALOG, 105, 3)
+        val data = BackupData(setOf("b-x", "u-1"), listOf(word), mapOf(newer.key to newer), activity)
 
         val decoded = BackupCodec.decode(BackupCodec.encode(data))
         assertEquals(data, decoded)
 
-        val local = BackupData(setOf("b-y"), emptyList(), mapOf("b-x" to old))
+        val local = BackupData(setOf("b-y"), emptyList(), mapOf(old.key to old), ActivityLog.EMPTY.plus(Deck.BIKOL, 105, 20))
         val merged = local.mergedWith(decoded)
         assertEquals(setOf("b-x", "b-y", "u-1"), merged.favoriteIds)
-        assertEquals(newer, merged.reviews["b-x"])
+        assertEquals(newer, merged.reviews[newer.key])
+        assertEquals(20, merged.activity.count(Deck.BIKOL, 105))
+        assertEquals(3, merged.activity.count(Deck.TAGALOG, 105))
         assertEquals(1, merged.userEntries.size)
     }
 

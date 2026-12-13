@@ -10,24 +10,27 @@ object ReviewQueue {
     }
 
     /**
+     * @param states all review states (any deck), keyed by [ReviewState.key]
      * @param newCandidates entries eligible to be introduced, in priority order
      * @param newPerDay how many new cards may be introduced per day (cards already introduced today count)
      */
     fun plan(
+        deck: Deck,
         allEntries: Map<String, Entry>,
         states: Map<String, ReviewState>,
         newCandidates: List<Entry>,
         today: Long,
         newPerDay: Int,
     ): Plan {
-        val due = states.values
+        val deckStates = states.values.filter { it.deck == deck }
+        val due = deckStates
             .filter { it.isDue(today) }
             .sortedWith(compareBy<ReviewState> { it.dueDay }.thenBy { it.entryId })
             .mapNotNull { allEntries[it.entryId] }
-        val introducedToday = states.values.count { it.introducedDay == today }
+        val introducedToday = deckStates.count { it.introducedDay == today }
         val allowance = (newPerDay - introducedToday).coerceAtLeast(0)
         val new = newCandidates.asSequence()
-            .filter { it.id !in states }
+            .filter { ReviewState.keyOf(deck, it.id) !in states }
             .distinctBy { it.id }
             .take(allowance)
             .toList()

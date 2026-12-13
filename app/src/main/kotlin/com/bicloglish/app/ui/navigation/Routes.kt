@@ -16,8 +16,10 @@ object Routes {
 
     const val ARG_ID = "id"
     const val ARG_CATEGORY = "category"
+    const val ARG_DECK = "deck"
 
-    const val REVIEW = "review"
+    const val REVIEW = "review/{$ARG_DECK}"
+    const val GOALS = "goals"
     const val PRACTICE = "practice"
     const val GRAMMAR = "grammar"
     const val GRAMMAR_LESSON = "grammar/{$ARG_ID}"
@@ -28,6 +30,7 @@ object Routes {
     const val EDITOR = "editor?$ARG_ID={$ARG_ID}"
 
     fun entry(id: String) = "entry/${Uri.encode(id)}"
+    fun review(deckCode: String) = "review/$deckCode"
     fun grammarLesson(id: String) = "grammar/${Uri.encode(id)}"
     fun category(key: String) = "category/${Uri.encode(key)}"
     fun editor(id: String? = null) = if (id == null) "editor" else "editor?$ARG_ID=${Uri.encode(id)}"
@@ -44,7 +47,7 @@ enum class TopLevelDestination(
     BROWSE(Routes.BROWSE, "Browse", Icons.AutoMirrored.Filled.List, setOf(Routes.CATEGORY)),
     LEARN(
         Routes.LEARN, "Learn", Icons.Filled.Star,
-        setOf(Routes.REVIEW, Routes.PRACTICE, Routes.GRAMMAR, Routes.GRAMMAR_LESSON),
+        setOf(Routes.REVIEW, Routes.PRACTICE, Routes.GRAMMAR, Routes.GRAMMAR_LESSON, Routes.GOALS),
     ),
     SAVED(Routes.SAVED, "Saved", Icons.Filled.Favorite, setOf(Routes.BACKUP)),
 }

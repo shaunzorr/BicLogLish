@@ -13,10 +13,16 @@ object SrsScheduler {
     const val MIN_EASE = 1.3
     const val MAX_EASE = 3.0
 
-    fun review(previous: ReviewState?, entryId: String, grade: Grade, today: Long): ReviewState {
+    fun review(
+        previous: ReviewState?,
+        entryId: String,
+        grade: Grade,
+        today: Long,
+        deck: Deck = previous?.deck ?: Deck.BIKOL,
+    ): ReviewState {
         val state = previous ?: ReviewState(
             entryId = entryId, intervalDays = 0, ease = START_EASE, dueDay = today,
-            reps = 0, lapses = 0, introducedDay = today, lastReviewedDay = today,
+            reps = 0, lapses = 0, introducedDay = today, lastReviewedDay = today, deck = deck,
         )
         val (interval, ease) = when (grade) {
             Grade.AGAIN -> 0 to (state.ease - 0.2)

@@ -9,6 +9,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -22,6 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.bicloglish.app.ui.backup.BackupScreen
 import com.bicloglish.app.ui.browse.BrowseScreen
+import com.bicloglish.app.ui.goals.GoalsScreen
 import com.bicloglish.app.ui.grammar.GrammarLessonScreen
 import com.bicloglish.app.ui.grammar.GrammarListScreen
 import com.bicloglish.app.ui.learn.LearnHubScreen
@@ -34,8 +36,11 @@ import com.bicloglish.app.ui.saved.SavedScreen
 import com.bicloglish.app.ui.search.SearchScreen
 
 @Composable
-fun BicLogLishRoot() {
+fun BicLogLishRoot(openLearnRequest: Int = 0) {
     val navController = rememberNavController()
+    LaunchedEffect(openLearnRequest) {
+        if (openLearnRequest > 0) navController.navigateToTopLevel(TopLevelDestination.LEARN)
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = currentDestination?.route != Routes.EDITOR
@@ -73,12 +78,19 @@ fun BicLogLishRoot() {
             }
             composable(Routes.LEARN) {
                 LearnHubScreen(
-                    onReview = { navController.navigate(Routes.REVIEW) },
+                    onReview = { deck -> navController.navigate(Routes.review(deck.code)) },
                     onPractice = { navController.navigate(Routes.PRACTICE) },
                     onGrammar = { navController.navigate(Routes.GRAMMAR) },
+                    onGoals = { navController.navigate(Routes.GOALS) },
                 )
             }
-            composable(Routes.REVIEW) { ReviewScreen(onBack = { navController.popBackStack() }) }
+            composable(
+                Routes.REVIEW,
+                arguments = listOf(navArgument(Routes.ARG_DECK) { type = NavType.StringType }),
+            ) {
+                ReviewScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.GOALS) { GoalsScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.PRACTICE) { FlashcardScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.GRAMMAR) {
                 GrammarListScreen(

@@ -2,18 +2,19 @@ package com.bicloglish.core.study
 
 /** TSV persistence for review states. */
 object ReviewStateCodec {
-    private val header = listOf("id", "interval", "ease", "due", "reps", "lapses", "introduced", "last")
+    private val header = listOf("deck", "id", "interval", "ease", "due", "reps", "lapses", "introduced", "last")
 
     fun encode(states: Collection<ReviewState>): String = buildString {
         appendLine(header.joinToString("\t"))
-        states.sortedBy { it.entryId }.forEach { s ->
+        states.sortedBy { it.key }.forEach { s ->
             appendLine(
-                listOf(s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay)
+                listOf(s.deck.code, s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay)
                     .joinToString("\t")
             )
         }
     }
 
+    /** Rows without a deck column (older files) belong to the Bikol deck. */
     fun decode(text: String): Map<String, ReviewState> {
         val lines = text.lineSequence().map { it.trimEnd('\r') }.filter { it.isNotBlank() }.toList()
         if (lines.isEmpty()) return emptyMap()
@@ -32,8 +33,9 @@ object ReviewStateCodec {
                     lapses = cell("lapses").toInt(),
                     introducedDay = cell("introduced").toLong(),
                     lastReviewedDay = cell("last").toLong(),
+                    deck = Deck.fromCode(cell("deck")) ?: Deck.BIKOL,
                 )
             }.getOrNull()
-        }.associateBy { it.entryId }
+        }.associateBy { it.key }
     }
 }

@@ -18,7 +18,9 @@ Every push to `main` (or a `claude/*` branch) builds a new APK and publishes it 
 - Search in any of the three languages at once, or filter to one; ignores case and accents.
 - Browse by topic (greetings, food, verbs, family, false friends in notes...).
 - Entry pages with notes, example sentences and "false friend" warnings (words that mean something different in Tagalog).
-- Daily review with spaced repetition: each word comes back just before you'd forget it (Again / Hard / Good / Easy).
+- Separate Bikol and Tagalog reviews with spaced repetition: each word comes back just before you'd forget it (Again / Hard / Good / Easy).
+- Per-language streaks with a daily goal, rest days and a 5-week calendar.
+- Reminders: as many as you like, each with its own time, days, languages and a "skip if goal already done" option.
 - Free-practice flashcards by topic or saved words.
 - Grammar guide: markers, pronouns, linkers, negation, questions, verb focus and aspect, false friends with Tagalog.
 - Word families: related forms grouped under their root; rare words ranked lower in search.

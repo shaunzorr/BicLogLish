@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bicloglish.app.BicLogLishApp
 import com.bicloglish.app.ui.backup.BackupViewModel
 import com.bicloglish.app.ui.browse.BrowseViewModel
+import com.bicloglish.app.ui.goals.GoalsViewModel
 import com.bicloglish.app.ui.grammar.GrammarLessonViewModel
 import com.bicloglish.app.ui.grammar.GrammarListViewModel
 import com.bicloglish.app.ui.learn.LearnHubViewModel
@@ -26,11 +27,12 @@ object AppViewModelProvider {
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
         initializer { EntryDetailViewModel(createSavedStateHandle(), repository()) }
-        initializer { FlashcardViewModel(repository()) }
+        initializer { FlashcardViewModel(repository(), container().studyRepository) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
-        initializer { LearnHubViewModel(repository(), container().studyRepository) }
-        initializer { ReviewViewModel(repository(), container().studyRepository) }
+        initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository) }
+        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository) }
+        initializer { GoalsViewModel(container().progressRepository, container().reminderRepository) }
         initializer { GrammarListViewModel(container().grammarRepository) }
         initializer { GrammarLessonViewModel(createSavedStateHandle(), container().grammarRepository) }
         initializer { BackupViewModel(container().backupRepository) }

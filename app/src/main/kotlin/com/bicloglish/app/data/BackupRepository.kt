@@ -63,10 +63,10 @@ class BackupRepository(
 
     /** Current personal data, or null while anything is still loading. */
     private val currentData: Flow<BackupData?> = combine(
-        dictionary.snapshot, dictionary.favoriteIds, study.states,
-    ) { snapshot, favorites, states ->
-        if (!snapshot.isLoaded || states == null) null
-        else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states)
+        dictionary.snapshot, dictionary.favoriteIds, study.states, study.activity,
+    ) { snapshot, favorites, states, activity ->
+        if (!snapshot.isLoaded || states == null || activity == null) null
+        else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity)
     }
 
     @OptIn(FlowPreview::class)
@@ -117,7 +117,7 @@ class BackupRepository(
         val local = currentData.filterNotNull().first()
         val merged = local.mergedWith(incoming)
         dictionary.replacePersonalData(merged.favoriteIds, merged.userEntries)
-        study.replaceAll(merged.reviews)
+        study.replaceAll(merged.reviews, merged.activity)
         RestoreSummary(incoming.favoriteIds.size, incoming.userEntries.size, incoming.reviews.size)
     }
 

@@ -1,6 +1,7 @@
 package com.bicloglish.core
 
 import com.bicloglish.core.model.Entry
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewQueue
 import com.bicloglish.core.study.ReviewStateCodec
@@ -39,19 +40,29 @@ class StudyTest {
     fun `queue shows due cards then new cards within the daily allowance`() {
         val entries = (1..6).map { Entry("e$it", "en$it", "bcl$it", "") }
         val byId = entries.associateBy { it.id }
-        val states = mapOf(
-            "e1" to SrsScheduler.review(null, "e1", Grade.GOOD, today - 1), // due today
-            "e2" to SrsScheduler.review(null, "e2", Grade.EASY, today - 1), // due later
-            "e3" to SrsScheduler.review(null, "e3", Grade.GOOD, today),     // introduced today, due tomorrow
-        )
-        val plan = ReviewQueue.plan(byId, states, entries, today, newPerDay = 2)
+        val states = listOf(
+            SrsScheduler.review(null, "e1", Grade.GOOD, today - 1), // due today
+            SrsScheduler.review(null, "e2", Grade.EASY, today - 1), // due later
+            SrsScheduler.review(null, "e3", Grade.GOOD, today),     // introduced today, due tomorrow
+            SrsScheduler.review(null, "e5", Grade.GOOD, today - 1, Deck.TAGALOG), // other deck
+        ).associateBy { it.key }
+        val plan = ReviewQueue.plan(Deck.BIKOL, byId, states, entries, today, newPerDay = 2)
         assertEquals(listOf("e1"), plan.due.map { it.id })
         assertEquals(listOf("e4"), plan.new.map { it.id }) // 2 allowed minus 1 already introduced today
+
+        // Tagalog deck is independent: e1-e4 are new there, e5 is due
+        val tl = ReviewQueue.plan(Deck.TAGALOG, byId, states, entries, today, newPerDay = 2)
+        assertEquals(listOf("e5"), tl.due.map { it.id })
+        assertEquals(listOf("e1", "e2"), tl.new.map { it.id })
     }
 
     @Test
     fun `review states round-trip through tsv`() {
         val s = SrsScheduler.review(null, "b-ayam-dog", Grade.GOOD, today)
-        assertEquals(mapOf(s.entryId to s), ReviewStateCodec.decode(ReviewStateCodec.encode(listOf(s))))
+        val t = SrsScheduler.review(null, "b-ayam-dog", Grade.EASY, today, Deck.TAGALOG)
+        assertEquals(mapOf(s.key to s, t.key to t), ReviewStateCodec.decode(ReviewStateCodec.encode(listOf(s, t))))
+        // files from before decks existed load into the Bikol deck
+        val legacy = "id\tinterval\tease\tdue\treps\tlapses\tintroduced\tlast\nb-x\t1\t2.5\t5\t1\t0\t4\t4\n"
+        assertEquals(Deck.BIKOL, ReviewStateCodec.decode(legacy)["bcl:b-x"]?.deck)
     }
 }

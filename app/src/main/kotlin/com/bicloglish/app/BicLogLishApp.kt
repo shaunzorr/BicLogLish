@@ -2,6 +2,8 @@ package com.bicloglish.app
 
 import android.app.Application
 import com.bicloglish.app.di.AppContainer
+import com.bicloglish.app.reminders.ReminderNotifier
+import kotlinx.coroutines.launch
 
 class BicLogLishApp : Application() {
     lateinit var container: AppContainer
@@ -10,5 +12,8 @@ class BicLogLishApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        ReminderNotifier.createChannel(this)
+        // Cheap and idempotent: makes sure alarms exist even if the system dropped them.
+        container.scope.launch { container.reminderRepository.rescheduleAll() }
     }
 }

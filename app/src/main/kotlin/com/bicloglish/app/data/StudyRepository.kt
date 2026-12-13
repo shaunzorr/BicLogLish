@@ -1,11 +1,14 @@
 package com.bicloglish.app.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.bicloglish.core.learn.FlashcardDirection
+import com.bicloglish.core.progress.ActivityLog
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.SrsScheduler
@@ -33,60 +36,94 @@ data class StudySettings(
     val newPerDay: Int = 10,
     val direction: FlashcardDirection = FlashcardDirection.ENGLISH_TO_BIKOL,
     val source: NewCardSource = NewCardSource.SAVED_AND_STARTER,
-)
+) {
+    companion object {
+        fun defaultFor(deck: Deck) = when (deck) {
+            Deck.BIKOL -> StudySettings()
+            Deck.TAGALOG -> StudySettings(direction = FlashcardDirection.ENGLISH_TO_TAGALOG)
+        }
+    }
+}
 
+/** Review memory (spaced repetition), daily activity, and per-language study settings. */
 class StudyRepository(
     private val context: Context,
-    private val store: ReviewStore,
+    private val reviewStore: ReviewStore,
+    private val activityStore: ActivityStore,
     scope: CoroutineScope,
 ) {
     private val mutex = Mutex()
     private val _states = MutableStateFlow<Map<String, ReviewState>?>(null)
+    private val _activity = MutableStateFlow<ActivityLog?>(null)
 
-    /** Review state per entry id; null until loaded from disk. */
+    /** Review states of every deck keyed by [ReviewState.key]; null until loaded. */
     val states: StateFlow<Map<String, ReviewState>?> = _states.asStateFlow()
 
-    val settings: Flow<StudySettings> = context.studySettingsDataStore.data.map { p ->
+    /** Cards answered per deck per day; null until loaded. */
+    val activity: StateFlow<ActivityLog?> = _activity.asStateFlow()
+
+    init {
+        scope.launch {
+            _states.value = reviewStore.load()
+            _activity.value = activityStore.load()
+        }
+    }
+
+    fun settings(deck: Deck): Flow<StudySettings> = context.studySettingsDataStore.data.map { p ->
+        val default = StudySettings.defaultFor(deck)
         StudySettings(
-            newPerDay = p[NEW_PER_DAY] ?: StudySettings().newPerDay,
-            direction = p[DIRECTION]?.let { runCatching { FlashcardDirection.valueOf(it) }.getOrNull() }
-                ?: StudySettings().direction,
-            source = p[SOURCE]?.let { runCatching { NewCardSource.valueOf(it) }.getOrNull() } ?: StudySettings().source,
+            newPerDay = p[newPerDayKey(deck)] ?: default.newPerDay,
+            direction = p[directionKey(deck)]
+                ?.let { runCatching { FlashcardDirection.valueOf(it) }.getOrNull() }
+                ?.takeIf { it.deck == deck } ?: default.direction,
+            source = p[sourceKey(deck)]?.let { runCatching { NewCardSource.valueOf(it) }.getOrNull() } ?: default.source,
         )
     }
 
-    init {
-        scope.launch { _states.value = store.load() }
+    suspend fun updateSettings(deck: Deck, transform: (StudySettings) -> StudySettings) {
+        val next = transform(settings(deck).first())
+        context.studySettingsDataStore.edit { p ->
+            p[newPerDayKey(deck)] = next.newPerDay
+            p[directionKey(deck)] = next.direction.name
+            p[sourceKey(deck)] = next.source.name
+        }
     }
 
-    suspend fun record(entryId: String, grade: Grade, today: Long): ReviewState = mutex.withLock {
+    /** Records a spaced-repetition answer; also counts toward today's goal for [deck]. */
+    suspend fun record(deck: Deck, entryId: String, grade: Grade, today: Long): ReviewState = mutex.withLock {
         val current = loadedStates()
-        val updated = SrsScheduler.review(current[entryId], entryId, grade, today)
-        val next = current + (entryId to updated)
+        val key = ReviewState.keyOf(deck, entryId)
+        val updated = SrsScheduler.review(current[key], entryId, grade, today, deck)
+        val next = current + (key to updated)
         _states.value = next
-        store.save(next)
+        reviewStore.save(next)
+        addActivity(deck, today)
         updated
     }
 
-    suspend fun replaceAll(states: Map<String, ReviewState>) = mutex.withLock {
-        _states.value = states
-        store.save(states)
-    }
+    /** Free-practice answers count toward the daily goal but don't touch the review schedule. */
+    suspend fun recordPractice(deck: Deck, today: Long) = mutex.withLock { addActivity(deck, today) }
 
-    suspend fun updateSettings(transform: (StudySettings) -> StudySettings) {
-        val next = transform(settings.first())
-        context.studySettingsDataStore.edit { p ->
-            p[NEW_PER_DAY] = next.newPerDay
-            p[DIRECTION] = next.direction.name
-            p[SOURCE] = next.source.name
-        }
+    suspend fun replaceAll(states: Map<String, ReviewState>, activity: ActivityLog) = mutex.withLock {
+        _states.value = states
+        _activity.value = activity
+        reviewStore.save(states)
+        activityStore.save(activity)
     }
 
     suspend fun loadedStates(): Map<String, ReviewState> = states.first { it != null }!!
 
-    private companion object {
-        val NEW_PER_DAY = intPreferencesKey("new_per_day")
-        val DIRECTION = stringPreferencesKey("direction")
-        val SOURCE = stringPreferencesKey("source")
+    suspend fun loadedActivity(): ActivityLog = activity.first { it != null }!!
+
+    private suspend fun addActivity(deck: Deck, today: Long) {
+        val next = loadedActivity().plus(deck, today)
+        _activity.value = next
+        activityStore.save(next)
     }
+
+    // Bikol keeps the original key names so existing settings survive the upgrade.
+    private fun newPerDayKey(deck: Deck): Preferences.Key<Int> = intPreferencesKey(prefixed(deck, "new_per_day"))
+    private fun directionKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "direction"))
+    private fun sourceKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "source"))
+    private fun prefixed(deck: Deck, name: String) = if (deck == Deck.BIKOL) name else "${deck.code}_$name"
 }

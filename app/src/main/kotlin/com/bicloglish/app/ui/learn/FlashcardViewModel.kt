@@ -3,6 +3,7 @@ package com.bicloglish.app.ui.learn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
+import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.model.Categories
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /** Deck choices for flashcards. [category] == null means every topic. */
 data class DeckOptions(
@@ -29,7 +31,10 @@ data class FlashcardUiState(
     val session: FlashcardSession? = null,
 )
 
-class FlashcardViewModel(private val repository: DictionaryRepository) : ViewModel() {
+class FlashcardViewModel(
+    private val repository: DictionaryRepository,
+    private val study: StudyRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FlashcardUiState())
     val uiState: StateFlow<FlashcardUiState> = _uiState.asStateFlow()
@@ -56,8 +61,20 @@ class FlashcardViewModel(private val repository: DictionaryRepository) : ViewMod
     }
 
     fun reveal() = updateSession { it.reveal() }
-    fun markKnown() = updateSession { it.markKnown() }
-    fun markAgain() = updateSession { it.markAgain() }
+    fun markKnown() {
+        countPractice()
+        updateSession { it.markKnown() }
+    }
+
+    fun markAgain() {
+        countPractice()
+        updateSession { it.markAgain() }
+    }
+
+    private fun countPractice() {
+        val deck = _uiState.value.options.direction.deck
+        viewModelScope.launch { study.recordPractice(deck, LocalDate.now().toEpochDay()) }
+    }
 
     fun endSession() {
         _uiState.update { it.copy(session = null) }

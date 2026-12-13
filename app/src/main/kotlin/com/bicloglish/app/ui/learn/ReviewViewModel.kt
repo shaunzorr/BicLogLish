@@ -1,14 +1,17 @@
 package com.bicloglish.app.ui.learn
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.NewCardSource
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.StudySettings
+import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.family.WordFamilies
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewQueue
 import com.bicloglish.core.study.ReviewState
@@ -42,15 +45,18 @@ data class ReviewUiState(
 )
 
 class ReviewViewModel(
+    savedStateHandle: SavedStateHandle,
     private val dictionary: DictionaryRepository,
     private val study: StudyRepository,
 ) : ViewModel() {
+
+    val deck: Deck = savedStateHandle.get<String>(Routes.ARG_DECK)?.let(Deck::fromCode) ?: Deck.BIKOL
 
     private val _uiState = MutableStateFlow(ReviewUiState())
     val uiState: StateFlow<ReviewUiState> = _uiState.asStateFlow()
 
     val settings: StateFlow<StudySettings> =
-        study.settings.stateIn(viewModelScope, SharingStarted.Eagerly, StudySettings())
+        study.settings(deck).stateIn(viewModelScope, SharingStarted.Eagerly, StudySettings.defaultFor(deck))
 
     /** Review states, for showing the interval each grade would give. */
     val states: StateFlow<Map<String, ReviewState>?> = study.states
@@ -63,14 +69,14 @@ class ReviewViewModel(
 
     fun refreshPlan() {
         viewModelScope.launch {
-            val plan = buildPlan(study.settings.first())
+            val plan = buildPlan(study.settings(deck).first())
             _uiState.update { it.copy(loading = false, dueCount = plan.due.size, newCount = plan.new.size) }
         }
     }
 
     fun start() {
         viewModelScope.launch {
-            val plan = buildPlan(study.settings.first())
+            val plan = buildPlan(study.settings(deck).first())
             _uiState.update {
                 it.copy(session = ReviewSession(queue = plan.all, newIds = plan.new.map { e -> e.id }.toSet()))
             }
@@ -83,7 +89,7 @@ class ReviewViewModel(
         val session = _uiState.value.session ?: return
         val entry = session.current ?: return
         viewModelScope.launch {
-            study.record(entry.id, grade, today)
+            study.record(deck, entry.id, grade, today)
             updateSession { s ->
                 val rest = s.queue.drop(1)
                 s.copy(
@@ -102,7 +108,7 @@ class ReviewViewModel(
 
     fun updateSettings(transform: (StudySettings) -> StudySettings) {
         viewModelScope.launch {
-            study.updateSettings(transform)
+            study.updateSettings(deck, transform)
             refreshPlan()
         }
     }
@@ -125,7 +131,7 @@ class ReviewViewModel(
             NewCardSource.ALL -> mine + starter + rest
         }.filter(usable)
 
-        return ReviewQueue.plan(byId, states, candidates, today, settings.newPerDay)
+        return ReviewQueue.plan(deck, byId, states, candidates, today, settings.newPerDay)
     }
 
     private fun updateSession(transform: (ReviewSession) -> ReviewSession) {

@@ -37,6 +37,7 @@ import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.SrsScheduler
@@ -53,13 +54,14 @@ fun ReviewScreen(
     val session = state.session
 
     ScreenScaffold(
-        title = "Daily review",
+        title = "${viewModel.deck.label} review",
         onBack = { if (session != null) viewModel.endSession() else onBack() },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 session == null -> ReviewStart(
+                    deck = viewModel.deck,
                     dueCount = state.dueCount,
                     newCount = state.newCount,
                     settings = settings,
@@ -70,7 +72,7 @@ fun ReviewScreen(
                 else -> ReviewCard(
                     session = session,
                     direction = settings.direction,
-                    state = session.current?.let { states?.get(it.id) },
+                    state = session.current?.let { states?.get(ReviewState.keyOf(viewModel.deck, it.id)) },
                     today = viewModel.today,
                     onReveal = viewModel::reveal,
                     onGrade = viewModel::grade,
@@ -82,6 +84,7 @@ fun ReviewScreen(
 
 @Composable
 private fun ReviewStart(
+    deck: Deck,
     dueCount: Int,
     newCount: Int,
     settings: StudySettings,
@@ -111,7 +114,7 @@ private fun ReviewStart(
         )
 
         Text("Direction", style = MaterialTheme.typography.titleSmall)
-        FlashcardDirection.entries.forEach { direction ->
+        FlashcardDirection.forDeck(deck).forEach { direction ->
             FilterChip(
                 selected = settings.direction == direction,
                 onClick = { onSettingsChange { it.copy(direction = direction) } },

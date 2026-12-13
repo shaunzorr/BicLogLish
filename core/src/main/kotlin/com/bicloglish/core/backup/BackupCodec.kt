@@ -3,6 +3,8 @@ package com.bicloglish.core.backup
 import com.bicloglish.core.io.TsvDictionaryCodec
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
+import com.bicloglish.core.progress.ActivityCodec
+import com.bicloglish.core.progress.ActivityLog
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.ReviewStateCodec
 
@@ -11,8 +13,9 @@ data class BackupData(
     val favoriteIds: Set<String>,
     val userEntries: List<Entry>,
     val reviews: Map<String, ReviewState>,
+    val activity: ActivityLog = ActivityLog.EMPTY,
 ) {
-    val isEmpty: Boolean get() = favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty()
+    val isEmpty: Boolean get() = favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty() && activity.isEmpty
 
     /** Combines two backups. Incoming wins for the same user word; the most recently reviewed state wins. */
     fun mergedWith(incoming: BackupData): BackupData = BackupData(
@@ -28,6 +31,7 @@ data class BackupData(
                 else -> mine
             }
         },
+        activity = activity.mergedWith(incoming.activity),
     )
 
     companion object {
@@ -41,10 +45,11 @@ data class BackupData(
  */
 object BackupCodec {
     private const val MAGIC = "BICLOGLISH-BACKUP"
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val FAVORITES = "[favorites]"
     private const val USER_ENTRIES = "[user_entries]"
     private const val REVIEWS = "[reviews]"
+    private const val ACTIVITY = "[activity]"
 
     fun encode(data: BackupData): String = buildString {
         appendLine("$MAGIC $VERSION")
@@ -54,6 +59,8 @@ object BackupCodec {
         append(TsvDictionaryCodec.encode(data.userEntries))
         appendLine(REVIEWS)
         append(ReviewStateCodec.encode(data.reviews.values))
+        appendLine(ACTIVITY)
+        append(ActivityCodec.encode(data.activity))
     }
 
     /** @throws IllegalArgumentException if the text is not a BicLogLish backup. */
@@ -64,7 +71,7 @@ object BackupCodec {
         val sections = mutableMapOf<String, MutableList<String>>()
         var current: MutableList<String>? = null
         for (line in lines.drop(1)) {
-            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS)) {
+            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY)) {
                 current = sections.getOrPut(line) { mutableListOf() }
             } else {
                 current?.add(line)
@@ -75,6 +82,7 @@ object BackupCodec {
             userEntries = sections[USER_ENTRIES]?.joinToString("\n")
                 ?.let { TsvDictionaryCodec.decode(it, EntrySource.USER) }.orEmpty(),
             reviews = sections[REVIEWS]?.joinToString("\n")?.let { ReviewStateCodec.decode(it) }.orEmpty(),
+            activity = sections[ACTIVITY]?.joinToString("\n")?.let { ActivityCodec.decode(it) } ?: ActivityLog.EMPTY,
         )
     }
 }
