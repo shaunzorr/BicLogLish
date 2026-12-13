@@ -21,6 +21,10 @@ class FavoritesStore(private val context: Context) {
         }
     }
 
+    suspend fun setAll(ids: Set<String>) {
+        context.favoritesDataStore.edit { prefs -> prefs[key] = ids }
+    }
+
     suspend fun remove(id: String) {
         context.favoritesDataStore.edit { prefs -> prefs[key] = prefs[key].orEmpty() - id }
     }

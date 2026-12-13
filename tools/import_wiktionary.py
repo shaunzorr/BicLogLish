@@ -18,7 +18,7 @@ import unicodedata
 bcl_path, tl_path, en_path, curated_path, out_path = sys.argv[1:6]
 overrides_path = sys.argv[6] if len(sys.argv) > 6 else None
 
-COLUMNS = ["english", "bikol", "tagalog", "pos", "category", "note", "example_bikol", "example_english", "origin"]
+COLUMNS = ["english", "bikol", "tagalog", "pos", "category", "note", "example_bikol", "example_english", "origin", "root", "rare"]
 
 POS_MAP = {
     "noun": "noun", "verb": "verb", "adj": "adjective", "adv": "adverb", "pron": "pronoun",
@@ -61,6 +61,36 @@ TOPIC_LOOKUP = {w: cat for cat, words in TOPIC_KEYWORDS.items() for w in words.s
 TOPIC_ALSO = {"anatomy": "body"}
 
 JUNK_GLOSS = re.compile(r"given name|surname|Basahan spelling|^(synonym|alternative form|alternative spelling|plural|intensified form) of|aspect of", re.I)
+
+RARE_TAGS = {"rare", "uncommon", "archaic", "dated", "obsolete", "dialectal", "misspelling", "nonstandard",
+             "literary", "poetic", "historical"}
+SHOWN_TAGS = RARE_TAGS | {"formal", "informal", "colloquial", "slang", "vulgar", "offensive", "derogatory", "Legazpi",
+                          "figuratively", "euphemistic", "childish", "polite", "neologism"}
+AFFIX_TEMPLATES = {"prefix", "suffix", "suf", "af", "affix", "confix", "circumfix", "rdp"}
+
+
+def extract_root(entry):
+    """Root from etymology templates such as {{prefix|bcl|mag|kakan}} or {{af|bcl|mag-|kakan|-on}}."""
+    for t in entry.get("etymology_templates", []) or []:
+        name = t.get("name")
+        if name not in AFFIX_TEMPLATES:
+            continue
+        args = t.get("args", {})
+        parts = [args[k] for k in sorted((k for k in args if k.isdigit() and k != "1"), key=int)]
+        if name == "prefix" and parts:
+            candidate = parts[-1]
+        elif name in ("suffix", "suf", "rdp") and parts:
+            candidate = parts[0]
+        elif name == "confix" and len(parts) >= 3:
+            candidate = parts[1]
+        else:
+            stems = [p for p in parts if p and not p.startswith("-") and not p.endswith("-")]
+            candidate = stems[0] if stems else ""
+        candidate = candidate.strip()
+        if candidate and " " not in candidate and norm_word(candidate) != norm_word(entry["word"]):
+            return candidate
+    return ""
+
 
 BAD_TL_TAGS = {"archaic", "obsolete", "dated", "rare", "dialectal", "regional", "slang", "vulgar", "historical"}
 
@@ -271,7 +301,8 @@ for line in open(bcl_path, encoding="utf-8"):
         english = english[:157].rsplit(" ", 1)[0] + "…"
 
     notes = []
-    tags = sorted({t for s in senses for t in s.get("tags", [])} - {"form-of", "alt-of"})
+    tags = sorted({t for s in senses for t in s.get("tags", [])} & SHOWN_TAGS)
+    is_rare = all(set(s.get("tags", [])) & RARE_TAGS for s in senses)
     if tags:
         notes.append("Usage: " + ", ".join(tags) + ".")
     syn = [s["word"] for s in e.get("synonyms", [])][:4]
@@ -305,6 +336,7 @@ for line in open(bcl_path, encoding="utf-8"):
         "english": english, "bikol": bikol, "tagalog": clean_text(tagalog), "pos": pos,
         "category": categorise(pos, glosses, topics), "note": " ".join(notes),
         "example_bikol": ex_bcl, "example_english": ex_en, "origin": "wiktionary",
+        "root": extract_root(e), "rare": "1" if is_rare else "",
     })
 
 imported.sort(key=lambda r: strip_accents(r["bikol"].lower()))
@@ -316,6 +348,7 @@ with open(out_path, "w", encoding="utf-8") as f:
 print(f"curated: {len(curated)}  imported: {len(imported)}  total: {len(curated) + len(imported)}")
 for k, v in sorted(stats.items()):
     print(f"  {k}: {v}")
+print("with root:", sum(1 for r in imported if r["root"]), " rare:", sum(1 for r in imported if r["rare"]))
 print("categories:", collections.Counter(r["category"] for r in imported).most_common())
 
 if len(sys.argv) > 7:

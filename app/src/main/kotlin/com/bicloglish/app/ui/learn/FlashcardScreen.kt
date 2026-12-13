@@ -42,13 +42,17 @@ import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.model.Category
 
 @Composable
-fun FlashcardScreen(viewModel: FlashcardViewModel = viewModel(factory = AppViewModelProvider.Factory)) {
+fun FlashcardScreen(
+    onBack: () -> Unit,
+    viewModel: FlashcardViewModel = viewModel(factory = AppViewModelProvider.Factory),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.availableCategories.collectAsStateWithLifecycle()
     val session = state.session
 
     ScreenScaffold(
-        title = "Flashcards",
+        title = "Free practice",
+        onBack = onBack,
         actions = {
             if (session != null) {
                 IconButton(onClick = viewModel::endSession) { Icon(Icons.Filled.Close, contentDescription = "End session") }

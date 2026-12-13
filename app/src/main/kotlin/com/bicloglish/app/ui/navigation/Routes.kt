@@ -17,18 +17,34 @@ object Routes {
     const val ARG_ID = "id"
     const val ARG_CATEGORY = "category"
 
+    const val REVIEW = "review"
+    const val PRACTICE = "practice"
+    const val GRAMMAR = "grammar"
+    const val GRAMMAR_LESSON = "grammar/{$ARG_ID}"
+    const val BACKUP = "backup"
+
     const val ENTRY = "entry/{$ARG_ID}"
     const val CATEGORY = "category/{$ARG_CATEGORY}"
     const val EDITOR = "editor?$ARG_ID={$ARG_ID}"
 
     fun entry(id: String) = "entry/${Uri.encode(id)}"
+    fun grammarLesson(id: String) = "grammar/${Uri.encode(id)}"
     fun category(key: String) = "category/${Uri.encode(key)}"
     fun editor(id: String? = null) = if (id == null) "editor" else "editor?$ARG_ID=${Uri.encode(id)}"
 }
 
-enum class TopLevelDestination(val route: String, val label: String, val icon: ImageVector) {
+enum class TopLevelDestination(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    /** Other routes that belong to this tab, so the tab stays highlighted. */
+    val children: Set<String> = emptySet(),
+) {
     SEARCH(Routes.SEARCH, "Search", Icons.Filled.Search),
-    BROWSE(Routes.BROWSE, "Browse", Icons.AutoMirrored.Filled.List),
-    LEARN(Routes.LEARN, "Learn", Icons.Filled.Star),
-    SAVED(Routes.SAVED, "Saved", Icons.Filled.Favorite),
+    BROWSE(Routes.BROWSE, "Browse", Icons.AutoMirrored.Filled.List, setOf(Routes.CATEGORY)),
+    LEARN(
+        Routes.LEARN, "Learn", Icons.Filled.Star,
+        setOf(Routes.REVIEW, Routes.PRACTICE, Routes.GRAMMAR, Routes.GRAMMAR_LESSON),
+    ),
+    SAVED(Routes.SAVED, "Saved", Icons.Filled.Favorite, setOf(Routes.BACKUP)),
 }

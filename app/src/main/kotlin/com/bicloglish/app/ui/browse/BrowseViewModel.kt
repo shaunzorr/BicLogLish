@@ -18,7 +18,9 @@ data class CategorySummary(val category: Category, val count: Int)
 
 class BrowseViewModel(repository: DictionaryRepository) : ViewModel() {
     val categories: StateFlow<List<CategorySummary>> = repository.snapshot.map { snapshot ->
-        val counts = snapshot.entries.groupingBy { it.categoryKey }.eachCount()
+        val counts = snapshot.entries
+            .filterNot { snapshot.families.isRedundantDerived(it) }
+            .groupingBy { it.categoryKey }.eachCount()
         val known = Categories.all.map { it.key }.toSet()
         val ordered = Categories.all.map { it.key } + counts.keys.filter { it !in known && it.isNotBlank() }.sorted()
         ordered.mapNotNull { key -> counts[key]?.let { CategorySummary(Categories.forKey(key), it) } }
@@ -41,7 +43,9 @@ class CategoryEntriesViewModel(
         combine(repository.snapshot, repository.favoriteIds) { snapshot, favorites ->
             CategoryEntriesUiState(
                 category = category,
-                entries = snapshot.entries.filter { it.categoryKey == category.key },
+                entries = snapshot.entries.filter {
+                    it.categoryKey == category.key && !snapshot.families.isRedundantDerived(it)
+                },
                 favoriteIds = favorites,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoryEntriesUiState(category))

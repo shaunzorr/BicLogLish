@@ -2,6 +2,10 @@ package com.bicloglish.app.di
 
 import android.content.Context
 import com.bicloglish.app.data.AssetDictionaryDataSource
+import com.bicloglish.app.data.BackupRepository
+import com.bicloglish.app.data.GrammarRepository
+import com.bicloglish.app.data.ReviewStore
+import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.DefaultDictionaryRepository
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.FavoritesStore
@@ -21,4 +25,10 @@ class AppContainer(context: Context) {
         favoritesStore = FavoritesStore(appContext),
         scope = appScope,
     )
+
+    val studyRepository = StudyRepository(appContext, ReviewStore(appContext), appScope)
+
+    val grammarRepository = GrammarRepository(appContext)
+
+    val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, appScope)
 }

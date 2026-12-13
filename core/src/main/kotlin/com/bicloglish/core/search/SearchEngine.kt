@@ -1,5 +1,6 @@
 package com.bicloglish.core.search
 
+import com.bicloglish.core.family.WordFamilies
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
 
@@ -54,11 +55,15 @@ class SearchEngine(entries: List<Entry>) {
             if (language !in languages) continue
             val score = indexed.variants[language].orEmpty().maxOfOrNull { score(it, q, queryTokens) } ?: 0
             if (score > 0 && (best == null || score > best.score)) {
-                best = SearchResult(indexed.entry, language, score)
+                best = SearchResult(indexed.entry, language, score - penalty(indexed.entry))
             }
         }
         return best
     }
+
+    /** Small enough never to cross a match band (bands are 100+ apart), so it only reorders ties. */
+    private fun penalty(entry: Entry): Int =
+        (if (WordFamilies.isDerived(entry)) DERIVED_PENALTY else 0) + (if (entry.isRare) RARE_PENALTY else 0)
 
     private fun score(variant: String, q: String, queryTokens: List<String>): Int {
         if (variant == q) return EXACT
@@ -78,5 +83,7 @@ class SearchEngine(entries: List<Entry>) {
         const val WORD_PREFIX = 600
         const val CONTAINS = 400
         const val ALL_TOKENS = 300
+        const val DERIVED_PENALTY = 30
+        const val RARE_PENALTY = 60
     }
 }

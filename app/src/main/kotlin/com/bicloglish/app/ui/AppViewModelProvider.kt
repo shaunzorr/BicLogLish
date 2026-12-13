@@ -6,7 +6,12 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bicloglish.app.BicLogLishApp
+import com.bicloglish.app.ui.backup.BackupViewModel
 import com.bicloglish.app.ui.browse.BrowseViewModel
+import com.bicloglish.app.ui.grammar.GrammarLessonViewModel
+import com.bicloglish.app.ui.grammar.GrammarListViewModel
+import com.bicloglish.app.ui.learn.LearnHubViewModel
+import com.bicloglish.app.ui.learn.ReviewViewModel
 import com.bicloglish.app.ui.browse.CategoryEntriesViewModel
 import com.bicloglish.app.ui.detail.EntryDetailViewModel
 import com.bicloglish.app.ui.editor.EntryEditorViewModel
@@ -24,8 +29,14 @@ object AppViewModelProvider {
         initializer { FlashcardViewModel(repository()) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
+        initializer { LearnHubViewModel(repository(), container().studyRepository) }
+        initializer { ReviewViewModel(repository(), container().studyRepository) }
+        initializer { GrammarListViewModel(container().grammarRepository) }
+        initializer { GrammarLessonViewModel(createSavedStateHandle(), container().grammarRepository) }
+        initializer { BackupViewModel(container().backupRepository) }
     }
 
-    private fun CreationExtras.repository() =
-        (this[APPLICATION_KEY] as BicLogLishApp).container.dictionaryRepository
+    private fun CreationExtras.container() = (this[APPLICATION_KEY] as BicLogLishApp).container
+
+    private fun CreationExtras.repository() = container().dictionaryRepository
 }

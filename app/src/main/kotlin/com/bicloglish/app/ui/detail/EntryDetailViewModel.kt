@@ -16,6 +16,7 @@ data class EntryDetailUiState(
     val isLoaded: Boolean = false,
     val entry: Entry? = null,
     val isFavorite: Boolean = false,
+    val family: List<Entry> = emptyList(),
 )
 
 class EntryDetailViewModel(
@@ -26,12 +27,18 @@ class EntryDetailViewModel(
 
     val uiState: StateFlow<EntryDetailUiState> =
         combine(repository.snapshot, repository.favoriteIds) { snapshot, favorites ->
+            val entry = snapshot.entry(entryId)
             EntryDetailUiState(
                 isLoaded = snapshot.isLoaded,
-                entry = snapshot.entry(entryId),
+                entry = entry,
                 isFavorite = entryId in favorites,
+                family = entry?.let { snapshot.families.familyOf(it) }.orEmpty().take(MAX_FAMILY),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EntryDetailUiState())
+
+    private companion object {
+        const val MAX_FAMILY = 40
+    }
 
     fun toggleFavorite() {
         viewModelScope.launch { repository.toggleFavorite(entryId) }

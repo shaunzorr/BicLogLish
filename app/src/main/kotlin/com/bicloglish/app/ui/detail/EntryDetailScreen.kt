@@ -1,5 +1,6 @@
 package com.bicloglish.app.ui.detail
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,6 +50,7 @@ import com.bicloglish.core.model.Language
 fun EntryDetailScreen(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
+    onEntryClick: (String) -> Unit,
     viewModel: EntryDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,7 +77,7 @@ fun EntryDetailScreen(
         },
     ) { padding ->
         when {
-            entry != null -> EntryDetailContent(entry, Modifier.padding(padding))
+            entry != null -> EntryDetailContent(entry, state.family, onEntryClick, Modifier.padding(padding))
             state.isLoaded -> EmptyState("Entry not found", "It may have been deleted.", Modifier.padding(padding))
         }
     }
@@ -96,7 +99,12 @@ fun EntryDetailScreen(
 }
 
 @Composable
-private fun EntryDetailContent(entry: Entry, modifier: Modifier = Modifier) {
+private fun EntryDetailContent(
+    entry: Entry,
+    family: List<Entry>,
+    onEntryClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -126,6 +134,38 @@ private fun EntryDetailContent(entry: Entry, modifier: Modifier = Modifier) {
         }
         if (entry.note.isNotBlank()) {
             InfoCard(title = "Note") { Text(entry.note, style = MaterialTheme.typography.bodyLarge) }
+        }
+        if (family.isNotEmpty()) {
+            InfoCard(title = if (entry.root.isNotBlank()) "Word family (root: ${entry.root})" else "Word family") {
+                family.forEach { member ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { onEntryClick(member.id) }.padding(vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            member.bikol,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = languageColor(Language.BIKOL),
+                            modifier = Modifier.weight(0.4f),
+                        )
+                        Text(
+                            member.english,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(0.6f),
+                        )
+                    }
+                }
+            }
+        }
+        if (entry.isRare) {
+            Text(
+                "Rare, old-fashioned or regional: you may not hear this in everyday speech.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (entry.isFromWiktionary) {
             Text(

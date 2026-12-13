@@ -20,7 +20,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.bicloglish.app.ui.backup.BackupScreen
 import com.bicloglish.app.ui.browse.BrowseScreen
+import com.bicloglish.app.ui.grammar.GrammarLessonScreen
+import com.bicloglish.app.ui.grammar.GrammarListScreen
+import com.bicloglish.app.ui.learn.LearnHubScreen
+import com.bicloglish.app.ui.learn.ReviewScreen
 import com.bicloglish.app.ui.browse.CategoryEntriesScreen
 import com.bicloglish.app.ui.detail.EntryDetailScreen
 import com.bicloglish.app.ui.editor.EntryEditorScreen
@@ -41,7 +46,9 @@ fun BicLogLishRoot() {
             if (showBottomBar) {
                 NavigationBar {
                     TopLevelDestination.entries.forEach { destination ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
+                        val selected = currentDestination?.hierarchy?.any {
+                            it.route == destination.route || it.route in destination.children
+                        } == true
                         NavigationBarItem(
                             selected = selected,
                             onClick = { navController.navigateToTopLevel(destination) },
@@ -64,11 +71,33 @@ fun BicLogLishRoot() {
             composable(Routes.BROWSE) {
                 BrowseScreen(onCategoryClick = { key -> navController.navigate(Routes.category(key)) })
             }
-            composable(Routes.LEARN) { FlashcardScreen() }
+            composable(Routes.LEARN) {
+                LearnHubScreen(
+                    onReview = { navController.navigate(Routes.REVIEW) },
+                    onPractice = { navController.navigate(Routes.PRACTICE) },
+                    onGrammar = { navController.navigate(Routes.GRAMMAR) },
+                )
+            }
+            composable(Routes.REVIEW) { ReviewScreen(onBack = { navController.popBackStack() }) }
+            composable(Routes.PRACTICE) { FlashcardScreen(onBack = { navController.popBackStack() }) }
+            composable(Routes.GRAMMAR) {
+                GrammarListScreen(
+                    onBack = { navController.popBackStack() },
+                    onLesson = { id -> navController.navigate(Routes.grammarLesson(id)) },
+                )
+            }
+            composable(
+                Routes.GRAMMAR_LESSON,
+                arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType }),
+            ) {
+                GrammarLessonScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.BACKUP) { BackupScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.SAVED) {
                 SavedScreen(
                     onEntryClick = openEntry,
                     onAddWord = { navController.navigate(Routes.editor()) },
+                    onBackup = { navController.navigate(Routes.BACKUP) },
                 )
             }
             composable(
@@ -84,6 +113,7 @@ fun BicLogLishRoot() {
                 EntryDetailScreen(
                     onBack = { navController.popBackStack() },
                     onEdit = { id -> navController.navigate(Routes.editor(id)) },
+                    onEntryClick = openEntry,
                 )
             }
             composable(

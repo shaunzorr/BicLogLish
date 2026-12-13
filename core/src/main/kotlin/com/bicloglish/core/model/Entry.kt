@@ -15,6 +15,10 @@ data class Entry(
     val source: EntrySource = EntrySource.BUILT_IN,
     /** Where a built-in entry came from: blank for hand-curated, "wiktionary" for imported. */
     val origin: String = "",
+    /** Root word this entry is formed from (e.g. "kakan" for "magkakan"); blank for root words. */
+    val root: String = "",
+    /** Archaic, dated, rare or dialectal: ranked lower in search. */
+    val isRare: Boolean = false,
 ) {
     val isFromWiktionary: Boolean get() = origin.equals(ORIGIN_WIKTIONARY, ignoreCase = true)
 

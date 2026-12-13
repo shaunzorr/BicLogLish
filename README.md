@@ -18,7 +18,11 @@ Every push to `main` (or a `claude/*` branch) builds a new APK and publishes it 
 - Search in any of the three languages at once, or filter to one; ignores case and accents.
 - Browse by topic (greetings, food, verbs, family, false friends in notes...).
 - Entry pages with notes, example sentences and "false friend" warnings (words that mean something different in Tagalog).
-- Flashcards: English → Bikol, Tagalog → Bikol or Bikol → English, by topic or just your saved words.
+- Daily review with spaced repetition: each word comes back just before you'd forget it (Again / Hard / Good / Easy).
+- Free-practice flashcards by topic or saved words.
+- Grammar guide: markers, pronouns, linkers, negation, questions, verb focus and aspect, false friends with Tagalog.
+- Word families: related forms grouped under their root; rare words ranked lower in search.
+- Backup & sync: link a file on Google Drive (Saved → Backup); every change is saved to it automatically, and another phone can restore from it.
 - Save favourites, and add your own words (stored on the phone).
 
 ## The dictionary data

@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +39,7 @@ private enum class SavedTab(val label: String) { FAVORITES("Saved"), MY_WORDS("M
 fun SavedScreen(
     onEntryClick: (String) -> Unit,
     onAddWord: () -> Unit,
+    onBackup: () -> Unit,
     viewModel: SavedViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -46,6 +48,7 @@ fun SavedScreen(
 
     ScreenScaffold(
         title = "Saved",
+        actions = { TextButton(onClick = onBackup) { Text("Backup") } },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddWord,

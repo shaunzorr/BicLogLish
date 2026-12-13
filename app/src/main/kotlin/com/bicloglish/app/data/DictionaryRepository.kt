@@ -1,5 +1,6 @@
 package com.bicloglish.app.data
 
+import com.bicloglish.core.family.WordFamilies
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
 import com.bicloglish.core.search.SearchEngine
@@ -20,6 +21,7 @@ data class DictionarySnapshot(
     val isLoaded: Boolean,
 ) {
     val searchEngine: SearchEngine by lazy { SearchEngine(entries) }
+    val families: WordFamilies by lazy { WordFamilies(entries) }
     private val byId: Map<String, Entry> by lazy { entries.associateBy { it.id } }
 
     fun entry(id: String): Entry? = byId[id]
@@ -38,6 +40,9 @@ interface DictionaryRepository {
     /** Creates a new user word when [entry] has a blank id, otherwise updates it. Returns the saved entry. */
     suspend fun saveUserEntry(entry: Entry): Entry
     suspend fun deleteUserEntry(id: String)
+
+    /** Replaces saved words and own words wholesale (used by restore). */
+    suspend fun replacePersonalData(favoriteIds: Set<String>, userEntries: List<Entry>)
 }
 
 class DefaultDictionaryRepository(
@@ -76,6 +81,13 @@ class DefaultDictionaryRepository(
         }
         userEntryStore.save(userEntries.value)
         return saved
+    }
+
+    override suspend fun replacePersonalData(favoriteIds: Set<String>, userEntries: List<Entry>) {
+        val users = userEntries.map { it.copy(source = EntrySource.USER) }
+        this.userEntries.value = users
+        userEntryStore.save(users)
+        favoritesStore.setAll(favoriteIds)
     }
 
     override suspend fun deleteUserEntry(id: String) {

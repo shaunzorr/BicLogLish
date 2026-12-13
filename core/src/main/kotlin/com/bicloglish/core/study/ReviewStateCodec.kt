@@ -1,0 +1,39 @@
+package com.bicloglish.core.study
+
+/** TSV persistence for review states. */
+object ReviewStateCodec {
+    private val header = listOf("id", "interval", "ease", "due", "reps", "lapses", "introduced", "last")
+
+    fun encode(states: Collection<ReviewState>): String = buildString {
+        appendLine(header.joinToString("\t"))
+        states.sortedBy { it.entryId }.forEach { s ->
+            appendLine(
+                listOf(s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay)
+                    .joinToString("\t")
+            )
+        }
+    }
+
+    fun decode(text: String): Map<String, ReviewState> {
+        val lines = text.lineSequence().map { it.trimEnd('\r') }.filter { it.isNotBlank() }.toList()
+        if (lines.isEmpty()) return emptyMap()
+        val col = lines.first().split('\t').withIndex().associate { (i, name) -> name.trim() to i }
+        return lines.drop(1).mapNotNull { line ->
+            val c = line.split('\t')
+            fun cell(name: String) = col[name]?.let { c.getOrNull(it) }?.trim().orEmpty()
+            val id = cell("id").ifEmpty { return@mapNotNull null }
+            runCatching {
+                ReviewState(
+                    entryId = id,
+                    intervalDays = cell("interval").toInt(),
+                    ease = cell("ease").toDouble(),
+                    dueDay = cell("due").toLong(),
+                    reps = cell("reps").toInt(),
+                    lapses = cell("lapses").toInt(),
+                    introducedDay = cell("introduced").toLong(),
+                    lastReviewedDay = cell("last").toLong(),
+                )
+            }.getOrNull()
+        }.associateBy { it.entryId }
+    }
+}

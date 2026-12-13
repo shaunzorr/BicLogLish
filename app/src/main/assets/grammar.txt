@@ -1,0 +1,186 @@
+// BicLogLish grammar guide. Format: see GrammarParser in core.
+// Central Bikol (Naga/Legazpi standard). Not reviewed by a native speaker: check with Bikolano speakers.
+
+# start | How to use this guide | Read this first
+Bikol and Tagalog are close relatives. If you know some Tagalog, most Bikol grammar will feel familiar: the same sentence order, the same kind of markers, and verbs built from roots with prefixes and suffixes. The words are often different, though, and some look the same but mean something else.
+Each lesson has examples in Bikol, English and Tagalog. Tap the Bikol in the dictionary to see whole word families.
+## Bikol sentence order
+Bikol sentences usually start with the verb or the describing word, then the doer or subject. English puts the subject first; Bikol usually doesn't.
+> Magayon an bukid. | The mountain is beautiful. | Maganda ang bundok.
+> Nagkakan na ako. | I have eaten already. | Kumain na ako.
+> Dakula an harong ninda. | Their house is big. | Malaki ang bahay nila.
+## A warning about accuracy
+This guide was written from published descriptions and Wiktionary, not by a native speaker. Use it to get started, and trust a Bikolano speaker over this app when they disagree.
+
+# sounds | Spelling and stress | Reading accents and glottal stops
+Bikol is spelled almost exactly as it sounds. Vowels are a, e, i, o, u; e and i are often interchangeable, and so are o and u (helang / hilang).
+## Accent marks in the dictionary
+Wiktionary entries show where the stress falls and where there is a glottal stop (a catch in the throat, like the middle of "uh-oh"). Everyday writing usually leaves the marks out, so the search ignores them.
+| Mark | Example | Meaning |
+| á (acute) | dakól | stress on that syllable |
+| à (grave) | tamà | glottal stop at the end, no stress there |
+| â (circumflex) | batâ | stressed syllable AND final glottal stop |
+| hyphen | mag-adal | glottal stop between letters |
+- ng is a single sound, as in English "singer": ngonyan (now), ngipon (tooth).
+- Stress can change meaning, just like in Tagalog, so listen to how people say a word.
+
+# markers | Markers: an, kan, nin, sa | The little words before nouns
+Like Tagalog ang / ng / sa, Bikol puts a small marker in front of every noun to show its role. There is one set for common nouns and one for names of people.
+## Common nouns
+| Role | Bikol | Tagalog | Use |
+| subject / topic | an | ang | the thing the sentence is about |
+| of / by (definite) | kan | ng | a specific, known thing, or a past action |
+| of / by (indefinite) | nin | ng | "a", "some", any one |
+| to / at / in / for | sa | sa | places, directions, definite objects |
+> Magayon an harong. | The house is beautiful. | Maganda ang bahay.
+> Nagbakal ako nin sira. | I bought (some) fish. | Bumili ako ng isda.
+> Nagbakal ako kan sira. | I bought the fish. | Binili ko ang isda.
+> Yaon siya sa harong. | He/she is at the house. | Nasa bahay siya.
+## Names of people
+| Role | One person | More than one |
+| subject | si | sinda |
+| of / by | ni | ninda |
+| to / for | ki (kay) | kinda |
+> Si Maria an maestra. | Maria is the teacher. | Si Maria ang guro.
+> An harong ni Juan | Juan's house | Ang bahay ni Juan
+- Tagalog has one "ng" where Bikol has two: kan (definite) and nin (indefinite). Getting this right makes you sound much more natural.
+
+# pronouns | Pronouns | Three sets, like Tagalog
+Bikol pronouns come in three sets, like Tagalog ako / ko / akin. Which one you use depends on the role in the sentence.
+| English | Subject | Of / by | To / for / mine |
+| I, me | ako | ko | sako |
+| you (one) | ika, ka | mo | saimo |
+| he, she | siya | niya | saiya |
+| we (incl. you) | kita | ta | satuya |
+| we (not you) | kami | mi | samuya |
+| you (plural) | kamo | nindo | saindo |
+| they | sinda | ninda | sainda |
+> Marhay ako. | I'm fine. | Mabuti ako.
+> Harong ko ini. | This is my house. | Bahay ko ito.
+> Sako ini. | This is mine. | Akin ito.
+> Namumutan ta ka. | I love you. | Mahal kita.
+## Things to notice
+- "kita" means "we, including you", the same as Tagalog "tayo". It is NOT Tagalog "kita" (I-you).
+- "ta ka" = I (to) you, as in "Namumutan ta ka". This works like Tagalog "kita".
+- The "of" set comes after the word it belongs to: harong ko (my house), aki niya (his/her child).
+- "Ka" is the short form of "ika" and comes after the first word: Pasain ka? (Where are you going?)
+
+# linkers | Linkers: na and -ng | Joining describing words to nouns
+When a describing word goes with a noun, Bikol joins them with a linker, exactly like Tagalog na / -ng.
+- After a consonant, use na: marhay na aga (good morning).
+- After a vowel, add -ng to the word: dakulang harong (big house).
+> marhay na aga | good morning | magandang umaga
+> magayon na babayi | beautiful woman | magandang babae
+> dakulang harong | big house | malaking bahay
+> sadit na ayam | small dog | maliit na aso
+The order can usually flip without changing the meaning: dakulang harong / harong na dakula.
+
+# existence | Have / there is: igwa, mayo, yaon | Saying something exists or is somewhere
+## igwa and mayo
+Igwa means "there is" or "to have"; mayo is its opposite, "there isn't" or "to have none". They work like Tagalog mayroon / may and wala.
+> Igwa akong ayam. | I have a dog. | May aso ako.
+> Mayo akong kuwarta. | I have no money. | Wala akong pera.
+> Igwa ka nin aki? | Do you have children? | May anak ka ba?
+> Mayo pa. | Not yet / none yet. | Wala pa.
+## yaon: being somewhere
+Use yaon for where someone or something is, like Tagalog nasa / nandoon.
+> Yaon si Nanay sa harong. | Mother is at home. | Nasa bahay si Nanay.
+> Yaon ako digdi. | I'm here. | Nandito ako.
+
+# negation | Saying no: dai, bakô, mayo | Three different "no"s
+Bikol has three words where English has "not / no". Choosing the right one matters.
+| Word | Use | Tagalog |
+| dai | negates verbs and describing words | hindi |
+| bakô | "is not" for nouns and identity | hindi (+ noun) |
+| mayo | there is none / to have none | wala |
+> Dai ko aram. | I don't know. | Hindi ko alam.
+> Dai siya magayon. | He/she is not good-looking. | Hindi siya maganda.
+> Bakô ako Bikolano. | I'm not Bicolano. | Hindi ako Bikolano.
+> Mayo nin tubig. | There's no water. | Walang tubig.
+- "Dai pa" means "not yet": Dai pa ako nagkakan. (I haven't eaten yet.)
+- Answering a question: "Iyo" (yes), "Dai" (no). Add "po" or "tabi" to be polite.
+
+# questions | Asking questions | Question words and the softener "daw"
+## Question words
+| English | Bikol | Tagalog |
+| what | ano | ano |
+| who | siisay | sino |
+| where | saen / sain | saan |
+| when | noarin | kailan |
+| why | taano | bakit |
+| how | paano | paano |
+| how many / much | pira | ilan / magkano |
+| which | arin | alin |
+> Ano an pangaran mo? | What is your name? | Ano ang pangalan mo?
+> Saen an saod? | Where is the market? | Saan ang palengke?
+> Pirang taon ka na? | How old are you? | Ilang taon ka na?
+## Yes/no questions and "daw"
+A yes/no question can be just a statement with a rising voice. Adding "daw" makes it softer and more natural, a bit like Tagalog "ba".
+> Totoo daw? | Is it true? | Totoo ba?
+> Aram mo daw? | Do you know? | Alam mo ba?
+> Puwede mo daw ako tabangan? | Can you help me? | Puwede mo ba akong tulungan?
+
+# verbs1 | Verbs 1: roots and focus | Why one root has many verbs
+Bikol verbs are built from a root word plus affixes. The same root gives several verbs depending on what the sentence focuses on, exactly the system Tagalog uses (um- / mag-, -in, -an, i-).
+| Affix | Focus on | Bikol | Tagalog |
+| mag- | the doer | magkakan (to eat) | kumain |
+| -on | the thing acted on | kakanon (to eat it) | kainin |
+| -an | the place or person affected | dutaan (to touch someone) | hipuan |
+| i- | the thing moved or given | itao (to give it) | ibigay |
+| ma- | a state or feeling | maugma (to be happy) | maging masaya |
+| maka- | ability / accident | makabisto (to recognize) | makakilala |
+> Nagkakan ako nin sira. | I ate fish. (focus on me) | Kumain ako ng isda.
+> Kinakan ko an sira. | I ate the fish. (focus on the fish) | Kinain ko ang isda.
+The dictionary groups these under the root: open "kakán" and look at its word family to see the related verbs.
+- In the dictionary, the Bikol of hand-written verbs shows the root only; imported entries show the full verb form.
+
+# verbs2 | Verbs 2: past, ongoing, future | The three aspects
+Bikol verbs change for aspect: completed (did), ongoing (doing / does) and contemplated (will do). The ongoing form repeats the first syllable of the root, like Tagalog kumakain.
+## mag- verbs (focus on the doer)
+| Base | Completed | Ongoing | Will do |
+| magsapatos | nagsapatos | nagsasapatos | masapatos |
+| maggadan | naggadan | naggagadan | magadan |
+| mag-agi | nag-agi | nag-aagi | maagi |
+- Completed: mag- becomes nag-.
+- Ongoing: nag- plus the first syllable of the root repeated.
+- Will do: mag- becomes ma-. Note this is different from Tagalog, which repeats a syllable (magsasapatos).
+## -an verbs (focus on the place or person)
+| Base | Completed | Ongoing | Will do |
+| dutaan | dinutaan | dinudutaan | dudutaan |
+| magustohan | nagustohan | nagugustohan | magugustohan |
+- Completed: -in- goes after the first consonant (dinutaan).
+- Will do: repeat the first syllable (dudutaan).
+## ma- and maka- verbs (states and abilities)
+| Base | Completed | Ongoing | Will do |
+| maugma | naugma | nauugma | mauugma |
+| masuya | nasuya | nasusuya | masusuya |
+| makabisto | nakabisto | nakakabisto | makakabisto |
+- ma- becomes na- for completed; ongoing and will-do repeat the first syllable.
+The tables above use forms listed on Wiktionary.
+
+# patterns | Useful sentence patterns | Swap in your own words
+> Gusto ko ... | I like / want ... | Gusto ko ...
+> Gusto ko nin kape. | I want (some) coffee. | Gusto ko ng kape.
+> Boot ko ... | I want to ... | Gusto kong ...
+> Boot kong magkakan. | I want to eat. | Gusto kong kumain.
+> Igwa ka nin ...? | Do you have ...? | May ... ka ba?
+> Saen an ...? | Where is the ...? | Saan ang ...?
+> Pira an ...? | How much is the ...? | Magkano ang ...?
+> Ano an boot sabihon kan ...? | What does ... mean? | Ano ang ibig sabihin ng ...?
+> Paano sabihon an ... sa Bikol? | How do you say ... in Bikol? | Paano sabihin ang ... sa Bikol?
+> Tabi, puwede ... ? | Excuse me, may I ...? | Paki, puwede ...?
+
+# falsefriends | False friends with Tagalog | Same word, different meaning
+These words exist in both languages but mean different things. Mixing them up can be funny or embarrassing.
+| Word | In Bikol | In Tagalog |
+| bukid | mountain | farm, field |
+| sira | fish; dish eaten with rice | broken |
+| aki | child | (not used) |
+| daan | old (for things) | road |
+| putik | lie, falsehood | mud |
+| libog | confused | lust (vulgar) |
+| sana | only, just | I hope |
+| asin | and; salt | salt |
+| ayam | dog | (not used; in Malay it means chicken) |
+| kita | we (including you) | I-you (mahal kita) |
+- When in doubt, say the full sentence: context usually saves you.
