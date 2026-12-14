@@ -19,11 +19,22 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -31,13 +42,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.bicloglish.app.data.NewCardSource
 import com.bicloglish.app.data.StudySettings
 import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.NewCardSource
+import com.bicloglish.core.learn.AnswerCheck
+import com.bicloglish.core.learn.AnswerMode
+import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.SrsScheduler
@@ -72,6 +86,10 @@ fun ReviewScreen(
                 else -> ReviewCard(
                     session = session,
                     direction = settings.direction,
+                    answerMode = settings.answerMode,
+                    onTypedChange = viewModel::onTypedChange,
+                    onCheck = viewModel::checkTyped,
+                    onGiveUp = viewModel::giveUp,
                     state = session.current?.let { states?.get(ReviewState.keyOf(viewModel.deck, it.id)) },
                     today = viewModel.today,
                     onReveal = viewModel::reveal,
@@ -113,6 +131,16 @@ private fun ReviewStart(
             steps = 5,
         )
 
+        Text("Answer by", style = MaterialTheme.typography.titleSmall)
+        AnswerMode.entries.forEach { mode ->
+            FilterChip(
+                selected = settings.answerMode == mode,
+                onClick = { onSettingsChange { it.copy(answerMode = mode) } },
+                label = { Text(mode.label) },
+            )
+        }
+        Text(settings.answerMode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
         Text("Direction", style = MaterialTheme.typography.titleSmall)
         FlashcardDirection.forDeck(deck).forEach { direction ->
             FilterChip(
@@ -132,7 +160,8 @@ private fun ReviewStart(
         }
         Text(settings.source.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            "Rate honestly: \"Again\" if you didn't know it, \"Hard\" if it took effort, \"Good\" if you knew it, " +
+            "Typing: the app marks your answer and suggests a grade; tap a different one if your answer was a fair synonym. " +
+                "Rate honestly: \"Again\" if you didn't know it, \"Hard\" if it took effort, \"Good\" if you knew it, " +
                 "\"Easy\" if it was instant. The app schedules each word just before you'd forget it.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -144,12 +173,18 @@ private fun ReviewStart(
 private fun ReviewCard(
     session: ReviewSession,
     direction: FlashcardDirection,
+    answerMode: AnswerMode,
+    onTypedChange: (String) -> Unit,
+    onCheck: () -> Unit,
+    onGiveUp: () -> Unit,
     state: ReviewState?,
     today: Long,
     onReveal: () -> Unit,
     onGrade: (Grade) -> Unit,
 ) {
     val entry = session.current ?: return
+    val typing = answerMode == AnswerMode.TYPE
+    val suggested = session.check?.verdict?.suggestedGrade
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LinearProgressIndicator(
             progress = { if (session.total == 0) 1f else (session.total - session.queue.size).coerceAtLeast(0).toFloat() / session.total },
@@ -160,7 +195,7 @@ private fun ReviewCard(
             style = MaterialTheme.typography.bodySmall,
         )
         Card(
-            onClick = onReveal,
+            onClick = { if (!typing) onReveal() },
             modifier = Modifier.fillMaxWidth().weight(1f),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         ) {
@@ -173,6 +208,8 @@ private fun ReviewCard(
                 Text(entry.text(direction.prompt), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(28.dp))
                 if (session.revealed) {
+                    session.check?.let { VerdictBanner(it) }
+                    Spacer(Modifier.height(8.dp))
                     Text(direction.answer.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.answer))
                     Text(
                         entry.text(direction.answer),
@@ -191,7 +228,7 @@ private fun ReviewCard(
                         Text(entry.exampleBikol, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                         Text(entry.exampleEnglish, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
-                } else {
+                } else if (!typing) {
                     Text("Tap to reveal", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -205,7 +242,13 @@ private fun ReviewCard(
                         Grade.GOOD -> ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         Grade.EASY -> ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                     }
-                    Button(onClick = { onGrade(grade) }, colors = colors, modifier = Modifier.weight(1f)) {
+                    // In typing mode the mark suggests a grade; the others stay available but dimmed.
+                    val dim = suggested != null && grade != suggested
+                    val shown = if (dim) ButtonDefaults.buttonColors(
+                        containerColor = colors.containerColor.copy(alpha = 0.35f),
+                        contentColor = colors.contentColor,
+                    ) else colors
+                    Button(onClick = { onGrade(grade) }, colors = shown, modifier = Modifier.weight(1f)) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(grade.label, maxLines = 1)
                             Text(SrsScheduler.previewLabel(state, grade, today), style = MaterialTheme.typography.labelSmall)
@@ -213,8 +256,64 @@ private fun ReviewCard(
                     }
                 }
             }
+        } else if (typing) {
+            TypedAnswerInput(
+                key = entry.id,
+                text = session.typed,
+                answerLanguage = direction.answer.displayName,
+                onTextChange = onTypedChange,
+                onCheck = onCheck,
+                onGiveUp = onGiveUp,
+            )
         } else {
             Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) { Text("Show answer") }
+        }
+    }
+}
+
+@Composable
+private fun TypedAnswerInput(
+    key: String,
+    text: String,
+    answerLanguage: String,
+    onTextChange: (String) -> Unit,
+    onCheck: () -> Unit,
+    onGiveUp: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(key) { runCatching { focus.requestFocus() } }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            label = { Text("Type the $answerLanguage") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { onCheck() }),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onGiveUp, modifier = Modifier.weight(1f)) { Text("I don't know") }
+            Button(onClick = onCheck, enabled = text.isNotBlank(), modifier = Modifier.weight(1f)) { Text("Check") }
+        }
+    }
+}
+
+@Composable
+private fun VerdictBanner(check: AnswerCheck) {
+    val (label, color) = when (check.verdict) {
+        AnswerVerdict.CORRECT -> "✓ Correct" to Color(0xFF2E7D32)
+        AnswerVerdict.CLOSE -> "≈ Almost: check the spelling" to Color(0xFFB26A00)
+        AnswerVerdict.WRONG -> (if (check.typed.isBlank()) "✗ Not this time" else "✗ Not quite") to MaterialTheme.colorScheme.error
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = color, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        if (check.typed.isNotBlank() && check.verdict != AnswerVerdict.CORRECT) {
+            Text("You typed: ${check.typed}", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
     }
 }

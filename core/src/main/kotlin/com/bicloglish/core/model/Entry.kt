@@ -19,6 +19,8 @@ data class Entry(
     val root: String = "",
     /** Archaic, dated, rare or dialectal: ranked lower in search. */
     val isRare: Boolean = false,
+    /** Position in the core vocabulary (1 = learn first); null if not a core word. */
+    val coreRank: Int? = null,
 ) {
     val isFromWiktionary: Boolean get() = origin.equals(ORIGIN_WIKTIONARY, ignoreCase = true)
 

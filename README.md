@@ -18,6 +18,8 @@ Every push to `main` (or a `claude/*` branch) builds a new APK and publishes it 
 - Search in any of the three languages at once, or filter to one; ignores case and accents.
 - Browse by topic (greetings, food, verbs, family, false friends in notes...).
 - Entry pages with notes, example sentences and "false friend" warnings (words that mean something different in Tagalog).
+- Core vocabulary: about 420 everyday words ranked most-useful-first, so new cards start with "yes / no / I / you / what / where" rather than random dictionary words.
+- Type-your-answer reviews (default): the app marks your answer, forgives small typos and accents, and suggests a grade. Flip-card mode is still there.
 - Separate Bikol and Tagalog reviews with spaced repetition: each word comes back just before you'd forget it (Again / Hard / Good / Easy).
 - Built-in updates: the app checks GitHub for a newer build when opened and offers a one-tap update (Saved → ⋮ → App updates to check manually). Needs the repository to be public.
 - Per-language streaks with a daily goal, rest days and a 5-week calendar.
@@ -49,9 +51,12 @@ cd /path/to/repo
 python3 tools/import_wiktionary.py /tmp/wikt/kaikki.org-dictionary-CentralBikol.jsonl \
   /tmp/wikt/kaikki.org-dictionary-Tagalog.jsonl /tmp/wikt/en_tr.jsonl \
   data/curated.tsv app/src/main/assets/dictionary.tsv data/tagalog_overrides.tsv
+python3 tools/apply_core_ranks.py app/src/main/assets/dictionary.tsv data/core_words.tsv
 ```
 
-Columns: `english, bikol, tagalog, pos, category, note, example_bikol, example_english, origin`. A row's id (used for favourites) is built from its `bikol` and `english` text.
+`data/core_words.tsv` is the hand-ranked core vocabulary (most useful first); new review cards are introduced in that order. Each line needs an English hint so the right sense is picked; the tool lists lines that match nothing.
+
+Columns: `english, bikol, tagalog, pos, category, note, example_bikol, example_english, origin, root, rare, core`. A row's id (used for favourites) is built from its `bikol` and `english` text.
 
 ## Project layout
 

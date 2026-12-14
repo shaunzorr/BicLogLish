@@ -4,15 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
-import com.bicloglish.app.data.NewCardSource
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.StudySettings
 import com.bicloglish.app.ui.navigation.Routes
-import com.bicloglish.core.family.WordFamilies
+import com.bicloglish.core.learn.AnswerCheck
+import com.bicloglish.core.learn.AnswerChecker
+import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.model.Entry
-import com.bicloglish.core.model.EntrySource
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
+import com.bicloglish.core.study.NewCardPicker
 import com.bicloglish.core.study.ReviewQueue
 import com.bicloglish.core.study.ReviewState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,9 @@ data class ReviewSession(
     val queue: List<Entry>,
     val newIds: Set<String>,
     val revealed: Boolean = false,
+    /** Typing mode: what's in the answer box, and the mark once checked. */
+    val typed: String = "",
+    val check: AnswerCheck? = null,
     val reviewed: Int = 0,
     val total: Int = queue.size,
 ) {
@@ -85,6 +89,20 @@ class ReviewViewModel(
 
     fun reveal() = updateSession { it.copy(revealed = true) }
 
+    fun onTypedChange(text: String) = updateSession { if (it.revealed) it else it.copy(typed = text) }
+
+    /** Marks the typed answer and reveals the card. */
+    fun checkTyped() = updateSession { s ->
+        val entry = s.current ?: return@updateSession s
+        if (s.revealed) return@updateSession s
+        s.copy(revealed = true, check = AnswerChecker.check(s.typed, entry.text(settings.value.direction.answer)))
+    }
+
+    /** "I don't know": reveal and count as wrong. */
+    fun giveUp() = updateSession { s ->
+        if (s.revealed) s else s.copy(revealed = true, check = AnswerCheck(AnswerVerdict.WRONG, s.typed, null))
+    }
+
     fun grade(grade: Grade) {
         val session = _uiState.value.session ?: return
         val entry = session.current ?: return
@@ -95,6 +113,8 @@ class ReviewViewModel(
                 s.copy(
                     queue = if (grade == Grade.AGAIN) rest + entry else rest,
                     revealed = false,
+                    typed = "",
+                    check = null,
                     reviewed = s.reviewed + 1,
                 )
             }
@@ -118,18 +138,9 @@ class ReviewViewModel(
         val states = study.loadedStates()
         val favorites = dictionary.favoriteIds.first()
         val byId = snapshot.entries.associateBy { it.id }
-        val usable = { e: Entry -> e.text(settings.direction.prompt).isNotBlank() && e.text(settings.direction.answer).isNotBlank() }
-
-        val mine = snapshot.entries.filter { it.id in favorites || it.source == EntrySource.USER }
-        val starter = snapshot.entries.filter { it.source == EntrySource.BUILT_IN && it.origin.isBlank() }
-        val rest = snapshot.entries.filter {
-            it.isFromWiktionary && !it.isRare && !WordFamilies.isDerived(it)
+        val candidates = NewCardPicker.candidates(snapshot.entries, favorites, settings.source) { e ->
+            e.text(settings.direction.prompt).isNotBlank() && e.text(settings.direction.answer).isNotBlank()
         }
-        val candidates = when (settings.source) {
-            NewCardSource.SAVED_AND_STARTER -> mine + starter
-            NewCardSource.SAVED_ONLY -> mine
-            NewCardSource.ALL -> mine + starter + rest
-        }.filter(usable)
 
         return ReviewQueue.plan(deck, byId, states, candidates, today, settings.newPerDay)
     }

@@ -6,9 +6,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.progress.ActivityLog
 import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.NewCardSource
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.SrsScheduler
@@ -25,17 +27,11 @@ import kotlinx.coroutines.sync.withLock
 
 private val Context.studySettingsDataStore by preferencesDataStore(name = "study_settings")
 
-/** Where new review cards come from. */
-enum class NewCardSource(val label: String, val description: String) {
-    SAVED_AND_STARTER("Saved + starter words", "Your saved and own words first, then the hand-picked starter list"),
-    SAVED_ONLY("Only my words", "Only words you saved or added yourself"),
-    ALL("Whole dictionary", "Starter list, then the rest of the dictionary"),
-}
-
 data class StudySettings(
     val newPerDay: Int = 10,
     val direction: FlashcardDirection = FlashcardDirection.ENGLISH_TO_BIKOL,
-    val source: NewCardSource = NewCardSource.SAVED_AND_STARTER,
+    val source: NewCardSource = NewCardSource.CORE,
+    val answerMode: AnswerMode = AnswerMode.TYPE,
 ) {
     companion object {
         fun defaultFor(deck: Deck) = when (deck) {
@@ -77,6 +73,7 @@ class StudyRepository(
                 ?.let { runCatching { FlashcardDirection.valueOf(it) }.getOrNull() }
                 ?.takeIf { it.deck == deck } ?: default.direction,
             source = p[sourceKey(deck)]?.let { runCatching { NewCardSource.valueOf(it) }.getOrNull() } ?: default.source,
+            answerMode = p[answerModeKey(deck)]?.let { runCatching { AnswerMode.valueOf(it) }.getOrNull() } ?: default.answerMode,
         )
     }
 
@@ -86,6 +83,7 @@ class StudyRepository(
             p[newPerDayKey(deck)] = next.newPerDay
             p[directionKey(deck)] = next.direction.name
             p[sourceKey(deck)] = next.source.name
+            p[answerModeKey(deck)] = next.answerMode.name
         }
     }
 
@@ -125,5 +123,6 @@ class StudyRepository(
     private fun newPerDayKey(deck: Deck): Preferences.Key<Int> = intPreferencesKey(prefixed(deck, "new_per_day"))
     private fun directionKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "direction"))
     private fun sourceKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "source"))
+    private fun answerModeKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "answer_mode"))
     private fun prefixed(deck: Deck, name: String) = if (deck == Deck.BIKOL) name else "${deck.code}_$name"
 }
