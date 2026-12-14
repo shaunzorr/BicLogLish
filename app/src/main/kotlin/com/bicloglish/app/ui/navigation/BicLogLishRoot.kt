@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.navigation
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -37,6 +40,7 @@ import com.bicloglish.app.ui.learn.FlashcardScreen
 import com.bicloglish.app.ui.saved.SavedScreen
 import com.bicloglish.app.ui.search.SearchScreen
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BicLogLishRoot(openLearnRequest: Int = 0) {
     val navController = rememberNavController()
@@ -46,7 +50,8 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
     UpdatePrompt()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val showBottomBar = currentDestination?.route != Routes.EDITOR
+    // Hide the tab bar while typing so the keyboard doesn't squeeze the screen.
+    val showBottomBar = currentDestination?.route != Routes.EDITOR && !WindowInsets.isImeVisible
 
     Scaffold(
         contentWindowInsets = WindowInsets.navigationBars,
@@ -71,7 +76,8 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
         NavHost(
             navController = navController,
             startDestination = Routes.SEARCH,
-            modifier = Modifier.padding(padding),
+            // Mark the bars' space as used, so screens' imePadding() only adds what the keyboard covers beyond it.
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             val openEntry: (String) -> Unit = { id -> navController.navigate(Routes.entry(id)) }
 
