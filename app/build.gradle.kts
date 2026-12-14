@@ -19,6 +19,8 @@ android {
         targetSdk = 35
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
+        buildConfigField("String", "UPDATE_REPO", "\"shaunzorr/BicLogLish\"")
+        buildConfigField("String", "UPDATE_ASSET", "\"BicLogLish.apk\"")
     }
 
     signingConfigs {
@@ -39,6 +41,7 @@ android {
             signingConfig = signingConfigs.getByName("release")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            buildConfigField("String", "UPDATE_ASSET", "\"BicLogLish-debug.apk\"")
         }
         release {
             isMinifyEnabled = false
@@ -54,6 +57,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -14,6 +14,11 @@ import com.bicloglish.app.data.DefaultDictionaryRepository
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.FavoritesStore
 import com.bicloglish.app.data.UserEntryStore
+import com.bicloglish.app.BuildConfig
+import com.bicloglish.app.update.ApkDownloader
+import com.bicloglish.app.update.ApkInstaller
+import com.bicloglish.app.update.ReleaseSource
+import com.bicloglish.app.update.UpdateRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,4 +49,14 @@ class AppContainer(context: Context) {
     val scope: CoroutineScope get() = appScope
 
     val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, appScope)
+
+    val updateRepository = UpdateRepository(
+        context = appContext,
+        source = ReleaseSource(BuildConfig.UPDATE_REPO),
+        downloader = ApkDownloader(appContext),
+        installer = ApkInstaller(appContext),
+        currentVersionCode = BuildConfig.VERSION_CODE,
+        assetName = BuildConfig.UPDATE_ASSET,
+        scope = appScope,
+    )
 }

@@ -9,6 +9,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -40,6 +46,7 @@ fun SavedScreen(
     onEntryClick: (String) -> Unit,
     onAddWord: () -> Unit,
     onBackup: () -> Unit,
+    onUpdates: () -> Unit,
     viewModel: SavedViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,7 +55,14 @@ fun SavedScreen(
 
     ScreenScaffold(
         title = "Saved",
-        actions = { TextButton(onClick = onBackup) { Text("Backup") } },
+        actions = {
+            var menuOpen by remember { mutableStateOf(false) }
+            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(text = { Text("Backup & restore") }, onClick = { menuOpen = false; onBackup() })
+                DropdownMenuItem(text = { Text("App updates") }, onClick = { menuOpen = false; onUpdates() })
+            }
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddWord,

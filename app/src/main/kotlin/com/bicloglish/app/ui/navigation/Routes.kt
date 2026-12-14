@@ -24,6 +24,7 @@ object Routes {
     const val GRAMMAR = "grammar"
     const val GRAMMAR_LESSON = "grammar/{$ARG_ID}"
     const val BACKUP = "backup"
+    const val UPDATES = "updates"
 
     const val ENTRY = "entry/{$ARG_ID}"
     const val CATEGORY = "category/{$ARG_CATEGORY}"
@@ -49,5 +50,5 @@ enum class TopLevelDestination(
         Routes.LEARN, "Learn", Icons.Filled.Star,
         setOf(Routes.REVIEW, Routes.PRACTICE, Routes.GRAMMAR, Routes.GRAMMAR_LESSON, Routes.GOALS),
     ),
-    SAVED(Routes.SAVED, "Saved", Icons.Filled.Favorite, setOf(Routes.BACKUP)),
+    SAVED(Routes.SAVED, "Saved", Icons.Filled.Favorite, setOf(Routes.BACKUP, Routes.UPDATES)),
 }

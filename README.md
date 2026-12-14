@@ -19,6 +19,7 @@ Every push to `main` (or a `claude/*` branch) builds a new APK and publishes it 
 - Browse by topic (greetings, food, verbs, family, false friends in notes...).
 - Entry pages with notes, example sentences and "false friend" warnings (words that mean something different in Tagalog).
 - Separate Bikol and Tagalog reviews with spaced repetition: each word comes back just before you'd forget it (Again / Hard / Good / Easy).
+- Built-in updates: the app checks GitHub for a newer build when opened and offers a one-tap update (Saved → ⋮ → App updates to check manually). Needs the repository to be public.
 - Per-language streaks with a daily goal, rest days and a 5-week calendar.
 - Reminders: as many as you like, each with its own time, days, languages and a "skip if goal already done" option.
 - Free-practice flashcards by topic or saved words.

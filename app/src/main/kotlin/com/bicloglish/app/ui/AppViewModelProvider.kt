@@ -19,11 +19,13 @@ import com.bicloglish.app.ui.editor.EntryEditorViewModel
 import com.bicloglish.app.ui.learn.FlashcardViewModel
 import com.bicloglish.app.ui.saved.SavedViewModel
 import com.bicloglish.app.ui.search.SearchViewModel
+import com.bicloglish.app.ui.update.UpdateViewModel
 
 /** Single factory for every screen's ViewModel, wired from the [com.bicloglish.app.di.AppContainer]. */
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer { SearchViewModel(repository()) }
+        initializer { UpdateViewModel(container().updateRepository) }
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
         initializer { EntryDetailViewModel(createSavedStateHandle(), repository()) }

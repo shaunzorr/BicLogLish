@@ -24,6 +24,8 @@ import androidx.navigation.navArgument
 import com.bicloglish.app.ui.backup.BackupScreen
 import com.bicloglish.app.ui.browse.BrowseScreen
 import com.bicloglish.app.ui.goals.GoalsScreen
+import com.bicloglish.app.ui.update.UpdatePrompt
+import com.bicloglish.app.ui.update.UpdateScreen
 import com.bicloglish.app.ui.grammar.GrammarLessonScreen
 import com.bicloglish.app.ui.grammar.GrammarListScreen
 import com.bicloglish.app.ui.learn.LearnHubScreen
@@ -41,6 +43,7 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
     LaunchedEffect(openLearnRequest) {
         if (openLearnRequest > 0) navController.navigateToTopLevel(TopLevelDestination.LEARN)
     }
+    UpdatePrompt()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = currentDestination?.route != Routes.EDITOR
@@ -105,11 +108,13 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                 GrammarLessonScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.BACKUP) { BackupScreen(onBack = { navController.popBackStack() }) }
+            composable(Routes.UPDATES) { UpdateScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.SAVED) {
                 SavedScreen(
                     onEntryClick = openEntry,
                     onAddWord = { navController.navigate(Routes.editor()) },
                     onBackup = { navController.navigate(Routes.BACKUP) },
+                    onUpdates = { navController.navigate(Routes.UPDATES) },
                 )
             }
             composable(

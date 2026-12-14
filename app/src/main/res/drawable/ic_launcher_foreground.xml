@@ -1,17 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stylised volcano (Mayon) with a sun, on a 108dp adaptive icon canvas. -->
+<!-- Mayon volcano rising from an open book, with the sun behind. Kept inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#F4A340"
-        android:pathData="M70,38m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,76 L50,40 Q54,35 58,40 L80,76 Z" />
-    <path
-        android:fillColor="#D9EFE8"
-        android:pathData="M50,40 Q54,35 58,40 L62,47 Q58,50 54,46 Q50,50 46,47 Z" />
+    <group android:translateY="-2">
+        <!-- sun -->
+        <path
+            android:fillColor="#FFB547"
+            android:pathData="M66,42m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+        <!-- volcano, lit side -->
+        <path
+            android:fillColor="#E8F4EF"
+            android:pathData="M31,74 C41,70 47,61 50.6,47 Q54,39.6 57.4,47 C61,61 67,70 77,74 Z" />
+        <!-- volcano, shaded side -->
+        <path
+            android:fillColor="#BFDCD2"
+            android:pathData="M54,41.4 Q55.8,42 57.4,47 C61,61 67,70 77,74 L59,74 C57,63 55.4,52 54,41.4 Z" />
+        <!-- snow cap -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.6,47 Q54,39.6 57.4,47 L58.4,50.4 Q57,49 55.6,50.8 Q54.4,48.8 53,51 Q51.6,49 49.6,50.4 Z" />
+        <!-- book cover -->
+        <path
+            android:fillColor="#F08A3C"
+            android:pathData="M54,76 C47,72.5 39,72 32,73.5 L32,80.5 C39,79 47,79.5 54,83 C61,79.5 69,79 76,80.5 L76,73.5 C69,72 61,72.5 54,76 Z" />
+        <!-- pages -->
+        <path
+            android:fillColor="#FFF8EC"
+            android:pathData="M54,74.5 C47,71 40,70.5 33.5,72 L33.5,79 C40,77.6 47,78 54,81.5 Z" />
+        <path
+            android:fillColor="#F3E8D6"
+            android:pathData="M54,74.5 C61,71 68,70.5 74.5,72 L74.5,79 C68,77.6 61,78 54,81.5 Z" />
+        <!-- spine -->
+        <path
+            android:strokeColor="#D9C7AA"
+            android:strokeWidth="0.8"
+            android:pathData="M54,74.5 L54,81.5" />
+    </group>
 </vector>
