@@ -52,11 +52,13 @@ fun LanguageTag(language: Language, modifier: Modifier = Modifier) {
 @Composable
 fun EntryCard(
     entry: Entry,
-    primary: Language,
+    preferred: Language,
     isFavorite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Tagalog-only entries have no Bikol: show their Tagalog headword instead of a blank title.
+    val primary = if (entry.text(preferred).isBlank()) entry.primaryLanguage else preferred
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),

@@ -79,7 +79,7 @@ fun CategoryEntriesScreen(
                 items(state.entries, key = { it.id }) { entry ->
                     EntryCard(
                         entry = entry,
-                        primary = Language.BIKOL,
+                        preferred = Language.BIKOL,
                         isFavorite = entry.id in state.favoriteIds,
                         onClick = { onEntryClick(entry.id) },
                     )

@@ -16,10 +16,15 @@ data class SearchResult(
  */
 class SearchEngine(entries: List<Entry>) {
 
-    private class IndexedEntry(val entry: Entry, val variants: Map<Language, List<String>>)
+    /** A normalised variant and its words, split once here rather than on every keystroke. */
+    private class Variant(val text: String) {
+        val words: List<String> = text.split(' ')
+    }
+
+    private class IndexedEntry(val entry: Entry, val variants: Map<Language, List<Variant>>)
 
     private val index: List<IndexedEntry> = entries.map { entry ->
-        IndexedEntry(entry, Language.entries.associateWith { TextNormalizer.variants(entry.text(it)) })
+        IndexedEntry(entry, Language.entries.associateWith { language -> TextNormalizer.variants(entry.text(language)).map(::Variant) })
     }
 
     val size: Int get() = index.size
@@ -55,7 +60,7 @@ class SearchEngine(entries: List<Entry>) {
             if (language !in languages) continue
             val score = indexed.variants[language].orEmpty().maxOfOrNull { score(it, q, queryTokens) } ?: 0
             if (score > 0 && (best == null || score > best.score)) {
-                best = SearchResult(indexed.entry, language, score - penalty(indexed.entry))
+                best = SearchResult(indexed.entry, language, score - penalty(indexed.entry) + bonus(indexed.entry, language))
             }
         }
         return best
@@ -65,10 +70,18 @@ class SearchEngine(entries: List<Entry>) {
     private fun penalty(entry: Entry): Int =
         (if (WordFamilies.isDerived(entry)) DERIVED_PENALTY else 0) + (if (entry.isRare) RARE_PENALTY else 0)
 
-    private fun score(variant: String, q: String, queryTokens: List<String>): Int {
+    /** Common (core) words rank first within a band: "bahay" the house before obscure homographs. */
+    private fun bonus(entry: Entry, language: Language): Int =
+        if (entry.coreRankFor(language) != null || (language == Language.ENGLISH && entry.isCore)) CORE_BONUS else 0
+
+    private fun score(variant: Variant, q: String, queryTokens: List<String>): Int {
+        val words = variant.words
+        return score(variant.text, words, q, queryTokens)
+    }
+
+    private fun score(variant: String, words: List<String>, q: String, queryTokens: List<String>): Int {
         if (variant == q) return EXACT
         if (variant.startsWith(q)) return PREFIX
-        val words = variant.split(' ')
         if (words.any { it == q }) return WORD
         if (words.any { it.startsWith(q) }) return WORD_PREFIX
         if (variant.contains(q)) return CONTAINS
@@ -85,5 +98,6 @@ class SearchEngine(entries: List<Entry>) {
         const val ALL_TOKENS = 300
         const val DERIVED_PENALTY = 30
         const val RARE_PENALTY = 60
+        const val CORE_BONUS = 30
     }
 }

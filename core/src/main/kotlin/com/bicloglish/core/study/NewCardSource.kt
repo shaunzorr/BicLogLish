@@ -8,7 +8,7 @@ import com.bicloglish.core.model.EntrySource
 enum class NewCardSource(val label: String, val description: String) {
     CORE(
         "Core words first",
-        "The most useful everyday words in order, then words you saved or added. Best for building a base.",
+        "The most common everyday words in order, then words you saved or added. Best for building a base.",
     ),
     SAVED_AND_STARTER("Saved + starter words", "Your saved and own words first, then the hand-picked starter list"),
     SAVED_ONLY("Only my words", "Only words you saved or added yourself"),
@@ -22,12 +22,14 @@ object NewCardPicker {
         entries: List<Entry>,
         favoriteIds: Set<String>,
         source: NewCardSource,
+        deck: Deck,
         usable: (Entry) -> Boolean,
     ): List<Entry> {
+        val language = deck.language
         val mine = entries.filter { it.id in favoriteIds || it.source == EntrySource.USER }
-        val core = entries.filter { it.coreRank != null }.sortedBy { it.coreRank }
+        val core = entries.filter { it.coreRankFor(language) != null }.sortedBy { it.coreRankFor(language) }
         val starter = entries.filter { it.source == EntrySource.BUILT_IN && it.origin.isBlank() }
-        val rest = entries.filter { it.isFromWiktionary && !it.isRare && !WordFamilies.isDerived(it) }
+        val rest = entries.filter { it.isFromWiktionary && !it.isRare && !WordFamilies.isDerived(it) && it.coreRankFor(language) == null }
         val ordered = when (source) {
             NewCardSource.CORE -> core + mine
             NewCardSource.SAVED_AND_STARTER -> mine + starter

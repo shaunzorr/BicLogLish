@@ -46,6 +46,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.data.StudySettings
 import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.ScreenScaffold
+import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.study.Deck
@@ -222,6 +223,7 @@ private fun ReviewCard(
             ) {
                 Text(direction.prompt.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.prompt))
                 Text(entry.text(direction.prompt), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                SpeakButton(entry.text(direction.prompt), direction.prompt)
                 Spacer(Modifier.height(28.dp))
                 if (session.revealed) {
                     session.check?.let { VerdictBanner(it) }
@@ -234,6 +236,7 @@ private fun ReviewCard(
                         color = languageColor(direction.answer),
                         textAlign = TextAlign.Center,
                     )
+                    SpeakButton(entry.text(direction.answer), direction.answer)
                     val third = com.bicloglish.core.model.Language.entries.firstOrNull { it != direction.prompt && it != direction.answer }
                     if (third != null && entry.text(third).isNotBlank()) {
                         Spacer(Modifier.height(8.dp))

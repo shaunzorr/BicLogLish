@@ -16,7 +16,8 @@ class TsvDictionaryCodecTest {
             # comment
             bikol	english	tagalog	pos	category
             ayam	dog	aso	noun	animals
-            	missing bikol	x	noun	animals
+            	no headword		noun	animals
+            		bahay	noun	home
             ikos	cat	pusa	noun	animals
         """.trimIndent()
 

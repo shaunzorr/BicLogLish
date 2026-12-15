@@ -16,7 +16,7 @@ class WordFamilies(entries: List<Entry>) {
     fun familyOf(entry: Entry): List<Entry> =
         byKey[familyKey(entry)].orEmpty()
             .filter { it.id != entry.id }
-            .sortedWith(compareBy<Entry> { isDerived(it) }.thenBy { TextNormalizer.normalize(it.bikol) })
+            .sortedWith(compareBy<Entry> { isDerived(it) }.thenBy { TextNormalizer.normalize(it.headword) })
 
     /** Derived form whose root word is itself in the dictionary: can be hidden from topic lists. */
     fun isRedundantDerived(entry: Entry): Boolean = isDerived(entry) && familyKey(entry) in rootKeys
@@ -25,10 +25,13 @@ class WordFamilies(entries: List<Entry>) {
         fun isDerived(entry: Entry): Boolean =
             entry.root.isNotBlank() && TextNormalizer.normalize(entry.root) != headwordKey(entry)
 
+
+        /** Root plus headword language, so Bikol and Tagalog words that share a spelling stay apart. */
         fun familyKey(entry: Entry): String =
-            if (entry.root.isNotBlank()) TextNormalizer.normalize(entry.root) else headwordKey(entry)
+            entry.primaryLanguage.code + ":" +
+                (if (entry.root.isNotBlank()) TextNormalizer.normalize(entry.root) else headwordKey(entry))
 
         private fun headwordKey(entry: Entry): String =
-            TextNormalizer.variants(entry.bikol).firstOrNull().orEmpty()
+            TextNormalizer.variants(entry.headword).firstOrNull().orEmpty()
     }
 }

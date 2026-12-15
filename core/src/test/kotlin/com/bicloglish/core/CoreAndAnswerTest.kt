@@ -5,6 +5,7 @@ import com.bicloglish.core.learn.AnswerChecker
 import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.NewCardPicker
 import com.bicloglish.core.study.NewCardSource
 import org.junit.Assert.assertEquals
@@ -39,7 +40,7 @@ class CoreAndAnswerTest {
         fun e(id: String, rank: Int? = null, origin: String = "wiktionary") =
             Entry(id = id, english = id, bikol = id, tagalog = id, origin = origin, coreRank = rank)
         val entries = listOf(e("c3", 3), e("x"), e("c1", 1), e("fav"), e("c2", 2), e("mine").copy(source = EntrySource.USER))
-        val picked = NewCardPicker.candidates(entries, setOf("fav", "c2"), NewCardSource.CORE) { true }
+        val picked = NewCardPicker.candidates(entries, setOf("fav", "c2"), NewCardSource.CORE, Deck.BIKOL) { true }
         assertEquals(listOf("c1", "c2", "c3", "fav", "mine"), picked.map { it.id })
     }
 

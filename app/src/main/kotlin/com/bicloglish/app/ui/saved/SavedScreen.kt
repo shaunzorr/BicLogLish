@@ -116,7 +116,7 @@ private fun EntryList(
         items(entries, key = { it.id }) { entry ->
             EntryCard(
                 entry = entry,
-                primary = Language.BIKOL,
+                preferred = Language.BIKOL,
                 isFavorite = entry.id in favoriteIds,
                 onClick = { onEntryClick(entry.id) },
             )

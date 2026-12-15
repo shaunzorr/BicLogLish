@@ -15,6 +15,7 @@ import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.FavoritesStore
 import com.bicloglish.app.data.UserEntryStore
 import com.bicloglish.app.BuildConfig
+import com.bicloglish.app.audio.Speaker
 import com.bicloglish.app.update.ApkDownloader
 import com.bicloglish.app.update.ApkInstaller
 import com.bicloglish.app.update.ReleaseSource
@@ -49,6 +50,9 @@ class AppContainer(context: Context) {
     val scope: CoroutineScope get() = appScope
 
     val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, appScope)
+
+    /** Text-to-speech for Tagalog and English. */
+    val speaker = Speaker(appContext)
 
     val updateRepository = UpdateRepository(
         context = appContext,

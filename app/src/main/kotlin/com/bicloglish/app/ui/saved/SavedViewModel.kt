@@ -19,8 +19,8 @@ class SavedViewModel(repository: DictionaryRepository) : ViewModel() {
     val uiState: StateFlow<SavedUiState> =
         combine(repository.snapshot, repository.favoriteIds) { snapshot, favoriteIds ->
             SavedUiState(
-                favorites = snapshot.entries.filter { it.id in favoriteIds }.sortedBy { it.bikol.lowercase() },
-                myWords = snapshot.entries.filter { it.isUserEntry }.sortedBy { it.bikol.lowercase() },
+                favorites = snapshot.entries.filter { it.id in favoriteIds }.sortedBy { it.headword.lowercase() },
+                myWords = snapshot.entries.filter { it.isUserEntry }.sortedBy { it.headword.lowercase() },
                 favoriteIds = favoriteIds,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SavedUiState())

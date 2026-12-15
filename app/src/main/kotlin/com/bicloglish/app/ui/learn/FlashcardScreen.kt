@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.ScreenScaffold
+import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.SimpleDropdown
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
@@ -218,6 +219,7 @@ private fun CardRound(
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
+                SpeakButton(entry.text(direction.prompt), direction.prompt)
                 Spacer(Modifier.height(32.dp))
                 if (session.revealed) {
                     Text(direction.answer.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.answer))
@@ -228,6 +230,7 @@ private fun CardRound(
                         color = languageColor(direction.answer),
                         textAlign = TextAlign.Center,
                     )
+                    SpeakButton(entry.text(direction.answer), direction.answer)
                     if (entry.note.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text(entry.note, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)

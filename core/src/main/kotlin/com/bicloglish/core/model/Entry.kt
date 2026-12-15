@@ -19,9 +19,28 @@ data class Entry(
     val root: String = "",
     /** Archaic, dated, rare or dialectal: ranked lower in search. */
     val isRare: Boolean = false,
-    /** Position in the core vocabulary (1 = learn first); null if not a core word. */
+    /** Position in the Bikol core vocabulary (1 = learn first); null if not a core word. */
     val coreRank: Int? = null,
+    /** Position in the Tagalog core vocabulary (from word frequency); null if not a core word. */
+    val tagalogCoreRank: Int? = null,
 ) {
+    /** The language this entry is a headword of: Bikol, or Tagalog for Tagalog-only entries. */
+    val primaryLanguage: Language
+        get() = if (bikol.isBlank() && tagalog.isNotBlank()) Language.TAGALOG else Language.BIKOL
+
+    val headword: String get() = text(primaryLanguage)
+
+    /** Example sentences are in the headword language. */
+    val exampleLanguage: Language get() = primaryLanguage
+
+    fun coreRankFor(language: Language): Int? = when (language) {
+        Language.BIKOL -> coreRank
+        Language.TAGALOG -> tagalogCoreRank
+        Language.ENGLISH -> null
+    }
+
+    val isCore: Boolean get() = coreRank != null || tagalogCoreRank != null
+
     val isFromWiktionary: Boolean get() = origin.equals(ORIGIN_WIKTIONARY, ignoreCase = true)
 
     val category: Category get() = Categories.forKey(categoryKey)

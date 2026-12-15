@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.ui.AppViewModelProvider
+import androidx.compose.foundation.layout.Spacer
+import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.EmptyState
 import com.bicloglish.app.ui.components.LanguageTag
 import com.bicloglish.app.ui.components.ScreenScaffold
@@ -58,7 +60,7 @@ fun EntryDetailScreen(
     var confirmDelete by remember { mutableStateOf(false) }
 
     ScreenScaffold(
-        title = entry?.bikol ?: "",
+        title = entry?.headword ?: "",
         onBack = onBack,
         actions = {
             if (entry != null) {
@@ -114,9 +116,17 @@ private fun EntryDetailContent(
             if (entry.categoryKey.isNotBlank()) AssistChip(onClick = {}, label = { Text(entry.category.label) })
         }
 
-        listOf(Language.BIKOL, Language.ENGLISH, Language.TAGALOG).forEach { language ->
+        val primary = entry.primaryLanguage
+        (listOf(primary) + listOf(Language.BIKOL, Language.ENGLISH, Language.TAGALOG).filter { it != primary }).forEach { language ->
             val text = entry.text(language)
-            if (text.isNotBlank()) LanguageBlock(language, text, emphasised = language == Language.BIKOL)
+            if (text.isNotBlank()) LanguageBlock(language, text, emphasised = language == primary)
+        }
+        if (entry.bikol.isBlank()) {
+            Text(
+                "No Bikol translation yet. If you know it, add it as your own word.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         if (entry.exampleBikol.isNotBlank()) {
@@ -124,7 +134,7 @@ private fun EntryDetailContent(
                 Text(
                     entry.exampleBikol,
                     style = MaterialTheme.typography.titleMedium,
-                    color = languageColor(Language.BIKOL),
+                    color = languageColor(entry.exampleLanguage),
                     fontStyle = FontStyle.Italic,
                 )
                 if (entry.exampleEnglish.isNotBlank()) {
@@ -143,10 +153,10 @@ private fun EntryDetailContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            member.bikol,
+                            member.headword,
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = languageColor(Language.BIKOL),
+                            color = languageColor(member.primaryLanguage),
                             modifier = Modifier.weight(0.4f),
                         )
                         Text(
@@ -169,7 +179,11 @@ private fun EntryDetailContent(
         }
         if (entry.isFromWiktionary) {
             Text(
-                "Source: Wiktionary (CC BY-SA 4.0). Tagalog was matched automatically by meaning and may be approximate.",
+                if (entry.primaryLanguage == Language.TAGALOG) {
+                    "Source: Tagalog entries on Wiktionary (CC BY-SA 4.0)."
+                } else {
+                    "Source: Wiktionary (CC BY-SA 4.0). Tagalog was matched automatically by meaning and may be approximate."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -193,6 +207,8 @@ private fun LanguageBlock(language: Language, text: String, emphasised: Boolean)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LanguageTag(language)
                 Text(language.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(language))
+                Spacer(Modifier.weight(1f))
+                SpeakButton(text, language)
             }
             Text(
                 text = text,

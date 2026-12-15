@@ -146,7 +146,7 @@ class ReviewViewModel(
         val states = study.loadedStates()
         val favorites = dictionary.favoriteIds.first()
         val byId = snapshot.entries.associateBy { it.id }
-        val candidates = NewCardPicker.candidates(snapshot.entries, favorites, settings.source) { e ->
+        val candidates = NewCardPicker.candidates(snapshot.entries, favorites, settings.source, deck) { e ->
             e.text(settings.direction.prompt).isNotBlank() && e.text(settings.direction.answer).isNotBlank()
         }
 

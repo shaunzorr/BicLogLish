@@ -17,7 +17,7 @@ class BundledDictionaryTest {
         val dataRows = text.lines().drop(1).count { it.isNotBlank() && !it.startsWith("#") }
         val entries = TsvDictionaryCodec.decode(text)
 
-        assertEquals("rows missing english or bikol", dataRows, entries.size)
+        assertEquals("rows missing english or a headword", dataRows, entries.size)
         assertTrue(entries.size >= 300)
         assertEquals(entries.size, entries.map { it.id }.toSet().size)
         val known = Categories.all.map { it.key }.toSet()

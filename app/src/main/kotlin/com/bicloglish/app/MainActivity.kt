@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import com.bicloglish.app.ui.components.LocalSpeaker
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableIntStateOf
 import com.bicloglish.app.reminders.ReminderNotifier
@@ -20,7 +22,9 @@ class MainActivity : ComponentActivity() {
         handle(intent)
         setContent {
             BicLogLishTheme {
-                BicLogLishRoot(openLearnRequest = openLearnRequests.intValue)
+                CompositionLocalProvider(LocalSpeaker provides (application as BicLogLishApp).container.speaker) {
+                    BicLogLishRoot(openLearnRequest = openLearnRequests.intValue)
+                }
             }
         }
     }

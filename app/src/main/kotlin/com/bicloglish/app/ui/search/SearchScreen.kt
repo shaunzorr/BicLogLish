@@ -89,7 +89,7 @@ fun SearchScreen(
                     items(state.results, key = { it.entry.id }) { result ->
                         EntryCard(
                             entry = result.entry,
-                            primary = result.matchedLanguage,
+                            preferred = result.matchedLanguage,
                             isFavorite = result.entry.id in state.favoriteIds,
                             onClick = { onEntryClick(result.entry.id) },
                         )

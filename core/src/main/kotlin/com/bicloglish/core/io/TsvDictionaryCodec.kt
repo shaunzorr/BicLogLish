@@ -24,8 +24,9 @@ object TsvDictionaryCodec {
     const val ROOT = "root"
     const val RARE = "rare"
     const val CORE = "core"
+    const val CORE_TL = "core_tl"
 
-    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH, ORIGIN, ROOT, RARE, CORE)
+    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH, ORIGIN, ROOT, RARE, CORE, CORE_TL)
 
     fun decode(text: String, source: EntrySource = EntrySource.BUILT_IN): List<Entry> {
         val lines = text.lineSequence()
@@ -45,9 +46,10 @@ object TsvDictionaryCodec {
 
             val english = cell(ENGLISH)
             val bikol = cell(BIKOL)
-            if (english.isEmpty() || bikol.isEmpty()) return@mapNotNull null
+            // A row needs English and a headword: Bikol, or Tagalog for Tagalog-only entries.
+            if (english.isEmpty() || (bikol.isEmpty() && cell(TAGALOG).isEmpty())) return@mapNotNull null
 
-            val id = uniqueId(cell(ID).ifEmpty { generatedId(source, bikol, english) }, usedIds)
+            val id = uniqueId(cell(ID).ifEmpty { generatedId(source, bikol, cell(TAGALOG), english) }, usedIds)
             Entry(
                 id = id,
                 english = english,
@@ -62,6 +64,7 @@ object TsvDictionaryCodec {
                 root = cell(ROOT),
                 isRare = cell(RARE).let { it == "1" || it.equals("true", ignoreCase = true) },
                 coreRank = cell(CORE).toIntOrNull()?.takeIf { it > 0 },
+                tagalogCoreRank = cell(CORE_TL).toIntOrNull()?.takeIf { it > 0 },
                 source = source,
             )
         }
@@ -73,6 +76,7 @@ object TsvDictionaryCodec {
             val values = listOf(
                 e.id, e.english, e.bikol, e.tagalog, e.partOfSpeech.key,
                 e.categoryKey, e.note, e.exampleBikol, e.exampleEnglish, e.origin, e.root, if (e.isRare) "1" else "", e.coreRank?.toString().orEmpty(),
+                e.tagalogCoreRank?.toString().orEmpty(),
             )
             appendLine(values.joinToString("\t") { sanitize(it) })
         }
@@ -81,9 +85,14 @@ object TsvDictionaryCodec {
     /** Tabs and line breaks would break the format, so they become spaces. */
     fun sanitize(value: String): String = value.replace(Regex("[\\t\\r\\n]+"), " ").trim()
 
-    private fun generatedId(source: EntrySource, bikol: String, english: String): String {
+    /** Stable across releases (favourites and review progress refer to it). Tagalog-only rows use "<prefix>-tl-". */
+    private fun generatedId(source: EntrySource, bikol: String, tagalog: String, english: String): String {
         val prefix = if (source == EntrySource.USER) "u" else "b"
-        return "$prefix-${TextNormalizer.slug("$bikol $english")}"
+        return if (bikol.isBlank() && tagalog.isNotBlank()) {
+            "$prefix-tl-${TextNormalizer.slug("$tagalog $english")}"
+        } else {
+            "$prefix-${TextNormalizer.slug("$bikol $english")}"
+        }
     }
 
     private fun uniqueId(base: String, used: MutableSet<String>): String {
