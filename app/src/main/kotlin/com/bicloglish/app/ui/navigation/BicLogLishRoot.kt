@@ -88,7 +88,7 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
             composable(Routes.LEARN) {
                 LearnHubScreen(
                     onReview = { deck -> navController.navigate(Routes.review(deck.code)) },
-                    onPractice = { navController.navigate(Routes.PRACTICE) },
+                    onPractice = { navController.navigate(Routes.practice()) },
                     onGrammar = { navController.navigate(Routes.GRAMMAR) },
                     onGoals = { navController.navigate(Routes.GOALS) },
                 )
@@ -97,10 +97,20 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                 Routes.REVIEW,
                 arguments = listOf(navArgument(Routes.ARG_DECK) { type = NavType.StringType }),
             ) {
-                ReviewScreen(onBack = { navController.popBackStack() })
+                ReviewScreen(
+                    onBack = { navController.popBackStack() },
+                    onPracticeDeck = { deck -> navController.navigate(Routes.practice(deck.code)) },
+                )
             }
             composable(Routes.GOALS) { GoalsScreen(onBack = { navController.popBackStack() }) }
-            composable(Routes.PRACTICE) { FlashcardScreen(onBack = { navController.popBackStack() }) }
+            composable(
+                Routes.PRACTICE,
+                arguments = listOf(
+                    navArgument(Routes.ARG_DECK) { type = NavType.StringType; nullable = true; defaultValue = null },
+                ),
+            ) {
+                FlashcardScreen(onBack = { navController.popBackStack() })
+            }
             composable(Routes.GRAMMAR) {
                 GrammarListScreen(
                     onBack = { navController.popBackStack() },

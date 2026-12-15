@@ -29,7 +29,7 @@ object AppViewModelProvider {
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
         initializer { EntryDetailViewModel(createSavedStateHandle(), repository()) }
-        initializer { FlashcardViewModel(repository(), container().studyRepository) }
+        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
         initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository) }

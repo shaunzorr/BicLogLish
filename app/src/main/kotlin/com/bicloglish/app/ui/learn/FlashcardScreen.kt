@@ -22,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +39,8 @@ import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.model.Category
+import com.bicloglish.core.learn.PracticeOrder
+import com.bicloglish.core.study.Deck
 
 @Composable
 fun FlashcardScreen(
@@ -48,6 +49,7 @@ fun FlashcardScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.availableCategories.collectAsStateWithLifecycle()
+    val learningCounts by viewModel.learningCounts.collectAsStateWithLifecycle()
     val session = state.session
 
     ScreenScaffold(
@@ -64,12 +66,17 @@ fun FlashcardScreen(
                 session == null -> DeckSetup(
                     options = state.options,
                     categories = categories,
+                    learningCounts = learningCounts,
                     onOptionsChange = viewModel::updateOptions,
                     onStart = viewModel::start,
                 )
                 session.total == 0 -> Finished(
                     title = "No cards",
-                    message = "This deck is empty. Pick another topic, or save some words first.",
+                    message = if (state.options.pool == PracticePool.LEARNING) {
+                        "No ${state.options.direction.deck.label} words in your review deck yet. Do a review first to start learning some."
+                    } else {
+                        "This deck is empty. Pick another topic, or save some words first."
+                    },
                     onDone = viewModel::endSession,
                 )
                 session.isFinished -> Finished(
@@ -93,6 +100,7 @@ fun FlashcardScreen(
 private fun DeckSetup(
     options: DeckOptions,
     categories: List<Category>,
+    learningCounts: Map<Deck, Int>,
     onOptionsChange: ((DeckOptions) -> DeckOptions) -> Unit,
     onStart: () -> Unit,
 ) {
@@ -111,24 +119,66 @@ private fun DeckSetup(
             }
         }
 
-        SimpleDropdown(
-            label = "Topic",
-            options = listOf<Category?>(null) + categories,
-            selected = options.category,
-            optionLabel = { it?.label ?: "All topics" },
-            onSelect = { category -> onOptionsChange { it.copy(category = category) } },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Text("Practise", style = MaterialTheme.typography.titleSmall)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PracticePool.entries.forEach { pool ->
+                val label = if (pool == PracticePool.LEARNING) {
+                    val deck = options.direction.deck
+                    "${pool.label}: ${learningCounts[deck] ?: 0} ${deck.label}"
+                } else pool.label
+                FilterChip(
+                    selected = options.pool == pool,
+                    onClick = { onOptionsChange { it.copy(pool = pool) } },
+                    label = { Text(label) },
+                )
+            }
+        }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Only my saved words", Modifier.weight(1f))
-            Switch(checked = options.savedOnly, onCheckedChange = { checked -> onOptionsChange { it.copy(savedOnly = checked) } })
+        when (options.pool) {
+            PracticePool.LEARNING -> {
+                Text("Order", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PracticeOrder.entries.forEach { order ->
+                        FilterChip(
+                            selected = options.order == order,
+                            onClick = { onOptionsChange { it.copy(order = order) } },
+                            label = { Text(order.label) },
+                        )
+                    }
+                }
+                Text(
+                    "Hardest first picks the words you've forgotten most often.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            PracticePool.TOPIC -> SimpleDropdown(
+                label = "Topic",
+                options = listOf<Category?>(null) + categories,
+                selected = options.category,
+                optionLabel = { it?.label ?: "All topics" },
+                onSelect = { category -> onOptionsChange { it.copy(category = category) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PracticePool.SAVED -> Unit
+        }
+
+        Text("Cards per round", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(10, 20, 50, null).forEach { size ->
+                FilterChip(
+                    selected = options.limit == size,
+                    onClick = { onOptionsChange { it.copy(limit = size) } },
+                    label = { Text(size?.toString() ?: "All") },
+                )
+            }
         }
 
         Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Start") }
 
         Text(
-            "Cards you miss come back at the end until you get every one right.",
+            "Cards you miss come back at the end until you get every one right. Every answer counts toward " +
+                "that language's daily goal and streak, but doesn't change your review schedule.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

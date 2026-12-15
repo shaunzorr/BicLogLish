@@ -61,11 +61,14 @@ import kotlin.math.roundToInt
 @Composable
 fun ReviewScreen(
     onBack: () -> Unit,
+    onPracticeDeck: (Deck) -> Unit,
     viewModel: ReviewViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val states by viewModel.states.collectAsStateWithLifecycle()
+    val learningCount by viewModel.learningCount.collectAsStateWithLifecycle()
+    val practiceAll = { onPracticeDeck(viewModel.deck) }
     val session = state.session
 
     ScreenScaffold(
@@ -80,10 +83,18 @@ fun ReviewScreen(
                     dueCount = state.dueCount,
                     newCount = state.newCount,
                     settings = settings,
+                    learningCount = learningCount,
                     onSettingsChange = viewModel::updateSettings,
                     onStart = viewModel::start,
+                    onPracticeAll = practiceAll,
                 )
-                session.isFinished -> ReviewDone(session.reviewed, onDone = viewModel::endSession)
+                session.isFinished -> ReviewDone(
+                    reviewed = session.reviewed,
+                    deck = viewModel.deck,
+                    learningCount = learningCount,
+                    onPracticeAll = practiceAll,
+                    onDone = viewModel::endSession,
+                )
                 else -> ReviewCard(
                     session = session,
                     direction = settings.direction,
@@ -107,8 +118,10 @@ private fun ReviewStart(
     dueCount: Int,
     newCount: Int,
     settings: StudySettings,
+    learningCount: Int,
     onSettingsChange: ((StudySettings) -> StudySettings) -> Unit,
     onStart: () -> Unit,
+    onPracticeAll: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -123,6 +136,7 @@ private fun ReviewStart(
         Button(onClick = onStart, enabled = dueCount + newCount > 0, modifier = Modifier.fillMaxWidth()) {
             Text(if (dueCount + newCount > 0) "Start review" else "All done for today")
         }
+        PracticeAllButton(deck, learningCount, onPracticeAll)
 
         Text("New words per day: ${settings.newPerDay}", style = MaterialTheme.typography.titleSmall)
         Slider(
@@ -321,7 +335,15 @@ private fun VerdictBanner(check: AnswerCheck) {
 }
 
 @Composable
-private fun ReviewDone(reviewed: Int, onDone: () -> Unit) {
+private fun PracticeAllButton(deck: Deck, learningCount: Int, onClick: () -> Unit) {
+    if (learningCount == 0) return
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text("Practise my whole ${deck.label} deck ($learningCount words)")
+    }
+}
+
+@Composable
+private fun ReviewDone(reviewed: Int, deck: Deck, learningCount: Int, onPracticeAll: () -> Unit, onDone: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -329,6 +351,12 @@ private fun ReviewDone(reviewed: Int, onDone: () -> Unit) {
     ) {
         Text("Done for now", style = MaterialTheme.typography.headlineMedium)
         Text("$reviewed reviews. Come back tomorrow: the words you found hard will be waiting.", textAlign = TextAlign.Center)
+        Text(
+            "Want more today? Practise your deck, hardest words first. It counts toward your streak.",
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        PracticeAllButton(deck, learningCount, onPracticeAll)
         TextButton(onClick = onDone) { Text("Back") }
     }
 }

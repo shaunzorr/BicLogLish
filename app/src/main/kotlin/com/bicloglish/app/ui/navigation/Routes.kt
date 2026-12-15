@@ -20,7 +20,7 @@ object Routes {
 
     const val REVIEW = "review/{$ARG_DECK}"
     const val GOALS = "goals"
-    const val PRACTICE = "practice"
+    const val PRACTICE = "practice?$ARG_DECK={$ARG_DECK}"
     const val GRAMMAR = "grammar"
     const val GRAMMAR_LESSON = "grammar/{$ARG_ID}"
     const val BACKUP = "backup"
@@ -32,6 +32,7 @@ object Routes {
 
     fun entry(id: String) = "entry/${Uri.encode(id)}"
     fun review(deckCode: String) = "review/$deckCode"
+    fun practice(deckCode: String? = null) = if (deckCode == null) "practice" else "practice?$ARG_DECK=$deckCode"
     fun grammarLesson(id: String) = "grammar/${Uri.encode(id)}"
     fun category(key: String) = "category/${Uri.encode(key)}"
     fun editor(id: String? = null) = if (id == null) "editor" else "editor?$ARG_ID=${Uri.encode(id)}"

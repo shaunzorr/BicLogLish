@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -66,6 +68,12 @@ class ReviewViewModel(
     val states: StateFlow<Map<String, ReviewState>?> = study.states
 
     val today: Long get() = LocalDate.now().toEpochDay()
+
+    /** Words already in this language's review deck (available for free practice). */
+    val learningCount: StateFlow<Int> = combine(dictionary.snapshot, study.states.filterNotNull()) { snapshot, states ->
+        val ids = snapshot.entries.mapTo(HashSet()) { it.id }
+        states.values.count { it.deck == deck && it.entryId in ids }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     init {
         refreshPlan()

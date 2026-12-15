@@ -103,7 +103,7 @@ fun LearnHubScreen(
             }
             HubCard(
                 title = "Free practice",
-                subtitle = "Quick flashcards by topic. Counts toward your daily goal, not your review schedule.",
+                subtitle = "Practise all the words you're learning (hardest first), your saved words or any topic. Counts toward your streak.",
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 onClick = onPractice,
             )
