@@ -2,7 +2,13 @@ package com.bicloglish.app.screenshots
 
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -48,9 +54,14 @@ class AppScreenshots {
         println("NOT FOUND: $t"); false
     }
 
-    private fun click(t: String, substring: Boolean = false): Boolean = runCatching {
-        text(t, substring).onFirst().performClick(); compose.waitForIdle()
-    }.onFailure { println("CLICK FAILED $t: $it") }.isSuccess
+    /** Scrolls the node into view if it's in a scrollable list, then taps it (or fires its click action). */
+    private fun click(t: String, substring: Boolean = false): Boolean = clickNode(text(t, substring).onFirst(), t)
+
+    private fun clickNode(node: SemanticsNodeInteraction, label: String): Boolean = runCatching {
+        runCatching { node.performScrollTo() }
+        runCatching { node.performClick() }.onFailure { node.performSemanticsAction(SemanticsActions.OnClick) }
+        compose.waitForIdle()
+    }.onFailure { println("CLICK FAILED $label: $it") }.isSuccess
 
     private fun back() {
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
@@ -139,8 +150,9 @@ class AppScreenshots {
             click("Search")
             shot("15_search_empty")
             compose.onNode(hasSetTextAction()).performTextInput("bahay")
+            Thread.sleep(1500) // the search debounce runs on a real dispatcher
             shot("16_search_results", 1500)
-            click("bahay")
+            clickNode(compose.onAllNodes(hasText("bahay", ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst(), "bahay result")
             shot("17_entry_detail")
             back()
         }
@@ -159,14 +171,13 @@ class AppScreenshots {
             click("Add word")
             shot("21_editor")
             back()
-            compose.onAllNodesWithContentDescription("More").onFirst().performClick()
-            compose.waitForIdle()
+            clickNode(compose.onAllNodesWithContentDescription("More").onFirst(), "More")
             shot("22_saved_menu")
-            click("Backup & restore")
+            click("Backup", substring = true)
             shot("23_backup")
             back()
-            compose.onAllNodesWithContentDescription("More").onFirst().performClick()
-            click("App updates")
+            clickNode(compose.onAllNodesWithContentDescription("More").onFirst(), "More")
+            click("update", substring = true)
             shot("24_updates")
         }
     }

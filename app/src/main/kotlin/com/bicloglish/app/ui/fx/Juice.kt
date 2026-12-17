@@ -87,7 +87,7 @@ fun GameButton(
                 onClick()
             },
     ) {
-        Box(Modifier.fillMaxWidth().height(height).offset(y = depth).background(if (isNeutral) Arcade.Track else face.darken(0.45f), shape))
+        Box(Modifier.fillMaxWidth().height(height).offset(y = depth).background(if (isNeutral) Arcade.Bg else face.darken(0.45f), shape))
         Box(
             Modifier
                 .fillMaxWidth()

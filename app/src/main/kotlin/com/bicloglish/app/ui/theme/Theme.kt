@@ -26,7 +26,8 @@ object Arcade {
     val Surface = Color(0xFF181B36)
     val SurfaceHigh = Color(0xFF22264A)
     val Outline = Color(0xFF383D6E)
-    val Track = Color(0xFF0B0D1F)
+    /** Empty part of progress bars and rings: visible against both the backdrop and panels. */
+    val Track = Color(0xFF2C3160)
 
     val Text = Color(0xFFF3F4FF)
     val TextDim = Color(0xFFAEB3D6)

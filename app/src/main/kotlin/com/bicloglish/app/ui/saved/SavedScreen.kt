@@ -86,7 +86,7 @@ fun SavedScreen(
                     favoriteIds = state.favoriteIds,
                     onEntryClick = onEntryClick,
                     emptyTitle = "No saved words yet",
-                    emptyMessage = "Tap the heart on any word to keep it here and practise it in Learn.",
+                    emptyMessage = "Tap the heart on any word to keep it here and practise it from Play → Free practice.",
                 )
                 SavedTab.MY_WORDS -> EntryList(
                     entries = state.myWords,
