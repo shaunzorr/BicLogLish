@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.backup
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.BorderStroke
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.components.AppCards
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,10 +64,8 @@ fun BackupScreen(
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
 
             Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = if (status.isLinked) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant,
-                ),
+                colors = AppCards.colors(),
+                border = if (status.isLinked) BorderStroke(1.dp, Arcade.Success) else AppCards.border,
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (status.isLinked) {

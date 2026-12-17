@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Offset
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -130,9 +130,9 @@ private fun FloatingText(floater: Floater, onDone: () -> Unit) {
             },
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(floater.text, style = glowStyle(fontSize, floater.color), color = floater.color, textAlign = TextAlign.Center)
+            Text(floater.text, style = displayStyle(fontSize, overImagery = true), color = floater.color, textAlign = TextAlign.Center)
             floater.subtitle?.let {
-                Text(it, style = glowStyle((fontSize * 0.45f).toInt().coerceAtLeast(14), floater.color, 12f), color = floater.color.copy(alpha = 0.9f))
+                Text(it, style = displayStyle((fontSize * 0.45f).toInt().coerceAtLeast(14), overImagery = true), color = floater.color)
             }
         }
     }

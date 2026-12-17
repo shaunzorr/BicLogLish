@@ -34,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.EmptyState
 import com.bicloglish.app.ui.components.EntryCard
+import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
@@ -68,6 +69,8 @@ fun SavedScreen(
                 onClick = onAddWord,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text("Add word") },
+                containerColor = Arcade.Primary,
+                contentColor = Arcade.Ink,
             )
         },
     ) { padding ->

@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -69,9 +68,8 @@ fun FlipCard(
                 alpha = deal.value.coerceIn(0f, 1f)
             }
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF23236A), Arcade.Panel, Color(0xFF111140))))
-            .border(2.dp, Brush.verticalGradient(listOf(accentColor, accentColor.copy(alpha = 0.25f))), shape)
-            .shine(periodMs = 3200)
+            .background(Arcade.Surface)
+            .border(2.dp, accentColor, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Column(

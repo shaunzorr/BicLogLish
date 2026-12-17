@@ -40,7 +40,7 @@ fun GameFxRoot(game: GameRepository, feedback: Feedback, content: @Composable ()
 
     CompositionLocalProvider(LocalCelebrations provides celebrations) {
         Box(Modifier.fillMaxSize()) {
-            StarfieldBackground(Modifier.fillMaxSize(), animate = !settings.reducedEffects)
+            StarfieldBackground(Modifier.fillMaxSize())
             FxHost(
                 controller = fx,
                 overlays = {
@@ -65,7 +65,7 @@ private suspend fun celebrate(reward: GameReward, fx: FxController, celebrations
                 val boosted = reward.multiplier > 1f
                 fx.floatText(
                     "+${reward.amount} XP",
-                    color = if (boosted) Arcade.Gold else Arcade.Lime,
+                    color = Arcade.Gold,
                     subtitle = if (boosted) "×${fmt(reward.multiplier)} COMBO" else null,
                 )
             }
@@ -79,9 +79,9 @@ private suspend fun celebrate(reward: GameReward, fx: FxController, celebrations
         }
         is GameReward.ComboMilestone -> {
             feedback?.play(Cue.COMBO)
-            val palette = if (reward.multiplier >= 3f) listOf(Arcade.Magenta, Arcade.Violet, Arcade.Gold, androidx.compose.ui.graphics.Color.White) else Arcade.goldPalette
+            val palette = if (reward.multiplier >= 3f) listOf(Arcade.Epic, Arcade.Lilac, Arcade.Gold, androidx.compose.ui.graphics.Color.White) else Arcade.goldPalette
             fx.burst(BurstPreset.COMBO, fx.center, palette)
-            fx.floatText("COMBO ${reward.combo}!", at = fx.center, color = if (reward.multiplier >= 3f) Arcade.Magenta else Arcade.Gold, size = FloaterSize.HUGE, subtitle = "×${fmt(reward.multiplier)} XP")
+            fx.floatText("COMBO ${reward.combo}!", at = fx.center, color = if (reward.multiplier >= 3f) Arcade.Epic else Arcade.Gold, size = FloaterSize.HUGE, subtitle = "×${fmt(reward.multiplier)} XP")
             fx.shake(0.35f)
         }
         is GameReward.ComboBroken -> {
@@ -95,7 +95,7 @@ private suspend fun celebrate(reward: GameReward, fx: FxController, celebrations
             celebrations.toast(a.icon, "Achievement · ${a.rarity.label}", a.title, "${a.description} · +${a.rarity.xp} XP", Arcade.rarity(a.rarity), Cue.ACHIEVEMENT, a.rarity)
         }
         is GameReward.QuestCompleted -> celebrations.toast("📜", "Quest complete", reward.quest.title, "+${reward.quest.reward} XP", Arcade.Gold, Cue.QUEST)
-        GameReward.AllQuestsComplete -> celebrations.toast("🎁", "All quests done", "Chest earned!", "Open it from the Learn screen", Arcade.Lime, Cue.QUEST)
+        GameReward.AllQuestsComplete -> celebrations.toast("🎁", "All quests done", "Chest earned!", "Open it from the Play screen", Arcade.Success, Cue.QUEST)
         is GameReward.ChestEarned, is GameReward.SessionComplete, is GameReward.ChestOpened -> Unit
     }
 }

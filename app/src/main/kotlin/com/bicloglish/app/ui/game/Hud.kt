@@ -44,10 +44,9 @@ import androidx.compose.ui.unit.sp
 import com.bicloglish.app.ui.fx.LocalFx
 import com.bicloglish.app.ui.fx.StreakFlame
 import com.bicloglish.app.ui.fx.popOn
-import com.bicloglish.app.ui.fx.shine
 import com.bicloglish.app.ui.theme.Arcade
-import com.bicloglish.app.ui.theme.Display
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
+import com.bicloglish.app.ui.theme.labelCaps
 import com.bicloglish.core.game.LevelProgress
 import com.bicloglish.core.game.XpRules
 import kotlin.math.PI
@@ -68,11 +67,10 @@ fun LevelBadge(level: Int, size: Dp = 52.dp, modifier: Modifier = Modifier) {
                 }
                 close()
             }
-            drawCircle(Brush.radialGradient(listOf(Arcade.Gold.copy(alpha = 0.45f), Color.Transparent), center, r * 1.5f), r * 1.5f, center)
-            drawPath(hex, Brush.linearGradient(listOf(Color(0xFF3B2A8F), Color(0xFF1B1560)), Offset.Zero, Offset(0f, this.size.height)))
-            drawPath(hex, Brush.linearGradient(listOf(Color(0xFFFFE28A), Arcade.Gold, Arcade.Lava), Offset.Zero, Offset(this.size.width, this.size.height)), style = Stroke(width = r * 0.14f))
+            drawPath(hex, Color(0xFF2A2F5C))
+            drawPath(hex, Arcade.Gold, style = Stroke(width = r * 0.13f))
         }
-        Text("$level", style = glowStyle((size.value * 0.42f).toInt(), Arcade.Gold, 10f), color = Color.White)
+        Text("$level", style = displayStyle((size.value * 0.42f).toInt()), color = Color.White)
     }
 }
 
@@ -94,22 +92,20 @@ fun XpBar(progress: LevelProgress, modifier: Modifier = Modifier, height: Dp = 1
                 .popOn(fx.xpHits.takeIf { it > 0 }, 0.06f)
                 .onGloballyPositioned { fx.registerXpTarget(owner, it.boundsInRoot().center) }
                 .clip(RoundedCornerShape(50))
-                .background(Color(0xFF0B0B2A))
-                .border(1.5.dp, Arcade.Gold.copy(alpha = 0.55f), RoundedCornerShape(50)),
+                .background(Arcade.Track),
         ) {
             Box(
                 Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(fill.coerceIn(0.02f, 1f))
                     .clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(Arcade.Lava, Arcade.Gold, Color(0xFFFFF1B8))))
-                    .shine(periodMs = 2200),
+                    .background(Arcade.Gold),
             )
         }
         if (showNumbers) {
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(progress.rank.title.uppercase(), style = MaterialTheme.typography.labelSmall, color = Arcade.Gold)
-                Text("${progress.xpIntoLevel} / ${progress.xpForLevel} XP", style = MaterialTheme.typography.labelSmall, color = Arcade.TextDim)
+                Text(progress.rank.title, style = MaterialTheme.typography.labelMedium, color = Arcade.Gold)
+                Text("${progress.xpIntoLevel} / ${progress.xpForLevel} XP", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
             }
         }
     }
@@ -120,16 +116,16 @@ fun XpBar(progress: LevelProgress, modifier: Modifier = Modifier, height: Dp = 1
 fun ComboMeter(combo: Int, modifier: Modifier = Modifier) {
     val multiplier = XpRules.multiplier(combo)
     val color = when {
-        multiplier >= 3f -> Arcade.Magenta
+        multiplier >= 3f -> Arcade.Epic
         multiplier >= 2f -> Arcade.Gold
-        multiplier >= 1.5f -> Arcade.Lava
-        else -> Arcade.TextDim
+        multiplier >= 1.5f -> Arcade.Orange
+        else -> Arcade.Text
     }
     Row(modifier.popOn(combo.takeIf { it > 0 }, 0.25f), verticalAlignment = Alignment.CenterVertically) {
         StreakFlame(intensity = if (combo == 0) 0f else (combo / 20f).coerceIn(0.2f, 1f), modifier = Modifier.size(28.dp, 34.dp))
         Column(Modifier.padding(start = 2.dp)) {
-            Text("$combo", style = glowStyle(22, color, 12f), color = if (combo == 0) Arcade.TextDim else Color.White)
-            Text(if (multiplier > 1f) "×${fmt(multiplier)} XP" else "COMBO", fontFamily = Display, fontSize = 10.sp, color = color)
+            Text("$combo", style = displayStyle(22), color = if (combo == 0) Arcade.TextDim else color)
+            Text(if (multiplier > 1f) "×${fmt(multiplier)} XP" else "combo", style = labelCaps(11), color = if (multiplier > 1f) color else Arcade.TextDim)
         }
     }
 }
@@ -143,7 +139,7 @@ fun SessionHud(combo: Int, progress: LevelProgress?, modifier: Modifier = Modifi
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Arcade.Panel.copy(alpha = 0.85f))
+            .background(Arcade.Surface)
             .border(1.dp, Arcade.Outline, RoundedCornerShape(18.dp))
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -162,12 +158,11 @@ fun SessionHud(combo: Int, progress: LevelProgress?, modifier: Modifier = Modifi
 fun GlowProgress(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 12.dp) {
     val fill by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(400), label = "progress")
     Box(
-        modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(50)).background(Color(0xFF0B0B2A)),
+        modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(50)).background(Arcade.Track),
     ) {
         Box(
             Modifier.fillMaxHeight().fillMaxWidth(fill.coerceAtLeast(0.001f)).clip(RoundedCornerShape(50))
-                .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.7f), color, Color.White.copy(alpha = 0.9f))))
-                .shine(periodMs = 1800),
+                .background(color),
         )
     }
 }
@@ -194,12 +189,12 @@ fun rollingCount(value: Int, durationMs: Int = 900, delayMs: Int = 0, onTick: ((
 @Composable
 fun CounterPill(icon: String, count: Int, color: Color, modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(CircleShape).background(color.copy(alpha = 0.16f)).border(1.dp, color.copy(alpha = 0.6f), CircleShape)
+        modifier.clip(CircleShape).background(Arcade.SurfaceHigh).border(1.dp, Arcade.Outline, CircleShape)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(icon, fontSize = 16.sp)
-        Text(" $count", fontFamily = Display, fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Normal)
+        Text(" $count", style = MaterialTheme.typography.titleSmall, color = Arcade.Text)
     }
 }
 

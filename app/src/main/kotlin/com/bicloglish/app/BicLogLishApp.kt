@@ -5,7 +5,7 @@ import com.bicloglish.app.di.AppContainer
 import com.bicloglish.app.reminders.ReminderNotifier
 import kotlinx.coroutines.launch
 
-class BicLogLishApp : Application() {
+open class BicLogLishApp : Application() {
     lateinit var container: AppContainer
         private set
 

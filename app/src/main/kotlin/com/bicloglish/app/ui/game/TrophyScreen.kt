@@ -44,10 +44,9 @@ import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.fx.GameButton
 import com.bicloglish.app.ui.fx.LocalFx
 import com.bicloglish.app.ui.fx.pulse
-import com.bicloglish.app.ui.fx.shine
 import com.bicloglish.app.ui.theme.Arcade
-import com.bicloglish.app.ui.theme.Display
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
+import com.bicloglish.app.ui.theme.labelCaps
 import com.bicloglish.core.game.Achievement
 import com.bicloglish.core.game.Achievements
 import com.bicloglish.core.game.Levels
@@ -81,27 +80,27 @@ fun TrophyScreen(onBack: () -> Unit, viewModel: TrophyViewModel = viewModel(fact
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val level = p.level
-            ArcadePanel(accent = Arcade.Gold) {
+            ArcadePanel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LevelBadge(level.level, 84.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(level.rank.title, style = glowStyle(30, Arcade.Gold, 16f), color = Color.White)
-                        Text("“${level.rank.meaning}” · ${p.xp} XP", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
+                        Text(level.rank.title, style = displayStyle(30), color = Arcade.Text)
+                        Text("“${level.rank.meaning}” · ${p.xp} XP", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                         val next = Levels.ranks.firstOrNull { it.minLevel > level.level }
                         if (next != null) {
-                            Text("Next rank: ${next.title} at level ${next.minLevel}", style = MaterialTheme.typography.labelSmall, color = Arcade.Magenta)
+                            Text("Next rank: ${next.title} at level ${next.minLevel}", style = MaterialTheme.typography.bodySmall, color = Arcade.Gold)
                         }
                     }
                 }
                 XpBar(level)
                 if (p.chests > 0) {
                     GameButton(onClick = celebrations::openChest, color = Arcade.Gold, cue = Cue.CHEST_SHAKE, modifier = Modifier.fillMaxWidth().pulse(amount = 0.03f)) {
-                        Text("🎁 OPEN ${p.chests} CHEST${if (p.chests == 1) "" else "S"}", fontFamily = Display, fontSize = 18.sp)
+                        Text("🎁 Open ${p.chests} chest${if (p.chests == 1) "" else "s"}")
                     }
                 }
             }
 
-            Text("STATS", fontFamily = Display, fontSize = 18.sp, color = Arcade.Cyan)
+            SectionTitle("Stats")
             val answers = p.stat(Stat.ANSWERS)
             val stats = listOf(
                 "Cards answered" to "$answers",
@@ -119,14 +118,14 @@ fun TrophyScreen(onBack: () -> Unit, viewModel: TrophyViewModel = viewModel(fact
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { (label, value) ->
                         ArcadePanel(Modifier.weight(1f)) {
-                            Text(value, style = glowStyle(24, Arcade.Cyan, 10f), color = Color.White)
-                            Text(label.uppercase(), fontFamily = Display, fontSize = 11.sp, color = Arcade.TextDim)
+                            Text(value, style = displayStyle(24), color = Arcade.Text)
+                            Text(label, style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
                         }
                     }
                 }
             }
 
-            Text("ACHIEVEMENTS · ${p.achievements.size}/${Achievements.all.size}", fontFamily = Display, fontSize = 18.sp, color = Arcade.Magenta)
+            SectionTitle("Achievements · ${p.achievements.size}/${Achievements.all.size}")
             Achievements.all.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { a -> AchievementTile(a, a.id in p.achievements, Modifier.weight(1f)) }
@@ -134,7 +133,7 @@ fun TrophyScreen(onBack: () -> Unit, viewModel: TrophyViewModel = viewModel(fact
                 }
             }
 
-            Text("EFFECTS", fontFamily = Display, fontSize = 18.sp, color = Arcade.Lime)
+            SectionTitle("Effects")
             ArcadePanel {
                 SettingSwitch("Sound effects", settings.sound) { v -> viewModel.updateSettings { it.copy(sound = v) } }
                 SettingSwitch("Vibration", settings.haptics) { v -> viewModel.updateSettings { it.copy(haptics = v) } }
@@ -147,26 +146,25 @@ fun TrophyScreen(onBack: () -> Unit, viewModel: TrophyViewModel = viewModel(fact
 
 @Composable
 private fun AchievementTile(achievement: Achievement, unlocked: Boolean, modifier: Modifier = Modifier) {
-    val color = if (unlocked) Arcade.rarity(achievement.rarity) else Arcade.Outline
+    val color = Arcade.rarity(achievement.rarity)
     val shape = RoundedCornerShape(18.dp)
     Column(
         modifier
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(color.copy(alpha = if (unlocked) 0.28f else 0.08f), Arcade.Panel.copy(alpha = 0.9f))))
-            .border(1.5.dp, color.copy(alpha = if (unlocked) 0.9f else 0.4f), shape)
-            .shine(enabled = unlocked, periodMs = 3000 + achievement.id.length * 97)
+            .background(Arcade.Surface)
+            .border(if (unlocked) 1.5.dp else 1.dp, if (unlocked) color else Arcade.Outline, shape)
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(46.dp).clip(CircleShape).background(color.copy(alpha = if (unlocked) 0.3f else 0.1f)),
+            Modifier.size(46.dp).clip(CircleShape).background(Arcade.SurfaceHigh),
             contentAlignment = Alignment.Center,
         ) {
             Text(if (unlocked) achievement.icon else "🔒", fontSize = 24.sp, modifier = Modifier.graphicsLayer { alpha = if (unlocked) 1f else 0.6f })
         }
-        Text(achievement.title, fontFamily = Display, fontSize = 13.sp, color = if (unlocked) Color.White else Arcade.TextDim, textAlign = TextAlign.Center, maxLines = 2)
-        Text(achievement.description, style = MaterialTheme.typography.labelSmall, color = Arcade.TextDim, textAlign = TextAlign.Center, maxLines = 3)
-        Text(achievement.rarity.label.uppercase(), fontFamily = Display, fontSize = 10.sp, color = color)
+        Text(achievement.title, style = MaterialTheme.typography.labelLarge, color = if (unlocked) Arcade.Text else Arcade.TextDim, textAlign = TextAlign.Center, maxLines = 2)
+        Text(achievement.description, style = MaterialTheme.typography.labelSmall, color = Arcade.TextFaint.takeIf { !unlocked } ?: Arcade.TextDim, textAlign = TextAlign.Center, maxLines = 3)
+        Text(achievement.rarity.label.uppercase(), style = labelCaps(11), color = if (unlocked) color else Arcade.TextFaint)
     }
 }
 
@@ -178,7 +176,12 @@ private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -
         Switch(
             checked = checked,
             onCheckedChange = { fx.feedback?.play(Cue.TAP); onChange(it) },
-            colors = SwitchDefaults.colors(checkedTrackColor = Arcade.Lime, checkedThumbColor = Color.White),
+            colors = SwitchDefaults.colors(checkedTrackColor = Arcade.Primary, checkedThumbColor = Arcade.Ink),
         )
     }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.titleLarge, color = Arcade.Text)
 }

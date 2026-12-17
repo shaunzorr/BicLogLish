@@ -56,8 +56,13 @@ import com.bicloglish.app.ui.game.GlowProgress
 import com.bicloglish.app.ui.game.SessionHud
 import com.bicloglish.app.ui.game.SessionResults
 import com.bicloglish.app.ui.theme.Arcade
-import com.bicloglish.app.ui.theme.Display
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
+import com.bicloglish.app.ui.theme.labelCaps
+import com.bicloglish.app.ui.theme.WordStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerMode
@@ -161,15 +166,15 @@ private fun ReviewStart(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ArcadePanel(accent = color) {
-            Text("TODAY'S RUN", fontFamily = Display, fontSize = 14.sp, color = color)
+            Text("TODAY'S RUN", style = labelCaps(13), color = color)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column {
-                    Text("$dueCount", style = glowStyle(46, color, 18f), color = Color.White)
-                    Text("TO REVIEW", fontFamily = Display, fontSize = 12.sp, color = Arcade.TextDim)
+                    Text("$dueCount", style = displayStyle(46), color = Arcade.Text)
+                    Text("to review", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
                 }
                 Column {
-                    Text("$newCount", style = glowStyle(46, Arcade.Gold, 18f), color = Color.White)
-                    Text("NEW WORDS", fontFamily = Display, fontSize = 12.sp, color = Arcade.TextDim)
+                    Text("$newCount", style = displayStyle(46), color = Arcade.Text)
+                    Text("new words", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
                 }
             }
         }
@@ -179,9 +184,9 @@ private fun ReviewStart(
             color = color,
             enabled = ready,
             height = 64.dp,
-            modifier = Modifier.fillMaxWidth().pulse(ready, 0.025f, 1100),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (ready) "START REVIEW" else "ALL DONE FOR TODAY", fontFamily = Display, fontSize = 22.sp)
+            Text(if (ready) "Start review" else "All done for today", style = displayStyle(22))
         }
         PracticeAllButton(deck, learningCount, onPracticeAll)
 
@@ -289,16 +294,16 @@ private fun ReviewCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val done = (session.total - session.queue.size).coerceAtLeast(0)
             GlowProgress(if (session.total == 0) 1f else done.toFloat() / session.total, languageColor(deck.language), Modifier.weight(1f))
-            Text("${session.queue.size} left", fontFamily = Display, fontSize = 14.sp, color = Arcade.TextDim)
+            Text("${session.queue.size} left", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
         }
         val isNew = entry.id in session.newIds && state == null
         key(entry.id) {
             FlipCard(
                 revealed = session.revealed,
                 accent = when (check?.verdict) {
-                    AnswerVerdict.CORRECT -> Arcade.Lime
+                    AnswerVerdict.CORRECT -> Arcade.Success
                     AnswerVerdict.CLOSE -> Arcade.Gold
-                    AnswerVerdict.WRONG -> Arcade.Red
+                    AnswerVerdict.WRONG -> Arcade.Danger
                     null -> languageColor(direction.prompt)
                 },
                 shakeKey = misses.takeIf { it > 0 },
@@ -306,8 +311,8 @@ private fun ReviewCard(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 front = {
                     if (isNew) NewWordTag()
-                    Text(direction.prompt.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.prompt))
-                    Text(entry.text(direction.prompt), style = glowStyle(34, languageColor(direction.prompt), 14f), color = Color.White, textAlign = TextAlign.Center)
+                    Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
+                    Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.prompt), direction.prompt)
                     if (!typing) {
                         Spacer(Modifier.height(24.dp))
@@ -319,17 +324,17 @@ private fun ReviewCard(
                     Spacer(Modifier.height(8.dp))
                     check?.let { VerdictBanner(it) }
                     Spacer(Modifier.height(8.dp))
-                    Text(direction.answer.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.answer))
+                    Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
                     Text(
                         entry.text(direction.answer),
-                        style = glowStyle(34, languageColor(direction.answer), 18f),
-                        color = Color.White,
+                        style = WordStyle,
+                        color = Arcade.Text,
                         textAlign = TextAlign.Center,
                     )
                     SpeakButton(entry.text(direction.answer), direction.answer)
                     val third = Language.entries.firstOrNull { it != direction.prompt && it != direction.answer }
                     if (third != null && entry.text(third).isNotBlank()) {
-                        Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = languageColor(third), textAlign = TextAlign.Center)
+                        Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
                     if (entry.exampleBikol.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
@@ -343,26 +348,29 @@ private fun ReviewCard(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Grade.entries.forEach { g ->
                     val color = when (g) {
-                        Grade.AGAIN -> Arcade.Red
-                        Grade.HARD -> Arcade.Lava
-                        Grade.GOOD -> Arcade.Lime
-                        Grade.EASY -> Arcade.Cyan
+                        Grade.AGAIN -> Arcade.Danger
+                        Grade.HARD -> Arcade.Orange
+                        Grade.GOOD -> Arcade.Success
+                        Grade.EASY -> Arcade.Primary
                     }
-                    // In typing mode the mark suggests a grade; the others stay available but dimmed.
-                    val dim = suggested != null && g != suggested
+                    // Grades are neutral buttons with a coloured label; the one the typed answer
+                    // suggests is filled in so it stands out, and the others stay fully readable.
+                    val highlighted = g == suggested
                     GameButton(
                         onClick = { grade(g) },
-                        color = color,
+                        color = if (highlighted) color else Arcade.SurfaceHigh,
+                        contentColor = if (highlighted) null else color,
                         height = 60.dp,
                         cue = null,
-                        modifier = Modifier
-                            .weight(1f)
-                            .graphicsLayer { alpha = if (dim) 0.4f else 1f }
-                            .pulse(suggested == g, 0.05f, 700),
+                        modifier = Modifier.weight(1f).pulse(highlighted, 0.04f, 800),
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(g.label, maxLines = 1, fontFamily = Display, fontSize = 16.sp)
-                            Text(SrsScheduler.previewLabel(state, g, today), style = MaterialTheme.typography.labelSmall)
+                            Text(g.label, maxLines = 1, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Text(
+                                SrsScheduler.previewLabel(state, g, today),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (highlighted) LocalContentColor.current else Arcade.TextDim,
+                            )
                         }
                     }
                 }
@@ -377,8 +385,8 @@ private fun ReviewCard(
                 onGiveUp = onGiveUp,
             )
         } else {
-            GameButton(onClick = onReveal, color = Arcade.Violet, modifier = Modifier.fillMaxWidth(), cue = Cue.FLIP) {
-                Text("SHOW ANSWER", fontFamily = Display, fontSize = 18.sp)
+            GameButton(onClick = onReveal, color = Arcade.Primary, modifier = Modifier.fillMaxWidth(), cue = Cue.FLIP) {
+                Text("Show answer")
             }
         }
     }
@@ -387,11 +395,13 @@ private fun ReviewCard(
 @Composable
 private fun NewWordTag() {
     Text(
-        "✦ NEW WORD ✦",
-        fontFamily = Display,
-        fontSize = 13.sp,
-        color = Arcade.Gold,
-        modifier = Modifier.padding(bottom = 8.dp).pulse(amount = 0.08f, periodMs = 700),
+        "NEW WORD",
+        style = labelCaps(12),
+        color = Arcade.Ink,
+        modifier = Modifier
+            .padding(bottom = 10.dp)
+            .background(Arcade.Gold, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 3.dp),
     )
 }
 
@@ -414,10 +424,12 @@ private fun TypedAnswerInput(
             singleLine = true,
             textStyle = MaterialTheme.typography.titleMedium,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Arcade.Cyan,
+                focusedBorderColor = Arcade.Primary,
                 unfocusedBorderColor = Arcade.Outline,
-                focusedContainerColor = Arcade.Panel.copy(alpha = 0.8f),
-                unfocusedContainerColor = Arcade.Panel.copy(alpha = 0.6f),
+                focusedContainerColor = Arcade.Surface,
+                unfocusedContainerColor = Arcade.Surface,
+                focusedLabelColor = Arcade.Primary,
+                unfocusedLabelColor = Arcade.TextDim,
             ),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
@@ -428,9 +440,9 @@ private fun TypedAnswerInput(
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GameButton(onClick = onGiveUp, color = Arcade.PanelHigh, modifier = Modifier.weight(1f), cue = null) { Text("I don't know") }
-            GameButton(onClick = onCheck, color = Arcade.Lime, enabled = text.isNotBlank(), modifier = Modifier.weight(1f), cue = null) {
-                Text("CHECK", fontFamily = Display, fontSize = 18.sp)
+            GameButton(onClick = onGiveUp, color = Arcade.SurfaceHigh, modifier = Modifier.weight(1f), cue = null) { Text("I don't know") }
+            GameButton(onClick = onCheck, color = Arcade.Primary, enabled = text.isNotBlank(), modifier = Modifier.weight(1f), cue = null) {
+                Text("Check")
             }
         }
     }
@@ -439,12 +451,12 @@ private fun TypedAnswerInput(
 @Composable
 private fun VerdictBanner(check: AnswerCheck) {
     val (label, color) = when (check.verdict) {
-        AnswerVerdict.CORRECT -> "CORRECT!" to Arcade.Lime
-        AnswerVerdict.CLOSE -> "SO CLOSE: CHECK THE SPELLING" to Arcade.Gold
-        AnswerVerdict.WRONG -> (if (check.typed.isBlank()) "NOT THIS TIME" else "NOT QUITE") to Arcade.Red
+        AnswerVerdict.CORRECT -> "Correct!" to Arcade.Success
+        AnswerVerdict.CLOSE -> "So close: check the spelling" to Arcade.Gold
+        AnswerVerdict.WRONG -> (if (check.typed.isBlank()) "Not this time" else "Not quite") to Arcade.Danger
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = glowStyle(if (check.verdict == AnswerVerdict.CORRECT) 26 else 18, color, 16f), color = color, textAlign = TextAlign.Center)
+        Text(label, style = displayStyle(if (check.verdict == AnswerVerdict.CORRECT) 26 else 20), color = color, textAlign = TextAlign.Center)
         if (check.typed.isNotBlank() && check.verdict != AnswerVerdict.CORRECT) {
             Text("You typed: ${check.typed}", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
         }
@@ -454,7 +466,7 @@ private fun VerdictBanner(check: AnswerCheck) {
 @Composable
 private fun PracticeAllButton(deck: Deck, learningCount: Int, onClick: () -> Unit) {
     if (learningCount == 0) return
-    GameButton(onClick = onClick, color = Arcade.PanelHigh, modifier = Modifier.fillMaxWidth()) {
+    GameButton(onClick = onClick, color = Arcade.SurfaceHigh, modifier = Modifier.fillMaxWidth()) {
         Text("Practise my whole ${deck.label} deck ($learningCount)")
     }
 }

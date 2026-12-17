@@ -16,66 +16,41 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import com.bicloglish.app.ui.theme.Arcade
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-private class Star(val x: Float, val y: Float, val r: Float, val phase: Float, val speed: Float, val color: Color)
+private class Star(val x: Float, val y: Float, val r: Float, val alpha: Float)
 
-/** Deep-space backdrop: drifting nebula glows and twinkling stars. Static when [animate] is false. */
+/**
+ * The app backdrop: a flat deep-navy gradient with a few faint, static stars. Nothing moves, so it
+ * never competes with content; every panel on top of it is opaque.
+ */
 @Composable
-fun StarfieldBackground(modifier: Modifier = Modifier, animate: Boolean = true) {
+fun StarfieldBackground(modifier: Modifier = Modifier) {
     val stars = remember {
         val random = Random(42)
-        List(110) {
-            val tint = when (random.nextInt(10)) {
-                0 -> Arcade.Cyan
-                1 -> Arcade.Magenta
-                2 -> Arcade.Gold
-                else -> Color.White
-            }
-            Star(random.nextFloat(), random.nextFloat(), 0.6f + random.nextFloat() * 1.8f, random.nextFloat() * 6.28f, 0.5f + random.nextFloat() * 2f, tint)
-        }
+        List(60) { Star(random.nextFloat(), random.nextFloat(), 0.5f + random.nextFloat() * 1.1f, 0.12f + random.nextFloat() * 0.25f) }
     }
-    val time = if (animate) {
-        val transition = rememberInfiniteTransition(label = "sky")
-        val t by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "t")
-        t
-    } else 0.25f
-
     Canvas(modifier) {
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF0B0B26), Arcade.Night, Color(0xFF120A2A))))
-        val w = size.width
-        val h = size.height
-        val a = time * 2 * PI.toFloat()
-        nebula(Offset(w * (0.15f + 0.08f * sin(a)), h * (0.2f + 0.05f * cos(a))), w * 0.75f, Arcade.Magenta.copy(alpha = 0.16f))
-        nebula(Offset(w * (0.9f + 0.06f * cos(a * 2)), h * (0.55f + 0.06f * sin(a))), w * 0.8f, Arcade.Cyan.copy(alpha = 0.12f))
-        nebula(Offset(w * (0.4f + 0.1f * sin(a * 3)), h * (0.95f)), w * 0.7f, Arcade.Violet.copy(alpha = 0.12f))
-        val density = this.density
-        for (s in stars) {
-            val twinkle = 0.45f + 0.55f * (0.5f + 0.5f * sin(s.phase + time * 2 * PI.toFloat() * 40f * s.speed / 2f))
-            val y = (s.y + time * 0.08f * s.speed) % 1f
-            drawCircle(s.color.copy(alpha = twinkle * 0.85f), s.r * density * 0.8f, Offset(s.x * w, y * h))
-            if (s.r > 2f) drawCircle(s.color.copy(alpha = twinkle * 0.15f), s.r * density * 3f, Offset(s.x * w, y * h))
-        }
+        drawRect(Brush.verticalGradient(listOf(Arcade.Bg, Arcade.BgRaised)))
+        for (s in stars) drawCircle(Color.White.copy(alpha = s.alpha), s.r * density, Offset(s.x * size.width, s.y * size.height))
     }
-}
-
-private fun DrawScope.nebula(center: Offset, radius: Float, color: Color) {
-    drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
 }
 
 /**
- * A living flame. [intensity] 0 is a grey ember; it grows taller and hotter with the streak, up to 1.
+ * A flame. [intensity] 0 is a grey ember; it grows taller and hotter with the streak, up to 1.
+ * Static unless [animate] (only the daily-goal celebration flickers).
  */
 @Composable
-fun StreakFlame(intensity: Float, modifier: Modifier = Modifier, animate: Boolean = true, cool: Boolean = false) {
-    val transition = rememberInfiniteTransition(label = "flame")
-    val t by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "t")
-    val time = if (animate) t else 0.3f
+fun StreakFlame(intensity: Float, modifier: Modifier = Modifier, animate: Boolean = false, cool: Boolean = false) {
+    val time = if (animate) {
+        val transition = rememberInfiniteTransition(label = "flame")
+        val t by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "t")
+        t
+    } else 0.3f
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -87,7 +62,7 @@ fun StreakFlame(intensity: Float, modifier: Modifier = Modifier, animate: Boolea
         }
         val i = intensity.coerceIn(0.15f, 1f)
         val outer = if (cool) Arcade.Shield else Color(0xFFFF3D1F)
-        val mid = if (cool) Arcade.Cyan else Arcade.Lava
+        val mid = if (cool) Arcade.Primary else Arcade.Orange
         val inner = if (cool) Color.White else Arcade.Gold
         val phase = time * 2 * PI.toFloat()
         drawCircle(Brush.radialGradient(listOf(mid.copy(alpha = 0.35f * i), Color.Transparent), base.copy(y = h * 0.6f), w * 0.7f), w * 0.7f, base.copy(y = h * 0.6f))
@@ -124,17 +99,15 @@ private fun DrawScope.drawFlameLayer(base: Offset, halfWidth: Float, height: Flo
     drawPath(path, Brush.verticalGradient(listOf(color.copy(alpha = 0f), color.copy(alpha = alpha), color), startY = tip.y, endY = base.y), blendMode = BlendMode.Plus)
 }
 
-/** Rotating light rays, behind level-ups and chest openings. */
+/** Still light rays, behind level-ups and chest openings. */
 @Composable
 fun Sunburst(color: Color, modifier: Modifier = Modifier, rays: Int = 18) {
-    val transition = rememberInfiniteTransition(label = "rays")
-    val angle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "a")
     Canvas(modifier) {
         val c = center
         val r = size.maxDimension
-        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0.12f), Color.Transparent), c, r * 0.45f), r * 0.45f, c)
-        rotate(angle, c) {
-            val step = 360f / rays
+        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.35f), color.copy(alpha = 0.08f), Color.Transparent), c, r * 0.45f), r * 0.45f, c)
+        val step = 360f / rays
+        run {
             for (k in 0 until rays) {
                 val a0 = Math.toRadians((k * step).toDouble())
                 val a1 = Math.toRadians((k * step + step * 0.45f).toDouble())
@@ -144,7 +117,7 @@ fun Sunburst(color: Color, modifier: Modifier = Modifier, rays: Int = 18) {
                     lineTo(c.x + (cos(a1) * r).toFloat(), c.y + (sin(a1) * r).toFloat())
                     close()
                 }
-                drawPath(path, Brush.radialGradient(listOf(color.copy(alpha = 0.32f), Color.Transparent), c, r * 0.6f))
+                drawPath(path, Brush.radialGradient(listOf(color.copy(alpha = 0.18f), Color.Transparent), c, r * 0.6f))
             }
         }
     }

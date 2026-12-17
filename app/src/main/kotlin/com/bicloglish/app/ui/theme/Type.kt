@@ -1,6 +1,7 @@
 package com.bicloglish.app.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
@@ -29,9 +30,9 @@ val ArcadeTypography = Typography(
     displayLarge = display(57, 64),
     displayMedium = display(45, 52),
     displaySmall = display(36, 44),
-    headlineLarge = display(32, 40),
-    headlineMedium = display(28, 36),
-    headlineSmall = display(24, 32),
+    headlineLarge = rounded(32, 40, FontWeight.Bold),
+    headlineMedium = rounded(28, 36, FontWeight.Bold),
+    headlineSmall = rounded(24, 32, FontWeight.Bold),
     titleLarge = display(22, 28),
     titleMedium = rounded(17, 24, FontWeight.SemiBold),
     titleSmall = rounded(15, 20, FontWeight.SemiBold),
@@ -40,13 +41,28 @@ val ArcadeTypography = Typography(
     bodySmall = rounded(13, 18),
     labelLarge = rounded(15, 20, FontWeight.SemiBold),
     labelMedium = rounded(13, 16, FontWeight.Medium),
-    labelSmall = rounded(11, 16, FontWeight.Medium),
+    labelSmall = rounded(12, 16, FontWeight.Medium),
 )
 
-/** Big neon numbers and banners: the display face with a soft coloured glow. */
-fun glowStyle(size: Int, glow: Color, blur: Float = 24f) = TextStyle(
+/**
+ * Big numbers and banners in the display face. No glow: glows blur the letterforms.
+ * [overImagery] adds a tight dark drop shadow for text that sits on effects (sunbursts, particles).
+ */
+fun displayStyle(size: Int, overImagery: Boolean = false) = TextStyle(
     fontFamily = Display,
     fontSize = size.sp,
-    lineHeight = (size * 1.1f).sp,
-    shadow = Shadow(color = glow, blurRadius = blur),
+    lineHeight = (size * 1.15f).sp,
+    shadow = if (overImagery) Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 3f), blurRadius = 6f) else null,
 )
+
+/** Small section labels ("DAILY QUESTS"): the UI face, bold, slightly tracked. Readable at small sizes. */
+fun labelCaps(size: Int = 13) = TextStyle(
+    fontFamily = Rounded,
+    fontWeight = FontWeight.Bold,
+    fontSize = size.sp,
+    lineHeight = (size * 1.3f).sp,
+    letterSpacing = 0.8.sp,
+)
+
+/** The word being studied, on cards: the UI face at headline size, which reads better than the display face for spelling. */
+val WordStyle = TextStyle(fontFamily = Rounded, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, lineHeight = 40.sp)

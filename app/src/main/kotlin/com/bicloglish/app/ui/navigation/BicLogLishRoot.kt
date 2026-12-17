@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -62,10 +63,11 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentColor = Arcade.Text,
         contentWindowInsets = WindowInsets.navigationBars,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = Arcade.Night.copy(alpha = 0.92f)) {
+                NavigationBar(containerColor = Arcade.Surface, tonalElevation = 0.dp) {
                     TopLevelDestination.entries.forEach { destination ->
                         val selected = currentDestination?.hierarchy?.any {
                             it.route == destination.route || it.route in destination.children
@@ -73,9 +75,9 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                         NavigationBarItem(
                             selected = selected,
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Arcade.Night,
-                                selectedTextColor = Arcade.Cyan,
-                                indicatorColor = Arcade.Cyan,
+                                selectedIconColor = Arcade.Ink,
+                                selectedTextColor = Arcade.Text,
+                                indicatorColor = Arcade.Primary,
                                 unselectedIconColor = Arcade.TextDim,
                                 unselectedTextColor = Arcade.TextDim,
                             ),

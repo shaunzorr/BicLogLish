@@ -53,8 +53,12 @@ class UpdateRepository(
 
     private var job: Job? = null
 
+    /** The launch-time check. Off in screenshot tests, so a real release can't pop a dialog over the UI. */
+    var autoCheckEnabled: Boolean = true
+
     /** Called on app start: checks at most every [CHECK_INTERVAL_MS]. */
     fun checkIfDue() {
+        if (!autoCheckEnabled) return
         scope.launch {
             val prefs = context.updateDataStore.data.first()
             _snoozedVersion.value = prefs[snoozedKey] ?: 0

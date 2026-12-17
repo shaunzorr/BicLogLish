@@ -1,6 +1,8 @@
 package com.bicloglish.app.ui.browse
 
 import androidx.compose.foundation.layout.Arrangement
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.components.AppCards
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,12 +48,13 @@ fun BrowseScreen(
             items(categories, key = { it.category.key }) { summary ->
                 Card(
                     onClick = { onCategoryClick(summary.category.key) },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    colors = AppCards.colors(),
+                    border = AppCards.border,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp),
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(summary.category.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text("${summary.count} entries", style = MaterialTheme.typography.bodySmall)
+                        Text(summary.category.label, style = MaterialTheme.typography.titleMedium)
+                        Text("${summary.count} entries", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                     }
                 }
             }

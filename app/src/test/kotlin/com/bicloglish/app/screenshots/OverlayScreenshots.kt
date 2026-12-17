@@ -34,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The celebration screens, frozen mid-animation, for design review. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi", application = ScreenshotApp::class)
 class OverlayScreenshots {
     @get:Rule
     val compose = createComposeRule()
@@ -55,7 +55,7 @@ class OverlayScreenshots {
     private fun Frame(content: @Composable () -> Unit) {
         BicLogLishTheme {
             Box(Modifier.fillMaxSize()) {
-                StarfieldBackground(Modifier.fillMaxSize(), animate = false)
+                StarfieldBackground(Modifier.fillMaxSize())
                 FxHost(remember { FxController(null) }, overlays = content) {}
             }
         }

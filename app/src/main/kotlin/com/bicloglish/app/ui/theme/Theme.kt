@@ -1,96 +1,137 @@
 package com.bicloglish.app.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import com.bicloglish.core.game.Rarity
 import com.bicloglish.core.model.Language
 
-/** The arcade palette: deep night-sky base, neon accents. */
+/**
+ * The app palette. Every colour has one job:
+ *  - surfaces are opaque, so text never sits on the starfield;
+ *  - [Primary] is the only "action" colour; languages own [Bikol] / [Tagalog] / [English];
+ *  - [Gold] means rewards (XP, levels, chests) and nothing else;
+ *  - [Success] / [Danger] are right / wrong.
+ * Every accent reads at 5:1 or better as text on [Surface]. Filled accent buttons carry dark [Ink]
+ * text (6:1 to 12:1); white on these accents would fail contrast.
+ */
 object Arcade {
-    val Night = Color(0xFF0A0A1F)
-    val NightHigh = Color(0xFF12123A)
-    val Panel = Color(0xFF17174A)
-    val PanelHigh = Color(0xFF22225E)
-    val Outline = Color(0xFF3A3A80)
-    val Cyan = Color(0xFF00E5FF)
-    val Magenta = Color(0xFFFF3D9A)
-    val Gold = Color(0xFFFFC23D)
-    val Lime = Color(0xFF4CFF7A)
-    val Lava = Color(0xFFFF7A3D)
-    val Violet = Color(0xFFB388FF)
-    val Red = Color(0xFFFF4D6D)
-    val Shield = Color(0xFF6EC8FF)
-    val Text = Color(0xFFF2F2FF)
-    val TextDim = Color(0xFFA9A9D6)
+    val Bg = Color(0xFF0E1024)
+    val BgRaised = Color(0xFF13162E)
+    val Surface = Color(0xFF181B36)
+    val SurfaceHigh = Color(0xFF22264A)
+    val Outline = Color(0xFF383D6E)
+    val Track = Color(0xFF0B0D1F)
 
-    val sparkPalette = listOf(Cyan, Magenta, Gold, Lime, Color.White)
-    val goldPalette = listOf(Gold, Color(0xFFFFE28A), Lava, Color.White)
-    val successPalette = listOf(Lime, Cyan, Color.White, Color(0xFFB9FFCC))
-    val missPalette = listOf(Red, Color(0xFFFF8FA3))
-    val firePalette = listOf(Lava, Gold, Color(0xFFFF4500), Color(0xFFFFE28A))
+    val Text = Color(0xFFF3F4FF)
+    val TextDim = Color(0xFFAEB3D6)
+    val TextFaint = Color(0xFF8A8FB8)
+    val Ink = Color(0xFF12142B)
+
+    val Primary = Color(0xFF6CA8FF)
+    val Gold = Color(0xFFFFCB52)
+    val Success = Color(0xFF4ADE80)
+    val Danger = Color(0xFFFF6B7F)
+    val Orange = Color(0xFFFF8F57)
+    val Lilac = Color(0xFFC3B4FF)
+    val Epic = Color(0xFFD29BFF)
+    val Shield = Color(0xFF7CC8FF)
+    val Teal = Color(0xFF34D6BE)
+
+    val Bikol = Orange
+    val Tagalog = Teal
+    val English = Lilac
+
+    // Particle palettes: effects only, never text.
+    val sparkPalette = listOf(Primary, Gold, Success, Color.White)
+    val goldPalette = listOf(Gold, Color(0xFFFFE28A), Orange, Color.White)
+    val successPalette = listOf(Success, Color(0xFFB9FFCC), Color.White)
+    val missPalette = listOf(Danger, Color(0xFFFF9DAA))
+    val firePalette = listOf(Orange, Gold, Color(0xFFFF5A2E), Color(0xFFFFE28A))
 
     fun rarity(r: Rarity): Color = when (r) {
-        Rarity.COMMON -> Color(0xFF9BE7FF)
-        Rarity.RARE -> Color(0xFF4D9BFF)
-        Rarity.EPIC -> Color(0xFFC86BFF)
+        Rarity.COMMON -> Color(0xFFB8C2E6)
+        Rarity.RARE -> Primary
+        Rarity.EPIC -> Epic
         Rarity.LEGENDARY -> Gold
     }
 
     fun rarityPalette(r: Rarity): List<Color> = when (r) {
-        Rarity.COMMON -> listOf(rarity(r), Color.White, Cyan)
-        Rarity.RARE -> listOf(rarity(r), Cyan, Color.White)
-        Rarity.EPIC -> listOf(rarity(r), Magenta, Color.White, Violet)
-        Rarity.LEGENDARY -> goldPalette + Magenta
+        Rarity.COMMON -> listOf(rarity(r), Color.White)
+        Rarity.RARE -> listOf(rarity(r), Color.White, Shield)
+        Rarity.EPIC -> listOf(rarity(r), Color.White, Lilac)
+        Rarity.LEGENDARY -> goldPalette
     }
 }
 
 fun Color.darken(f: Float): Color = lerp(this, Color.Black, f)
 fun Color.lighten(f: Float): Color = lerp(this, Color.White, f)
 
-private val ArcadeColors = darkColorScheme(
-    primary = Arcade.Cyan,
-    onPrimary = Color(0xFF00222A),
-    primaryContainer = Color(0xFF003B4A),
-    onPrimaryContainer = Color(0xFFB8F6FF),
-    secondary = Arcade.Lava,
-    onSecondary = Color(0xFF2E1000),
-    secondaryContainer = Color(0xFF5A2410),
-    onSecondaryContainer = Color(0xFFFFDCCB),
-    tertiary = Arcade.Violet,
-    onTertiary = Color(0xFF21005D),
-    tertiaryContainer = Color(0xFF3B2A6E),
-    onTertiaryContainer = Color(0xFFEADDFF),
-    error = Arcade.Red,
-    onError = Color(0xFF3A0010),
-    background = Arcade.Night,
-    onBackground = Arcade.Text,
-    surface = Arcade.Night,
-    onSurface = Arcade.Text,
-    surfaceVariant = Arcade.Panel,
-    onSurfaceVariant = Arcade.TextDim,
-    surfaceContainerLowest = Arcade.Night,
-    surfaceContainerLow = Arcade.NightHigh,
-    surfaceContainer = Arcade.Panel,
-    surfaceContainerHigh = Arcade.PanelHigh,
-    surfaceContainerHighest = Color(0xFF2B2B70),
-    outline = Arcade.Outline,
-    outlineVariant = Color(0xFF2A2A62),
-    inverseSurface = Arcade.Text,
-    inverseOnSurface = Arcade.Night,
-)
-
-/** Always the dark arcade look: the effects are designed for a dark sky. */
-@Composable
-fun BicLogLishTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = ArcadeColors, typography = ArcadeTypography, content = content)
+/** WCAG contrast ratio between two opaque colours (1..21). */
+fun contrast(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
 }
 
-/** Consistent colour per language across the app: Bikol lava, Tagalog cyan, English violet. */
+/** The readable text colour on a filled [background]: dark ink or near-white, whichever contrasts more. */
+fun onColor(background: Color): Color =
+    if (contrast(Arcade.Ink, background) >= contrast(Arcade.Text, background)) Arcade.Ink else Arcade.Text
+
+private val ArcadeColors = darkColorScheme(
+    primary = Arcade.Primary,
+    onPrimary = Arcade.Ink,
+    primaryContainer = Color(0xFF233A66),
+    onPrimaryContainer = Color(0xFFDCE8FF),
+    secondary = Arcade.Orange,
+    onSecondary = Arcade.Ink,
+    secondaryContainer = Color(0xFF2C4170),
+    onSecondaryContainer = Color(0xFFE3ECFF),
+    tertiary = Arcade.Teal,
+    onTertiary = Arcade.Ink,
+    tertiaryContainer = Color(0xFF15433D),
+    onTertiaryContainer = Color(0xFFC4FFF4),
+    error = Arcade.Danger,
+    onError = Arcade.Ink,
+    errorContainer = Color(0xFF4D1C25),
+    onErrorContainer = Color(0xFFFFD9DE),
+    background = Arcade.Bg,
+    onBackground = Arcade.Text,
+    surface = Arcade.Bg,
+    onSurface = Arcade.Text,
+    surfaceVariant = Arcade.SurfaceHigh,
+    onSurfaceVariant = Arcade.TextDim,
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = Arcade.Bg,
+    surfaceContainerLow = Arcade.Surface,
+    surfaceContainer = Arcade.Surface,
+    surfaceContainerHigh = Arcade.SurfaceHigh,
+    surfaceContainerHighest = Color(0xFF2B3058),
+    outline = Arcade.Outline,
+    outlineVariant = Color(0xFF2A2E55),
+    inverseSurface = Arcade.Text,
+    inverseOnSurface = Arcade.Bg,
+    inversePrimary = Color(0xFF2B5BAA),
+    scrim = Color(0xFF000000),
+)
+
+/** Always dark: the game effects are designed for a dark backdrop. */
+@Composable
+fun BicLogLishTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = ArcadeColors, typography = ArcadeTypography) {
+        // Transparent scaffolds can't infer a content colour; without this, text falls back to black.
+        CompositionLocalProvider(LocalContentColor provides Arcade.Text, content = content)
+    }
+}
+
+/** One colour per language across the whole app. */
 fun languageColor(language: Language): Color = when (language) {
-    Language.ENGLISH -> Arcade.Violet
-    Language.BIKOL -> Arcade.Lava
-    Language.TAGALOG -> Arcade.Cyan
+    Language.ENGLISH -> Arcade.English
+    Language.BIKOL -> Arcade.Bikol
+    Language.TAGALOG -> Arcade.Tagalog
 }

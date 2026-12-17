@@ -42,8 +42,7 @@ import com.bicloglish.app.ui.fx.BurstPreset
 import com.bicloglish.app.ui.fx.GameButton
 import com.bicloglish.app.ui.fx.LocalFx
 import com.bicloglish.app.ui.theme.Arcade
-import com.bicloglish.app.ui.theme.Display
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
 import com.bicloglish.core.game.LevelProgress
 import com.bicloglish.core.game.SessionRun
 import kotlinx.coroutines.delay
@@ -92,12 +91,12 @@ fun SessionResults(
         Spacer(Modifier.height(8.dp))
         Text(
             when {
-                run.isPerfect -> "FLAWLESS!"
-                run.practice -> "PRACTICE DONE"
-                else -> "REVIEW COMPLETE"
+                run.isPerfect -> "Flawless!"
+                run.practice -> "Practice done"
+                else -> "Review complete"
             },
-            style = glowStyle(if (run.isPerfect) 44 else 34, if (run.isPerfect) Arcade.Magenta else Arcade.Cyan, 26f),
-            color = Color.White,
+            style = displayStyle(if (run.isPerfect) 44 else 34),
+            color = Arcade.Text,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
             for (i in 0 until 3) {
@@ -105,8 +104,8 @@ fun SessionResults(
                 Text(
                     "★",
                     fontSize = if (i == 1) 72.sp else 56.sp,
-                    color = if (earned) Arcade.Gold else Color(0xFF2E2E66),
-                    style = if (earned) glowStyle(if (i == 1) 72 else 56, Arcade.Gold, 30f) else MaterialTheme.typography.displaySmall,
+                    color = if (earned) Arcade.Gold else Arcade.SurfaceHigh,
+                    style = if (earned) displayStyle(if (i == 1) 72 else 56) else MaterialTheme.typography.displaySmall,
                     modifier = Modifier
                         .graphicsLayer { scaleX = stars[i].value; scaleY = stars[i].value; rotationZ = (1 - stars[i].value) * 90f }
                         .onGloballyPositioned { starCenters[i] = it.boundsInRoot().center },
@@ -114,7 +113,7 @@ fun SessionResults(
             }
         }
         val xp = if (countXp) rollingCount(run.xp, 1100) { fx.feedback?.play(Cue.TICK) } else 0
-        Text("+$xp XP", style = glowStyle(48, Arcade.Gold, 26f), color = Color.White)
+        Text("+$xp XP", style = displayStyle(48), color = Arcade.Gold)
         progress?.let { XpBar(it, Modifier.fillMaxWidth()) }
 
         Row(
@@ -122,26 +121,26 @@ fun SessionResults(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             AccuracyTile(run.accuracy, Modifier.weight(1f))
-            StatTile("${run.bestCombo}", "BEST COMBO", Arcade.Lava, Modifier.weight(1f))
+            StatTile("${run.bestCombo}", "Best combo", Modifier.weight(1f))
         }
         Row(
             Modifier.fillMaxWidth().graphicsLayer { alpha = tiles.value; translationY = (1 - tiles.value) * 60.dp.toPx() },
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            StatTile("${run.answers}", "CARDS", Arcade.Cyan, Modifier.weight(1f))
-            StatTile(if (run.practice) "${run.correct}" else "${run.newWords}", if (run.practice) "KNOWN" else "NEW WORDS", Arcade.Violet, Modifier.weight(1f))
+            StatTile("${run.answers}", "Cards", Modifier.weight(1f))
+            StatTile(if (run.practice) "${run.correct}" else "${run.newWords}", if (run.practice) "Known" else "New words", Modifier.weight(1f))
         }
         extra()
-        GameButton(onClick = onContinue, color = Arcade.Cyan, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
+        GameButton(onClick = onContinue, color = Arcade.Primary, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
     }
 }
 
 @Composable
-private fun StatTile(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
-    ArcadePanel(modifier, accent = color) {
+private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    ArcadePanel(modifier) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = glowStyle(34, color, 16f), color = Color.White)
-            Text(label, fontFamily = Display, fontSize = 12.sp, color = color)
+            Text(value, style = displayStyle(34), color = Arcade.Text)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
         }
     }
 }
@@ -151,19 +150,19 @@ private fun AccuracyTile(accuracy: Float, modifier: Modifier = Modifier) {
     val sweep = remember { Animatable(0f) }
     LaunchedEffect(accuracy) { sweep.animateTo(accuracy, tween(1000, 600, FastOutSlowInEasing)) }
     val color = when {
-        accuracy >= 0.95f -> Arcade.Lime
-        accuracy >= 0.8f -> Arcade.Cyan
-        else -> Arcade.Lava
+        accuracy >= 0.95f -> Arcade.Success
+        accuracy >= 0.8f -> Arcade.Primary
+        else -> Arcade.Orange
     }
-    ArcadePanel(modifier, accent = color) {
+    ArcadePanel(modifier) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(64.dp)) {
                 val stroke = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
-                drawArc(Color(0xFF0B0B2A), 0f, 360f, false, style = stroke)
+                drawArc(Arcade.Track, 0f, 360f, false, style = stroke)
                 drawArc(color, -90f, 360f * sweep.value, false, style = stroke)
             }
-            Text("${(sweep.value * 100).toInt()}%", style = glowStyle(18, color, 10f), color = Color.White)
+            Text("${(sweep.value * 100).toInt()}%", style = displayStyle(18), color = Arcade.Text)
         }
-        Text("ACCURACY", fontFamily = Display, fontSize = 12.sp, color = color, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Text("Accuracy", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }

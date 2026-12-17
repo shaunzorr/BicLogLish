@@ -48,8 +48,9 @@ import com.bicloglish.app.ui.game.GlowProgress
 import com.bicloglish.app.ui.game.SessionHud
 import com.bicloglish.app.ui.game.SessionResults
 import com.bicloglish.app.ui.theme.Arcade
-import com.bicloglish.app.ui.theme.Display
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
+import com.bicloglish.app.ui.theme.labelCaps
+import com.bicloglish.app.ui.theme.WordStyle
 import com.bicloglish.core.game.LevelProgress
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
@@ -205,7 +206,7 @@ private fun DeckSetup(
         }
 
         GameButton(onClick = onStart, color = languageColor(options.direction.deck.language), height = 60.dp, modifier = Modifier.fillMaxWidth()) {
-            Text("START PRACTICE", fontFamily = Display, fontSize = 20.sp)
+            Text("Start practice", style = displayStyle(20))
         }
 
         Text(
@@ -234,7 +235,7 @@ private fun CardRound(
         SessionHud(combo, level)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GlowProgress(session.known.toFloat() / session.total.coerceAtLeast(1), languageColor(direction.answer), Modifier.weight(1f))
-            Text("${session.known}/${session.total}", fontFamily = Display, fontSize = 14.sp, color = Arcade.TextDim)
+            Text("${session.known}/${session.total}", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
         }
         key(entry.id, session.attempts) {
             FlipCard(
@@ -244,8 +245,8 @@ private fun CardRound(
                 onClick = if (!session.revealed) onReveal else null,
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 front = {
-                    Text(direction.prompt.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.prompt))
-                    Text(entry.text(direction.prompt), style = glowStyle(34, languageColor(direction.prompt), 14f), color = Color.White, textAlign = TextAlign.Center)
+                    Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
+                    Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.prompt), direction.prompt)
                     Spacer(Modifier.height(24.dp))
                     Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
@@ -253,8 +254,8 @@ private fun CardRound(
                 back = {
                     Text(entry.text(direction.prompt), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
-                    Text(direction.answer.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.answer))
-                    Text(entry.text(direction.answer), style = glowStyle(34, languageColor(direction.answer), 18f), color = Color.White, textAlign = TextAlign.Center)
+                    Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
+                    Text(entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.answer), direction.answer)
                     if (entry.note.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
@@ -272,17 +273,17 @@ private fun CardRound(
                         misses++
                         onAgain()
                     },
-                    color = Arcade.Red,
+                    color = Arcade.Danger,
                     cue = null,
                     modifier = Modifier.weight(1f),
-                ) { Text("AGAIN", fontFamily = Display, fontSize = 18.sp) }
-                GameButton(onClick = onKnown, color = Arcade.Lime, cue = null, modifier = Modifier.weight(1f)) {
-                    Text("GOT IT", fontFamily = Display, fontSize = 18.sp)
+                ) { Text("Again") }
+                GameButton(onClick = onKnown, color = Arcade.Success, cue = null, modifier = Modifier.weight(1f)) {
+                    Text("Got it")
                 }
             }
         } else {
-            GameButton(onClick = onReveal, color = Arcade.Violet, cue = null, modifier = Modifier.fillMaxWidth()) {
-                Text("SHOW ANSWER", fontFamily = Display, fontSize = 18.sp)
+            GameButton(onClick = onReveal, color = Arcade.Primary, cue = null, modifier = Modifier.fillMaxWidth()) {
+                Text("Show answer")
             }
         }
     }
@@ -297,6 +298,6 @@ private fun Finished(title: String, message: String, onDone: () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         Text(message, textAlign = TextAlign.Center)
-        GameButton(onClick = onDone, color = Arcade.Cyan) { Text("New deck") }
+        GameButton(onClick = onDone, color = Arcade.Primary) { Text("New deck") }
     }
 }

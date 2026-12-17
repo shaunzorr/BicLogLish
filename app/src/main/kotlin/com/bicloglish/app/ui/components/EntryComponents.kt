@@ -1,6 +1,7 @@
 package com.bicloglish.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import com.bicloglish.app.ui.theme.Arcade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +36,7 @@ fun LanguageTag(language: Language, modifier: Modifier = Modifier) {
     val color = languageColor(language)
     Surface(
         modifier = modifier,
-        color = color.copy(alpha = 0.15f),
+        color = AppCards.tint(color, 0.18f),
         contentColor = color,
         shape = RoundedCornerShape(6.dp),
     ) {
@@ -62,7 +63,8 @@ fun EntryCard(
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+        colors = AppCards.colors(),
+        border = AppCards.border,
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +82,7 @@ fun EntryCard(
                     Icon(
                         Icons.Filled.Favorite,
                         contentDescription = "Saved",
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = Arcade.Danger,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -91,11 +93,12 @@ fun EntryCard(
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                         Text(
                             text = other.code,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
                             color = languageColor(other),
                             modifier = Modifier.width(36.dp),
                         )
-                        Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(text, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

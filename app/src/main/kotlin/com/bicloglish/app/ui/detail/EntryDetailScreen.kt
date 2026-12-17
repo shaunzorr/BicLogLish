@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.detail
 
 import androidx.compose.foundation.clickable
+import com.bicloglish.app.ui.theme.labelCaps
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.components.AppCards
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,7 +71,7 @@ fun EntryDetailScreen(
                     Icon(
                         if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         contentDescription = if (state.isFavorite) "Remove from saved" else "Save",
-                        tint = if (state.isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+                        tint = if (state.isFavorite) Arcade.Danger else Arcade.Text,
                     )
                 }
                 if (entry.isUserEntry) {
@@ -201,7 +204,8 @@ private fun LanguageBlock(language: Language, text: String, emphasised: Boolean)
     val clipboard = LocalClipboardManager.current
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = languageColor(language).copy(alpha = 0.08f)),
+        colors = AppCards.colors(if (emphasised) AppCards.tint(languageColor(language)) else Arcade.Surface),
+        border = AppCards.border,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -222,9 +226,9 @@ private fun LanguageBlock(language: Language, text: String, emphasised: Boolean)
 
 @Composable
 private fun InfoCard(title: String, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppCards.colors(), border = AppCards.border) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(title.uppercase(), style = labelCaps(12), color = Arcade.TextDim)
             content()
         }
     }

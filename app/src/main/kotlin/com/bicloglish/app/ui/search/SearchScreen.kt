@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.search
 
 import androidx.compose.foundation.layout.Arrangement
+import com.bicloglish.app.ui.theme.labelCaps
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.components.AppCards
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -123,20 +126,21 @@ private fun HomeContent(wordOfTheDay: Entry?, totalEntries: Int, onEntryClick: (
         if (wordOfTheDay != null) {
             Card(
                 onClick = { onEntryClick(wordOfTheDay.id) },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                colors = AppCards.colors(),
+                border = AppCards.border,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Word of the day", style = MaterialTheme.typography.labelLarge)
+                    Text("WORD OF THE DAY", style = labelCaps(12), color = Arcade.TextDim)
                     Text(
                         wordOfTheDay.bikol,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = languageColor(Language.BIKOL),
                     )
-                    Text("English: ${wordOfTheDay.english}", style = MaterialTheme.typography.bodyLarge)
+                    Text("English: ${wordOfTheDay.english}", style = MaterialTheme.typography.bodyLarge, color = Arcade.Text)
                     if (wordOfTheDay.tagalog.isNotBlank()) {
-                        Text("Tagalog: ${wordOfTheDay.tagalog}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Tagalog: ${wordOfTheDay.tagalog}", style = MaterialTheme.typography.bodyLarge, color = Arcade.Text)
                     }
                 }
             }

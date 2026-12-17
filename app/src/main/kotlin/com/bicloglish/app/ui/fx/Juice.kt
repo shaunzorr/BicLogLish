@@ -35,10 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
@@ -46,13 +42,18 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bicloglish.app.game.Cue
+import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.theme.darken
-import com.bicloglish.app.ui.theme.lighten
+import com.bicloglish.app.ui.theme.onColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.sin
 
 /**
- * A chunky, tactile 3D button: a coloured face on a darker lip. Pressing pushes the face down
- * onto the lip, with a tap sound and a haptic tick.
+ * A chunky, tactile 3D button: a solid face on a darker lip. Pressing pushes the face down
+ * onto the lip, with a tap sound and a haptic tick. Text colour is picked for contrast against
+ * the face, so any [color] stays readable. Disabled buttons turn neutral grey-blue rather than
+ * a murky shade of their colour.
  */
 @Composable
 fun GameButton(
@@ -62,15 +63,21 @@ fun GameButton(
     enabled: Boolean = true,
     height: Dp = 56.dp,
     cue: Cue? = Cue.TAP,
-    contentColor: Color = if (color.luminance() > 0.45f) Color(0xFF101030) else Color.White,
+    contentColor: Color? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val fx = LocalFx.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val depth = 5.dp
+    val depth = 4.dp
     val push by animateDpAsState(if (pressed && enabled) depth else 0.dp, tween(if (pressed) 40 else 120), label = "push")
-    val face = if (enabled) color else color.darken(0.55f)
+    val face = if (enabled) color else Arcade.SurfaceHigh
+    val text = when {
+        !enabled -> Arcade.TextFaint
+        contentColor != null -> contentColor
+        else -> onColor(face)
+    }
+    val isNeutral = face.luminance() < 0.08f
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier
@@ -80,20 +87,20 @@ fun GameButton(
                 onClick()
             },
     ) {
-        Box(Modifier.fillMaxWidth().height(height).offset(y = depth).background(face.darken(0.4f), shape))
+        Box(Modifier.fillMaxWidth().height(height).offset(y = depth).background(if (isNeutral) Arcade.Track else face.darken(0.45f), shape))
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(height)
                 .offset(y = push)
-                .background(Brush.verticalGradient(listOf(face.lighten(0.18f), face, face.darken(0.08f))), shape)
-                .border(1.5.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.Transparent)), shape)
+                .background(face, shape)
+                .then(if (isNeutral) Modifier.border(1.dp, Arcade.Outline, shape) else Modifier)
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides if (enabled) contentColor else contentColor.copy(alpha = 0.5f),
-                LocalTextStyle provides MaterialTheme.typography.titleMedium,
+                LocalContentColor provides text,
+                LocalTextStyle provides MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, content = content)
             }
@@ -101,33 +108,12 @@ fun GameButton(
     }
 }
 
-private fun Color.luminance(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
-
 /** Gentle breathing scale, for things that want to be tapped (chests, the suggested grade). */
 fun Modifier.pulse(enabled: Boolean = true, amount: Float = 0.06f, periodMs: Int = 900): Modifier = composed {
     if (!enabled) return@composed this
     val transition = rememberInfiniteTransition(label = "pulse")
     val s by transition.animateFloat(1f, 1f + amount, infiniteRepeatable(tween(periodMs, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "s")
     graphicsLayer { scaleX = s; scaleY = s }
-}
-
-/** A diagonal light sweep across the content every couple of seconds: makes things look shiny. */
-fun Modifier.shine(enabled: Boolean = true, periodMs: Int = 2600, color: Color = Color.White): Modifier = composed {
-    if (!enabled) return@composed this
-    val transition = rememberInfiniteTransition(label = "shine")
-    val p by transition.animateFloat(-0.6f, 1.8f, infiniteRepeatable(tween(periodMs, easing = LinearEasing)), label = "p")
-    drawWithContent {
-        drawContent()
-        val x = size.width * p
-        drawRect(
-            Brush.linearGradient(
-                listOf(Color.Transparent, color.copy(alpha = 0.28f), Color.Transparent),
-                start = Offset(x - size.height, 0f),
-                end = Offset(x, size.height),
-            ),
-            blendMode = BlendMode.Plus,
-        )
-    }
 }
 
 /** Shakes this element sideways whenever [trigger] changes (a wrong answer). */

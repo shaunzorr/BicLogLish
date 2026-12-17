@@ -44,12 +44,13 @@ fun ScreenScaffold(
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
-                    scrolledContainerColor = Arcade.Night.copy(alpha = 0.9f),
+                    scrolledContainerColor = Arcade.Bg,
                     titleContentColor = Arcade.Text,
                 ),
             )
         },
         containerColor = Color.Transparent,
+        contentColor = Arcade.Text,
         floatingActionButton = floatingActionButton,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         content = content,

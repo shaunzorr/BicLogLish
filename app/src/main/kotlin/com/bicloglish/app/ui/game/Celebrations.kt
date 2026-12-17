@@ -59,10 +59,11 @@ import com.bicloglish.app.ui.fx.LocalFx
 import com.bicloglish.app.ui.fx.StreakFlame
 import com.bicloglish.app.ui.fx.Sunburst
 import com.bicloglish.app.ui.fx.pulse
-import com.bicloglish.app.ui.fx.shine
 import com.bicloglish.app.ui.theme.Arcade
-import com.bicloglish.app.ui.theme.Display
-import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.app.ui.theme.displayStyle
+import com.bicloglish.app.ui.theme.labelCaps
+import com.bicloglish.app.ui.theme.Rounded
+import androidx.compose.ui.text.font.FontWeight
 import com.bicloglish.core.game.ChestReward
 import com.bicloglish.core.game.Rank
 import com.bicloglish.core.game.Rarity
@@ -144,7 +145,7 @@ private fun LevelUpOverlay(moment: BigMoment.LevelUp, onDismiss: () -> Unit) {
         launch { scrim.animateTo(1f, tween(400)) }
         delay(950) // the sound's big chord lands at one second
         launch { badge.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessLow)) }
-        fx.burst(BurstPreset.LEVEL_UP, badgeCenter ?: fx.center, Arcade.goldPalette + Arcade.Magenta)
+        fx.burst(BurstPreset.LEVEL_UP, badgeCenter ?: fx.center, Arcade.goldPalette + Arcade.Epic)
         fx.shake(0.75f)
         text.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))
         delay(500)
@@ -160,7 +161,7 @@ private fun LevelUpOverlay(moment: BigMoment.LevelUp, onDismiss: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
                 "LEVEL UP!",
-                style = glowStyle(48, Arcade.Gold, 30f),
+                style = displayStyle(48, overImagery = true),
                 color = Color.White,
                 modifier = Modifier.graphicsLayer {
                     alpha = text.value.coerceIn(0f, 1f)
@@ -179,18 +180,18 @@ private fun LevelUpOverlay(moment: BigMoment.LevelUp, onDismiss: () -> Unit) {
                 modifier = Modifier.graphicsLayer { alpha = text.value.coerceIn(0f, 1f) },
             ) {
                 if (moment.newRank) {
-                    Text("NEW RANK", fontFamily = Display, fontSize = 16.sp, color = Arcade.Magenta)
+                    Text("NEW RANK", style = labelCaps(14), color = Arcade.Gold)
                 }
-                Text(moment.rank.title, style = glowStyle(34, Arcade.Magenta, 20f), color = Color.White)
+                Text(moment.rank.title, style = displayStyle(34, overImagery = true), color = Arcade.Text)
                 Text("“${moment.rank.meaning}”", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                 Spacer(Modifier.height(10.dp))
                 Row(
-                    Modifier.clip(CircleShape).background(Arcade.Gold.copy(alpha = 0.18f)).border(1.dp, Arcade.Gold, CircleShape)
+                    Modifier.clip(CircleShape).background(Arcade.Surface).border(1.dp, Arcade.Gold, CircleShape)
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("🎁", fontSize = 18.sp)
-                    Text("  +1 chest", fontFamily = Display, fontSize = 18.sp, color = Arcade.Gold)
+                    Text("  +1 chest", style = MaterialTheme.typography.titleMedium, color = Arcade.Gold)
                 }
                 Spacer(Modifier.height(24.dp))
                 Text(if (canDismiss) "Tap to continue" else " ", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
@@ -226,10 +227,11 @@ private fun GoalOverlay(moment: BigMoment.Goal, onDismiss: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             StreakFlame(
                 intensity = flame.value,
+                animate = true,
                 modifier = Modifier.size(150.dp, 190.dp).onGloballyPositioned { flameCenter = it.boundsInRoot().center },
             )
-            Text("DAILY GOAL!", style = glowStyle(44, Arcade.Lava, 28f), color = Color.White)
-            Text("${moment.deck.label} · ${moment.streak}-day streak", style = glowStyle(22, Arcade.Gold, 12f), color = Arcade.Gold)
+            Text("DAILY GOAL!", style = displayStyle(44, overImagery = true), color = Arcade.Text)
+            Text("${moment.deck.label} · ${moment.streak}-day streak", style = MaterialTheme.typography.titleLarge.copy(fontFamily = Rounded, fontWeight = FontWeight.Bold), color = Arcade.Gold)
             Text("+50 XP · streak safe for today", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
         }
     }
@@ -259,22 +261,20 @@ private fun Toast(toast: ToastMoment, onDone: () -> Unit) {
                 }
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xF0181850), Color(0xF0241A5E))))
-                .border(2.dp, Brush.horizontalGradient(listOf(toast.color, toast.color.copy(alpha = 0.3f), toast.color)), RoundedCornerShape(20.dp))
-                .shine(periodMs = 1600)
+                .background(Arcade.Surface)
+                .border(1.5.dp, toast.color, RoundedCornerShape(20.dp))
                 .onGloballyPositioned { center = it.boundsInRoot().center }
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(52.dp).clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(toast.color.copy(alpha = 0.55f), toast.color.copy(alpha = 0.1f)))),
+                Modifier.size(52.dp).clip(CircleShape).background(Arcade.SurfaceHigh),
                 contentAlignment = Alignment.Center,
             ) { Text(toast.icon, fontSize = 28.sp) }
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                Text(toast.kicker.uppercase(), fontFamily = Display, fontSize = 12.sp, color = toast.color)
-                Text(toast.title, style = glowStyle(22, toast.color, 10f), color = Color.White)
-                Text(toast.subtitle, style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
+                Text(toast.kicker.uppercase(), style = labelCaps(12), color = toast.color)
+                Text(toast.title, style = displayStyle(22), color = Arcade.Text)
+                Text(toast.subtitle, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
             }
         }
     }
@@ -355,24 +355,24 @@ private fun ChestOverlay(chests: Int, onOpen: suspend () -> ChestReward?, onClos
                             translationY = (1 - reveal.value) * 120.dp.toPx()
                         },
                     ) {
-                        Text("${current.rarity.label.uppercase()}!", style = glowStyle(24, rarityColor, 16f), color = rarityColor)
+                        Text("${current.rarity.label.uppercase()}!", style = displayStyle(24, overImagery = true), color = rarityColor)
                         when (current) {
                             is ChestReward.Xp -> {
                                 val shown = rollingCount(current.amount, 900, 200) { fx.feedback?.play(Cue.TICK) }
-                                Text("+$shown XP", style = glowStyle(56, rarityColor, 30f), color = Color.White)
+                                Text("+$shown XP", style = displayStyle(56, overImagery = true), color = Arcade.Text)
                             }
                             is ChestReward.Shield -> {
                                 Text("🛡️", fontSize = 56.sp)
-                                Text("Streak Shield", style = glowStyle(30, Arcade.Shield, 20f), color = Color.White)
-                                Text("Saves your streak if you miss a day", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
+                                Text("Streak Shield", style = displayStyle(30, overImagery = true), color = Arcade.Text)
+                                Text("Saves your streak if you miss a day", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                             }
                         }
                     }
                 } else {
                     Text(
                         when (taps) { 0 -> "TAP TO OPEN"; 1 -> "KEEP GOING…"; else -> "ONE MORE!" },
-                        style = glowStyle(30, Arcade.Gold, 20f),
-                        color = Color.White,
+                        style = displayStyle(30, overImagery = true),
+                        color = Arcade.Text,
                         modifier = Modifier.pulse(amount = 0.08f, periodMs = 500),
                     )
                 }
@@ -394,12 +394,12 @@ private fun ChestOverlay(chests: Int, onOpen: suspend () -> ChestReward?, onClos
                     if (chests > 0) {
                         GameButton(onClick = { reset() }, color = Arcade.Gold, modifier = Modifier.weight(1f)) { Text("Open next ($chests)") }
                     }
-                    GameButton(onClick = onClose, color = Arcade.Cyan, modifier = Modifier.weight(1f)) { Text("Collect") }
+                    GameButton(onClick = onClose, color = Arcade.Primary, modifier = Modifier.weight(1f)) { Text("Collect") }
                 }
             } else {
-                Text("$chests chest${if (chests == 1) "" else "s"} waiting", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
+                Text("$chests chest${if (chests == 1) "" else "s"} waiting", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                 Spacer(Modifier.height(8.dp))
-                Text("Close", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim,
+                Text("Close", style = MaterialTheme.typography.labelLarge, color = Arcade.Text,
                     modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(horizontal = 16.dp, vertical = 8.dp))
             }
         }

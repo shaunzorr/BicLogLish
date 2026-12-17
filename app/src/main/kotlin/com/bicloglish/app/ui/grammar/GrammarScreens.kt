@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.grammar
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.components.AppCards
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,11 +49,11 @@ fun GrammarListScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             itemsIndexed(lessons, key = { _, lesson -> lesson.id }) { index, lesson ->
-                Card(onClick = { onLesson(lesson.id) }, modifier = Modifier.fillMaxWidth()) {
+                Card(onClick = { onLesson(lesson.id) }, modifier = Modifier.fillMaxWidth(), colors = AppCards.colors(), border = AppCards.border) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("${index + 1}. ${lesson.title}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         if (lesson.summary.isNotBlank()) {
-                            Text(lesson.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lesson.summary, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                         }
                     }
                 }
@@ -83,7 +86,7 @@ private fun GrammarBlockView(block: GrammarBlock) {
             block.text,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
+            color = Arcade.Text,
             modifier = Modifier.padding(top = 8.dp),
         )
         is GrammarBlock.Paragraph -> Text(block.text, style = MaterialTheme.typography.bodyLarge)
@@ -93,15 +96,16 @@ private fun GrammarBlockView(block: GrammarBlock) {
         }
         is GrammarBlock.Example -> Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = languageColor(Language.BIKOL).copy(alpha = 0.08f)),
+            colors = AppCards.colors(),
+            border = AppCards.border,
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(block.bikol, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = languageColor(Language.BIKOL))
-                if (block.english.isNotBlank()) Text(block.english, style = MaterialTheme.typography.bodyMedium)
+                if (block.english.isNotBlank()) Text(block.english, style = MaterialTheme.typography.bodyMedium, color = Arcade.Text)
                 if (block.tagalog.isNotBlank()) {
                     Text(
                         "TL: ${block.tagalog}",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontStyle = FontStyle.Italic,
                         color = languageColor(Language.TAGALOG),
                     )
@@ -115,14 +119,15 @@ private fun GrammarBlockView(block: GrammarBlock) {
 @Composable
 private fun GrammarTable(rows: List<List<String>>) {
     val columns = rows.maxOfOrNull { it.size } ?: 0
-    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val borderColor = Arcade.Outline
     Column(
         Modifier
             .horizontalScroll(rememberScrollState())
+            .background(Arcade.Surface, MaterialTheme.shapes.small)
             .border(1.dp, borderColor, MaterialTheme.shapes.small),
     ) {
         rows.forEachIndexed { r, row ->
-            Row {
+            Row(if (r == 0) Modifier.background(Arcade.SurfaceHigh) else Modifier) {
                 (0 until columns).forEach { c ->
                     Text(
                         text = row.getOrElse(c) { "" },

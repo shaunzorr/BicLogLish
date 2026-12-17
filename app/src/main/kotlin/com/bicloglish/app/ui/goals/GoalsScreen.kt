@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.goals
 
 import android.Manifest
+import androidx.compose.foundation.BorderStroke
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.components.AppCards
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.os.Build
@@ -126,7 +129,7 @@ fun GoalsScreen(
 
             Text("Reminders", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             if (!canNotify) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                Card(colors = AppCards.colors(MaterialTheme.colorScheme.errorContainer), border = AppCards.border) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Notifications are off for BicLogLish, so reminders can't show.")
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -197,7 +200,7 @@ private fun DeckGoalCard(
     // Local slider value so dragging is smooth; saved when released.
     var sliderValue by remember(progress.goal.dailyTarget) { mutableStateOf(progress.goal.dailyTarget.toFloat()) }
 
-    Card(colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.10f))) {
+    Card(colors = AppCards.colors(), border = BorderStroke(1.dp, color.copy(alpha = 0.7f))) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(progress.deck.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -233,7 +236,7 @@ private fun DeckGoalCard(
 private fun Stat(value: String, label: String) {
     Column {
         Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
     }
 }
 
@@ -250,6 +253,7 @@ private fun StreakCalendar(history: List<DayCell>, color: Color) {
                 Text(
                     day.short().take(2),
                     style = MaterialTheme.typography.labelSmall,
+                    color = Arcade.TextDim,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
@@ -263,10 +267,10 @@ private fun StreakCalendar(history: List<DayCell>, color: Color) {
                         null -> Color.Transparent
                         DayStatus.MET -> color
                         DayStatus.PARTIAL -> color.copy(alpha = 0.35f)
-                        DayStatus.TODAY_PENDING -> if (cell.count > 0) color.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceVariant
-                        DayStatus.REST -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        DayStatus.SHIELDED -> Color(0xFF6EC8FF).copy(alpha = 0.6f)
-                        DayStatus.MISSED -> MaterialTheme.colorScheme.surfaceVariant
+                        DayStatus.TODAY_PENDING -> if (cell.count > 0) color.copy(alpha = 0.35f) else Arcade.SurfaceHigh
+                        DayStatus.REST -> Arcade.Outline
+                        DayStatus.SHIELDED -> Arcade.Shield
+                        DayStatus.MISSED -> Arcade.SurfaceHigh
                     }
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).background(fill, RoundedCornerShape(4.dp)),
@@ -280,7 +284,7 @@ private fun StreakCalendar(history: List<DayCell>, color: Color) {
             }
         }
         Text(
-            "Full = goal met · light = some practice · grey = rest day",
+            "Full = goal met · light = some practice · grey = rest day · blue = saved by a shield",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -294,11 +298,11 @@ private fun ReminderCard(
     onPickTime: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppCards.colors(), border = AppCards.border) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onPickTime) {
-                    Text(reminder.timeLabel, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(reminder.timeLabel, style = MaterialTheme.typography.headlineMedium, color = Arcade.Text)
                 }
                 Spacer(Modifier.weight(1f))
                 Switch(checked = reminder.enabled, onCheckedChange = { onChange(reminder.copy(enabled = it)) })
