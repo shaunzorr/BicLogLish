@@ -1,6 +1,7 @@
 package com.bicloglish.app.ui.goals
 
 import android.Manifest
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.BorderStroke
 import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.components.AppCards
@@ -266,8 +267,8 @@ private fun StreakCalendar(history: List<DayCell>, color: Color) {
                     val fill = when (cell?.status) {
                         null -> Color.Transparent
                         DayStatus.MET -> color
-                        DayStatus.PARTIAL -> color.copy(alpha = 0.35f)
-                        DayStatus.TODAY_PENDING -> if (cell.count > 0) color.copy(alpha = 0.35f) else Arcade.SurfaceHigh
+                        DayStatus.PARTIAL -> lerp(Arcade.SurfaceHigh, color, 0.4f)
+                        DayStatus.TODAY_PENDING -> if (cell.count > 0) lerp(Arcade.SurfaceHigh, color, 0.4f) else Arcade.SurfaceHigh
                         DayStatus.REST -> Arcade.Outline
                         DayStatus.SHIELDED -> Arcade.Shield
                         DayStatus.MISSED -> Arcade.SurfaceHigh

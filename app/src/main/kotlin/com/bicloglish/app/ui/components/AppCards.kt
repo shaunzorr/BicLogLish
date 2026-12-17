@@ -5,7 +5,6 @@ import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.bicloglish.app.ui.theme.Arcade
 
@@ -19,7 +18,4 @@ object AppCards {
     @Composable
     fun colors(container: Color = Arcade.Surface): CardColors =
         CardDefaults.cardColors(containerColor = container, contentColor = Arcade.Text)
-
-    /** An opaque surface with a hint of [color], for cards that belong to a language. */
-    fun tint(color: Color, amount: Float = 0.10f): Color = lerp(Arcade.Surface, color, amount)
 }

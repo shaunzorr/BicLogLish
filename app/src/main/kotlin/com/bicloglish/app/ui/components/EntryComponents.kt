@@ -36,7 +36,7 @@ fun LanguageTag(language: Language, modifier: Modifier = Modifier) {
     val color = languageColor(language)
     Surface(
         modifier = modifier,
-        color = AppCards.tint(color, 0.18f),
+        color = Arcade.SurfaceHigh,
         contentColor = color,
         shape = RoundedCornerShape(6.dp),
     ) {

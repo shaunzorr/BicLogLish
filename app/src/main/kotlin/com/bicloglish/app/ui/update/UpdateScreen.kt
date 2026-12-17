@@ -1,6 +1,9 @@
 package com.bicloglish.app.ui.update
 
 import android.content.Intent
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import com.bicloglish.app.ui.about.LicensesSection
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +71,8 @@ fun UpdateScreen(
             if (state !is UpdateState.Checking && state !is UpdateState.Downloading) {
                 OutlinedButton(onClick = viewModel::checkNow) { Text("Check now") }
             }
+            Spacer(Modifier.height(12.dp))
+            LicensesSection()
         }
     }
 }

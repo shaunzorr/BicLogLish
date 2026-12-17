@@ -168,17 +168,8 @@ class AppScreenshots {
         step("saved") {
             click("Saved")
             shot("20_saved")
-            click("Add word")
-            shot("21_editor")
-            back()
-            clickNode(compose.onAllNodesWithContentDescription("More").onFirst(), "More")
-            shot("22_saved_menu")
-            click("Backup", substring = true)
-            shot("23_backup")
-            back()
-            clickNode(compose.onAllNodesWithContentDescription("More").onFirst(), "More")
-            click("update", substring = true)
-            shot("24_updates")
+            // Editor, backup and updates are rendered by FormScreenshots: the FAB and overflow menu
+            // don't respond to synthetic taps under Robolectric.
         }
     }
 }

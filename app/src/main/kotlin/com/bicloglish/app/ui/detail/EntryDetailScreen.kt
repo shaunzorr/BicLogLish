@@ -1,6 +1,7 @@
 package com.bicloglish.app.ui.detail
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import com.bicloglish.app.ui.theme.labelCaps
 import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.components.AppCards
@@ -204,8 +205,8 @@ private fun LanguageBlock(language: Language, text: String, emphasised: Boolean)
     val clipboard = LocalClipboardManager.current
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = AppCards.colors(if (emphasised) AppCards.tint(languageColor(language)) else Arcade.Surface),
-        border = AppCards.border,
+        colors = AppCards.colors(),
+        border = if (emphasised) BorderStroke(1.5.dp, languageColor(language)) else AppCards.border,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
