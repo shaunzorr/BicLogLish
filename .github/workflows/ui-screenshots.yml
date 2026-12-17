@@ -26,14 +26,18 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Render screens
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.bicloglish.app.screenshots.*' --stacktrace || true
+        run: |
+          mkdir -p app/build/screenshots
+          ./gradlew :app:testDebugUnitTest --tests 'com.bicloglish.app.screenshots.*' --stacktrace > gradle.log 2>&1 || true
+          tail -150 gradle.log
       - name: Publish screenshots
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p app/build/screenshots
           ls app/build/screenshots
-          find app/build/test-results -name '*.xml' -exec cat {} + | grep -E "FAILED|NOT FOUND|Exception" | head -50 > app/build/screenshots/log.txt || true
+          { grep -E "^e: |error:|FAILED|NOT FOUND|STEP|CLICK|SCREENSHOT" gradle.log | head -80; echo ----; tail -80 gradle.log; } > app/build/screenshots/log.txt || true
+          find app/build/test-results -name '*.xml' -exec cat {} + | grep -E "FAILED|NOT FOUND|STEP|CLICK|SCREENSHOT|Exception" | head -80 >> app/build/screenshots/log.txt || true
           (cd app/build/screenshots && zip -q -r ../../../screenshots.zip .)
           gh release view ui-screenshots --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create ui-screenshots --repo "${{ github.repository }}" --prerelease --latest=false \
