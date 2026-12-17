@@ -11,6 +11,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import com.bicloglish.app.ui.theme.Arcade
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -39,8 +42,14 @@ fun ScreenScaffold(
                     }
                 },
                 actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Arcade.Night.copy(alpha = 0.9f),
+                    titleContentColor = Arcade.Text,
+                ),
             )
         },
+        containerColor = Color.Transparent,
         floatingActionButton = floatingActionButton,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         content = content,

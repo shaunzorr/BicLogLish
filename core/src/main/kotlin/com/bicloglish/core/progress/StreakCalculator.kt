@@ -9,7 +9,7 @@ data class StreakGoal(
     val restDays: Set<DayOfWeek> = emptySet(),
 )
 
-enum class DayStatus { MET, PARTIAL, MISSED, REST, TODAY_PENDING }
+enum class DayStatus { MET, PARTIAL, MISSED, REST, SHIELDED, TODAY_PENDING }
 
 data class DayCell(val day: Long, val count: Int, val status: DayStatus)
 
@@ -30,11 +30,18 @@ object StreakCalculator {
      * Today never breaks a streak: until midnight it is "pending". A missed day breaks the streak
      * unless it is a rest day.
      */
-    fun compute(counts: Map<Long, Int>, goal: StreakGoal, today: Long, historyDays: Int = 35): StreakStats {
+    fun compute(
+        counts: Map<Long, Int>,
+        goal: StreakGoal,
+        today: Long,
+        historyDays: Int = 35,
+        /** Days saved by a streak shield: they keep the streak alive like rest days. */
+        shielded: Set<Long> = emptySet(),
+    ): StreakStats {
         val target = goal.dailyTarget.coerceAtLeast(1)
         fun count(d: Long) = counts[d] ?: 0
         fun met(d: Long) = count(d) >= target
-        fun rest(d: Long) = LocalDate.ofEpochDay(d).dayOfWeek in goal.restDays
+        fun rest(d: Long) = d in shielded || LocalDate.ofEpochDay(d).dayOfWeek in goal.restDays
         val earliest = minOf(counts.keys.minOrNull() ?: today, today)
 
         var current = if (met(today)) 1 else 0
@@ -64,6 +71,7 @@ object StreakCalculator {
             val status = when {
                 n >= target -> DayStatus.MET
                 day == today -> DayStatus.TODAY_PENDING
+                day in shielded -> DayStatus.SHIELDED
                 n > 0 -> DayStatus.PARTIAL
                 rest(day) -> DayStatus.REST
                 else -> DayStatus.MISSED

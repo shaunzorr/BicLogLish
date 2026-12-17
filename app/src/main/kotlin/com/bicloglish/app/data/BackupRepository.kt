@@ -1,6 +1,7 @@
 package com.bicloglish.app.data
 
 import android.content.Context
+import com.bicloglish.app.game.GameRepository
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -48,6 +49,7 @@ class BackupRepository(
     private val context: Context,
     private val dictionary: DictionaryRepository,
     private val study: StudyRepository,
+    private val game: GameRepository,
     scope: CoroutineScope,
 ) {
     private val writeMutex = Mutex()
@@ -63,10 +65,10 @@ class BackupRepository(
 
     /** Current personal data, or null while anything is still loading. */
     private val currentData: Flow<BackupData?> = combine(
-        dictionary.snapshot, dictionary.favoriteIds, study.states, study.activity,
-    ) { snapshot, favorites, states, activity ->
-        if (!snapshot.isLoaded || states == null || activity == null) null
-        else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity)
+        dictionary.snapshot, dictionary.favoriteIds, study.states, study.activity, game.profile,
+    ) { snapshot, favorites, states, activity, profile ->
+        if (!snapshot.isLoaded || states == null || activity == null || profile == null) null
+        else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity, profile)
     }
 
     @OptIn(FlowPreview::class)
@@ -118,6 +120,7 @@ class BackupRepository(
         val merged = local.mergedWith(incoming)
         dictionary.replacePersonalData(merged.favoriteIds, merged.userEntries)
         study.replaceAll(merged.reviews, merged.activity)
+        merged.game?.let { game.replace(it) }
         RestoreSummary(incoming.favoriteIds.size, incoming.userEntries.size, incoming.reviews.size)
     }
 

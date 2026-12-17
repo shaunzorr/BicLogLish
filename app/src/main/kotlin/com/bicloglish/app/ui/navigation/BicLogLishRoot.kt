@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
+import com.bicloglish.app.game.Cue
+import com.bicloglish.app.ui.fx.LocalFx
+import com.bicloglish.app.ui.game.TrophyScreen
+import com.bicloglish.app.ui.theme.Arcade
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,23 +54,35 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
         if (openLearnRequest > 0) navController.navigateToTopLevel(TopLevelDestination.LEARN)
     }
     UpdatePrompt()
+    val fx = LocalFx.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     // Hide the tab bar while typing so the keyboard doesn't squeeze the screen.
     val showBottomBar = currentDestination?.route != Routes.EDITOR && !WindowInsets.isImeVisible
 
     Scaffold(
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.navigationBars,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(containerColor = Arcade.Night.copy(alpha = 0.92f)) {
                     TopLevelDestination.entries.forEach { destination ->
                         val selected = currentDestination?.hierarchy?.any {
                             it.route == destination.route || it.route in destination.children
                         } == true
                         NavigationBarItem(
                             selected = selected,
-                            onClick = { navController.navigateToTopLevel(destination) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Arcade.Night,
+                                selectedTextColor = Arcade.Cyan,
+                                indicatorColor = Arcade.Cyan,
+                                unselectedIconColor = Arcade.TextDim,
+                                unselectedTextColor = Arcade.TextDim,
+                            ),
+                            onClick = {
+                                if (!selected) fx.feedback?.play(Cue.TAP)
+                                navController.navigateToTopLevel(destination)
+                            },
                             icon = { Icon(destination.icon, contentDescription = null) },
                             label = { Text(destination.label) },
                         )
@@ -75,7 +93,7 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.SEARCH,
+            startDestination = Routes.LEARN,
             // Mark the bars' space as used, so screens' imePadding() only adds what the keyboard covers beyond it.
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
@@ -91,8 +109,10 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                     onPractice = { navController.navigate(Routes.practice()) },
                     onGrammar = { navController.navigate(Routes.GRAMMAR) },
                     onGoals = { navController.navigate(Routes.GOALS) },
+                    onTrophies = { navController.navigate(Routes.TROPHIES) },
                 )
             }
+            composable(Routes.TROPHIES) { TrophyScreen(onBack = { navController.popBackStack() }) }
             composable(
                 Routes.REVIEW,
                 arguments = listOf(navArgument(Routes.ARG_DECK) { type = NavType.StringType }),

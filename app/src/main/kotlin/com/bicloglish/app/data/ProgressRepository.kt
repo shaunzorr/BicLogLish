@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.bicloglish.app.game.GameRepository
+import com.bicloglish.core.game.StreakShields
 import com.bicloglish.core.progress.StreakCalculator
 import com.bicloglish.core.progress.StreakGoal
 import com.bicloglish.core.progress.StreakStats
@@ -20,7 +22,11 @@ import java.time.LocalDate
 private val Context.goalsDataStore by preferencesDataStore(name = "goals")
 
 /** Daily goals per language and the streaks computed from study activity. */
-class ProgressRepository(private val context: Context, private val study: StudyRepository) {
+class ProgressRepository(
+    private val context: Context,
+    private val study: StudyRepository,
+    private val game: GameRepository,
+) {
 
     fun goal(deck: Deck): Flow<StreakGoal> = context.goalsDataStore.data.map { p ->
         StreakGoal(
@@ -39,9 +45,21 @@ class ProgressRepository(private val context: Context, private val study: StudyR
     }
 
     fun stats(deck: Deck): Flow<StreakStats> =
-        combine(study.activity.filterNotNull(), goal(deck)) { activity, goal ->
-            StreakCalculator.compute(activity.countsFor(deck), goal, LocalDate.now().toEpochDay())
+        combine(study.activity.filterNotNull(), goal(deck), game.profile.filterNotNull()) { activity, goal, profile ->
+            StreakCalculator.compute(activity.countsFor(deck), goal, LocalDate.now().toEpochDay(), shielded = profile.shielded(deck))
         }
+
+    /** Spends streak shields on yesterday's (or a short run of) missed days, if that saves a streak. */
+    suspend fun reconcileShields() {
+        val activity = study.loadedActivity()
+        for (deck in Deck.entries) {
+            val profile = game.loaded()
+            val days = StreakShields.daysToShield(
+                activity.countsFor(deck), goal(deck).first(), LocalDate.now().toEpochDay(), profile.shielded(deck), profile.shields,
+            )
+            game.spendShields(deck, days)
+        }
+    }
 
     suspend fun currentStats(deck: Deck): StreakStats = stats(deck).first()
 

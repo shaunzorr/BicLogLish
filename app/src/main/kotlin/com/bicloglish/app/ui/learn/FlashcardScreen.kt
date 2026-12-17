@@ -33,6 +33,24 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.ui.AppViewModelProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import com.bicloglish.app.game.Cue
+import com.bicloglish.app.ui.fx.BurstPreset
+import com.bicloglish.app.ui.fx.FlipCard
+import com.bicloglish.app.ui.fx.GameButton
+import com.bicloglish.app.ui.fx.LocalFx
+import com.bicloglish.app.ui.game.GlowProgress
+import com.bicloglish.app.ui.game.SessionHud
+import com.bicloglish.app.ui.game.SessionResults
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.theme.Display
+import com.bicloglish.app.ui.theme.glowStyle
+import com.bicloglish.core.game.LevelProgress
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.SimpleDropdown
@@ -51,6 +69,8 @@ fun FlashcardScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.availableCategories.collectAsStateWithLifecycle()
     val learningCounts by viewModel.learningCounts.collectAsStateWithLifecycle()
+    val run by viewModel.run.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val session = state.session
 
     ScreenScaffold(
@@ -80,13 +100,22 @@ fun FlashcardScreen(
                     },
                     onDone = viewModel::endSession,
                 )
-                session.isFinished -> Finished(
-                    title = "Done!",
-                    message = "You learned ${session.total} cards in ${session.attempts} attempts.",
-                    onDone = viewModel::endSession,
-                )
+                session.isFinished -> {
+                    val results = state.results
+                    if (results == null) {
+                        Finished(
+                            title = "Done!",
+                            message = "You learned ${session.total} cards in ${session.attempts} attempts.",
+                            onDone = viewModel::endSession,
+                        )
+                    } else {
+                        SessionResults(run = results, progress = profile?.level, onContinue = viewModel::endSession)
+                    }
+                }
                 else -> CardRound(
                     session = session,
+                    combo = run?.combo ?: 0,
+                    level = profile?.level,
                     direction = state.options.direction,
                     onReveal = viewModel::reveal,
                     onKnown = viewModel::markKnown,
@@ -175,7 +204,9 @@ private fun DeckSetup(
             }
         }
 
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Start") }
+        GameButton(onClick = onStart, color = languageColor(options.direction.deck.language), height = 60.dp, modifier = Modifier.fillMaxWidth()) {
+            Text("START PRACTICE", fontFamily = Display, fontSize = 20.sp)
+        }
 
         Text(
             "Cards you miss come back at the end until you get every one right. Every answer counts toward " +
@@ -189,61 +220,70 @@ private fun DeckSetup(
 @Composable
 private fun CardRound(
     session: FlashcardSession,
+    combo: Int,
+    level: LevelProgress?,
     direction: FlashcardDirection,
     onReveal: () -> Unit,
     onKnown: () -> Unit,
     onAgain: () -> Unit,
 ) {
     val entry = session.current ?: return
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        LinearProgressIndicator(
-            progress = { session.known.toFloat() / session.total },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text("${session.known} of ${session.total} learned · ${session.remaining} left", style = MaterialTheme.typography.bodySmall)
-
-        Card(
-            onClick = onReveal,
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Column(
-                Modifier.fillMaxSize().padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(direction.prompt.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.prompt))
-                Text(
-                    entry.text(direction.prompt),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-                SpeakButton(entry.text(direction.prompt), direction.prompt)
-                Spacer(Modifier.height(32.dp))
-                if (session.revealed) {
-                    Text(direction.answer.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.answer))
-                    Text(
-                        entry.text(direction.answer),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = languageColor(direction.answer),
-                        textAlign = TextAlign.Center,
-                    )
+    val fx = LocalFx.current
+    var misses by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SessionHud(combo, level)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlowProgress(session.known.toFloat() / session.total.coerceAtLeast(1), languageColor(direction.answer), Modifier.weight(1f))
+            Text("${session.known}/${session.total}", fontFamily = Display, fontSize = 14.sp, color = Arcade.TextDim)
+        }
+        key(entry.id, session.attempts) {
+            FlipCard(
+                revealed = session.revealed,
+                accent = languageColor(direction.prompt),
+                shakeKey = misses.takeIf { it > 0 },
+                onClick = if (!session.revealed) onReveal else null,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                front = {
+                    Text(direction.prompt.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.prompt))
+                    Text(entry.text(direction.prompt), style = glowStyle(34, languageColor(direction.prompt), 14f), color = Color.White, textAlign = TextAlign.Center)
+                    SpeakButton(entry.text(direction.prompt), direction.prompt)
+                    Spacer(Modifier.height(24.dp))
+                    Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
+                },
+                back = {
+                    Text(entry.text(direction.prompt), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(12.dp))
+                    Text(direction.answer.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.answer))
+                    Text(entry.text(direction.answer), style = glowStyle(34, languageColor(direction.answer), 18f), color = Color.White, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.answer), direction.answer)
                     if (entry.note.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
-                        Text(entry.note, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        Text(entry.note, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
-                } else {
-                    Text("Tap to reveal", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                },
+            )
+        }
+        if (session.revealed) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                GameButton(
+                    onClick = {
+                        fx.feedback?.play(Cue.WRONG)
+                        fx.burst(BurstPreset.MISS, palette = Arcade.missPalette)
+                        misses++
+                        onAgain()
+                    },
+                    color = Arcade.Red,
+                    cue = null,
+                    modifier = Modifier.weight(1f),
+                ) { Text("AGAIN", fontFamily = Display, fontSize = 18.sp) }
+                GameButton(onClick = onKnown, color = Arcade.Lime, cue = null, modifier = Modifier.weight(1f)) {
+                    Text("GOT IT", fontFamily = Display, fontSize = 18.sp)
                 }
             }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onAgain, enabled = session.revealed, modifier = Modifier.weight(1f)) { Text("Again") }
-            Button(onClick = onKnown, enabled = session.revealed, modifier = Modifier.weight(1f)) { Text("Got it") }
+        } else {
+            GameButton(onClick = onReveal, color = Arcade.Violet, cue = null, modifier = Modifier.fillMaxWidth()) {
+                Text("SHOW ANSWER", fontFamily = Display, fontSize = 18.sp)
+            }
         }
     }
 }
@@ -257,6 +297,6 @@ private fun Finished(title: String, message: String, onDone: () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         Text(message, textAlign = TextAlign.Center)
-        Button(onClick = onDone) { Text("New deck") }
+        GameButton(onClick = onDone, color = Arcade.Cyan) { Text("New deck") }
     }
 }

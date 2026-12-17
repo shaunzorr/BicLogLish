@@ -11,50 +11,62 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.data.StudySettings
+import com.bicloglish.app.game.Cue
 import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
+import com.bicloglish.app.ui.fx.BurstPreset
+import com.bicloglish.app.ui.fx.FlipCard
+import com.bicloglish.app.ui.fx.GameButton
+import com.bicloglish.app.ui.fx.LocalFx
+import com.bicloglish.app.ui.fx.pulse
+import com.bicloglish.app.ui.game.ArcadePanel
+import com.bicloglish.app.ui.game.GlowProgress
+import com.bicloglish.app.ui.game.SessionHud
+import com.bicloglish.app.ui.game.SessionResults
+import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.theme.Display
+import com.bicloglish.app.ui.theme.glowStyle
 import com.bicloglish.app.ui.theme.languageColor
-import com.bicloglish.core.learn.FlashcardDirection
-import com.bicloglish.core.study.Deck
-import com.bicloglish.core.study.NewCardSource
 import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.AnswerVerdict
+import com.bicloglish.core.learn.FlashcardDirection
+import com.bicloglish.core.model.Language
+import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
+import com.bicloglish.core.study.NewCardSource
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.SrsScheduler
 import kotlin.math.roundToInt
@@ -69,6 +81,8 @@ fun ReviewScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val states by viewModel.states.collectAsStateWithLifecycle()
     val learningCount by viewModel.learningCount.collectAsStateWithLifecycle()
+    val run by viewModel.run.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val practiceAll = { onPracticeDeck(viewModel.deck) }
     val session = state.session
 
@@ -89,17 +103,34 @@ fun ReviewScreen(
                     onStart = viewModel::start,
                     onPracticeAll = practiceAll,
                 )
-                session.isFinished -> ReviewDone(
-                    reviewed = session.reviewed,
-                    deck = viewModel.deck,
-                    learningCount = learningCount,
-                    onPracticeAll = practiceAll,
-                    onDone = viewModel::endSession,
-                )
+                session.isFinished -> {
+                    val results = state.results
+                    if (results == null) {
+                        CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    } else {
+                        SessionResults(
+                            run = results,
+                            progress = profile?.level,
+                            onContinue = viewModel::endSession,
+                            extra = {
+                                Text(
+                                    "Come back tomorrow: the words you found hard will be waiting. Want more now? Practise your deck: it counts toward your streak.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Arcade.TextDim,
+                                    textAlign = TextAlign.Center,
+                                )
+                                PracticeAllButton(viewModel.deck, learningCount, practiceAll)
+                            },
+                        )
+                    }
+                }
                 else -> ReviewCard(
                     session = session,
+                    deck = viewModel.deck,
                     direction = settings.direction,
                     answerMode = settings.answerMode,
+                    combo = run?.combo ?: 0,
+                    profileLevel = profile?.level,
                     onTypedChange = viewModel::onTypedChange,
                     onCheck = viewModel::checkTyped,
                     onGiveUp = viewModel::giveUp,
@@ -124,61 +155,79 @@ private fun ReviewStart(
     onStart: () -> Unit,
     onPracticeAll: () -> Unit,
 ) {
+    val color = languageColor(deck.language)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Today", style = MaterialTheme.typography.labelLarge)
-                Text("$dueCount to review · $newCount new", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        ArcadePanel(accent = color) {
+            Text("TODAY'S RUN", fontFamily = Display, fontSize = 14.sp, color = color)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column {
+                    Text("$dueCount", style = glowStyle(46, color, 18f), color = Color.White)
+                    Text("TO REVIEW", fontFamily = Display, fontSize = 12.sp, color = Arcade.TextDim)
+                }
+                Column {
+                    Text("$newCount", style = glowStyle(46, Arcade.Gold, 18f), color = Color.White)
+                    Text("NEW WORDS", fontFamily = Display, fontSize = 12.sp, color = Arcade.TextDim)
+                }
             }
         }
-        Button(onClick = onStart, enabled = dueCount + newCount > 0, modifier = Modifier.fillMaxWidth()) {
-            Text(if (dueCount + newCount > 0) "Start review" else "All done for today")
+        val ready = dueCount + newCount > 0
+        GameButton(
+            onClick = onStart,
+            color = color,
+            enabled = ready,
+            height = 64.dp,
+            modifier = Modifier.fillMaxWidth().pulse(ready, 0.025f, 1100),
+        ) {
+            Text(if (ready) "START REVIEW" else "ALL DONE FOR TODAY", fontFamily = Display, fontSize = 22.sp)
         }
         PracticeAllButton(deck, learningCount, onPracticeAll)
 
-        Text("New words per day: ${settings.newPerDay}", style = MaterialTheme.typography.titleSmall)
-        Slider(
-            value = settings.newPerDay.toFloat(),
-            onValueChange = { v -> onSettingsChange { it.copy(newPerDay = v.roundToInt()) } },
-            valueRange = 0f..30f,
-            steps = 5,
-        )
-
-        Text("Answer by", style = MaterialTheme.typography.titleSmall)
-        AnswerMode.entries.forEach { mode ->
-            FilterChip(
-                selected = settings.answerMode == mode,
-                onClick = { onSettingsChange { it.copy(answerMode = mode) } },
-                label = { Text(mode.label) },
+        ArcadePanel {
+            Text("New words per day: ${settings.newPerDay}", style = MaterialTheme.typography.titleSmall)
+            Slider(
+                value = settings.newPerDay.toFloat(),
+                onValueChange = { v -> onSettingsChange { it.copy(newPerDay = v.roundToInt()) } },
+                valueRange = 0f..30f,
+                steps = 5,
             )
-        }
-        Text(settings.answerMode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Answer by", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AnswerMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = settings.answerMode == mode,
+                        onClick = { onSettingsChange { it.copy(answerMode = mode) } },
+                        label = { Text(mode.label) },
+                    )
+                }
+            }
+            Text(settings.answerMode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        Text("Direction", style = MaterialTheme.typography.titleSmall)
-        FlashcardDirection.forDeck(deck).forEach { direction ->
-            FilterChip(
-                selected = settings.direction == direction,
-                onClick = { onSettingsChange { it.copy(direction = direction) } },
-                label = { Text(direction.label) },
-            )
-        }
+            Text("Direction", style = MaterialTheme.typography.titleSmall)
+            FlashcardDirection.forDeck(deck).forEach { direction ->
+                FilterChip(
+                    selected = settings.direction == direction,
+                    onClick = { onSettingsChange { it.copy(direction = direction) } },
+                    label = { Text(direction.label) },
+                )
+            }
 
-        Text("New words come from", style = MaterialTheme.typography.titleSmall)
-        NewCardSource.entries.forEach { source ->
-            FilterChip(
-                selected = settings.source == source,
-                onClick = { onSettingsChange { it.copy(source = source) } },
-                label = { Text(source.label) },
-            )
+            Text("New words come from", style = MaterialTheme.typography.titleSmall)
+            NewCardSource.entries.forEach { source ->
+                FilterChip(
+                    selected = settings.source == source,
+                    onClick = { onSettingsChange { it.copy(source = source) } },
+                    label = { Text(source.label) },
+                )
+            }
+            Text(settings.source.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(settings.source.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "Typing: the app marks your answer and suggests a grade; tap a different one if your answer was a fair synonym. " +
                 "Rate honestly: \"Again\" if you didn't know it, \"Hard\" if it took effort, \"Good\" if you knew it, " +
-                "\"Easy\" if it was instant. The app schedules each word just before you'd forget it.",
+                "\"Easy\" if it was instant. Right answers in a row build a combo: 5 for ×1.5 XP, 10 for ×2, 20 for ×3.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -188,8 +237,11 @@ private fun ReviewStart(
 @Composable
 private fun ReviewCard(
     session: ReviewSession,
+    deck: Deck,
     direction: FlashcardDirection,
     answerMode: AnswerMode,
+    combo: Int,
+    profileLevel: com.bicloglish.core.game.LevelProgress?,
     onTypedChange: (String) -> Unit,
     onCheck: () -> Unit,
     onGiveUp: () -> Unit,
@@ -199,78 +251,118 @@ private fun ReviewCard(
     onGrade: (Grade) -> Unit,
 ) {
     val entry = session.current ?: return
+    val fx = LocalFx.current
     val typing = answerMode == AnswerMode.TYPE
-    val suggested = session.check?.verdict?.suggestedGrade
+    val check = session.check
+    val suggested = check?.verdict?.suggestedGrade
+    var misses by remember { mutableIntStateOf(0) }
+
+    // The moment you check a typed answer: instant sound and sparks, or a shake.
+    LaunchedEffect(check) {
+        when (check?.verdict) {
+            AnswerVerdict.CORRECT -> {
+                fx.feedback?.play(Cue.TYPED_CORRECT)
+                fx.burst(BurstPreset.CORRECT, palette = Arcade.successPalette)
+            }
+            AnswerVerdict.CLOSE -> fx.feedback?.play(Cue.TICK)
+            AnswerVerdict.WRONG -> {
+                fx.feedback?.play(Cue.WRONG)
+                fx.burst(BurstPreset.MISS, palette = Arcade.missPalette)
+                fx.shake(0.2f)
+                misses++
+            }
+            null -> Unit
+        }
+    }
+    val grade: (Grade) -> Unit = { g ->
+        if (g == Grade.AGAIN && check == null) {
+            fx.feedback?.play(Cue.WRONG)
+            fx.burst(BurstPreset.MISS, palette = Arcade.missPalette)
+            misses++
+        }
+        onGrade(g)
+    }
+
     // imePadding lifts the answer box above the keyboard; the card (weight 1) shrinks to make room.
-    Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LinearProgressIndicator(
-            progress = { if (session.total == 0) 1f else (session.total - session.queue.size).coerceAtLeast(0).toFloat() / session.total },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            "${session.queue.size} left" + if (entry.id in session.newIds && state == null) " · new word" else "",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Card(
-            onClick = { if (!typing) onReveal() },
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(direction.prompt.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.prompt))
-                Text(entry.text(direction.prompt), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                SpeakButton(entry.text(direction.prompt), direction.prompt)
-                Spacer(Modifier.height(28.dp))
-                if (session.revealed) {
-                    session.check?.let { VerdictBanner(it) }
+    Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SessionHud(combo, profileLevel)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val done = (session.total - session.queue.size).coerceAtLeast(0)
+            GlowProgress(if (session.total == 0) 1f else done.toFloat() / session.total, languageColor(deck.language), Modifier.weight(1f))
+            Text("${session.queue.size} left", fontFamily = Display, fontSize = 14.sp, color = Arcade.TextDim)
+        }
+        val isNew = entry.id in session.newIds && state == null
+        key(entry.id) {
+            FlipCard(
+                revealed = session.revealed,
+                accent = when (check?.verdict) {
+                    AnswerVerdict.CORRECT -> Arcade.Lime
+                    AnswerVerdict.CLOSE -> Arcade.Gold
+                    AnswerVerdict.WRONG -> Arcade.Red
+                    null -> languageColor(direction.prompt)
+                },
+                shakeKey = misses.takeIf { it > 0 },
+                onClick = if (!typing && !session.revealed) onReveal else null,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                front = {
+                    if (isNew) NewWordTag()
+                    Text(direction.prompt.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.prompt))
+                    Text(entry.text(direction.prompt), style = glowStyle(34, languageColor(direction.prompt), 14f), color = Color.White, textAlign = TextAlign.Center)
+                    SpeakButton(entry.text(direction.prompt), direction.prompt)
+                    if (!typing) {
+                        Spacer(Modifier.height(24.dp))
+                        Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
+                    }
+                },
+                back = {
+                    Text(entry.text(direction.prompt), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
-                    Text(direction.answer.displayName, style = MaterialTheme.typography.labelLarge, color = languageColor(direction.answer))
+                    check?.let { VerdictBanner(it) }
+                    Spacer(Modifier.height(8.dp))
+                    Text(direction.answer.displayName.uppercase(), fontFamily = Display, fontSize = 14.sp, color = languageColor(direction.answer))
                     Text(
                         entry.text(direction.answer),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = languageColor(direction.answer),
+                        style = glowStyle(34, languageColor(direction.answer), 18f),
+                        color = Color.White,
                         textAlign = TextAlign.Center,
                     )
                     SpeakButton(entry.text(direction.answer), direction.answer)
-                    val third = com.bicloglish.core.model.Language.entries.firstOrNull { it != direction.prompt && it != direction.answer }
+                    val third = Language.entries.firstOrNull { it != direction.prompt && it != direction.answer }
                     if (third != null && entry.text(third).isNotBlank()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                        Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = languageColor(third), textAlign = TextAlign.Center)
                     }
                     if (entry.exampleBikol.isNotBlank()) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(10.dp))
                         Text(entry.exampleBikol, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                        Text(entry.exampleEnglish, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                        Text(entry.exampleEnglish, style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
-                } else if (!typing) {
-                    Text("Tap to reveal", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+                },
+            )
         }
         if (session.revealed) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Grade.entries.forEach { grade ->
-                    val colors = when (grade) {
-                        Grade.AGAIN -> ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                        Grade.HARD -> ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                        Grade.GOOD -> ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                        Grade.EASY -> ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
+                Grade.entries.forEach { g ->
+                    val color = when (g) {
+                        Grade.AGAIN -> Arcade.Red
+                        Grade.HARD -> Arcade.Lava
+                        Grade.GOOD -> Arcade.Lime
+                        Grade.EASY -> Arcade.Cyan
                     }
                     // In typing mode the mark suggests a grade; the others stay available but dimmed.
-                    val dim = suggested != null && grade != suggested
-                    val shown = if (dim) ButtonDefaults.buttonColors(
-                        containerColor = colors.containerColor.copy(alpha = 0.35f),
-                        contentColor = colors.contentColor,
-                    ) else colors
-                    Button(onClick = { onGrade(grade) }, colors = shown, modifier = Modifier.weight(1f)) {
+                    val dim = suggested != null && g != suggested
+                    GameButton(
+                        onClick = { grade(g) },
+                        color = color,
+                        height = 60.dp,
+                        cue = null,
+                        modifier = Modifier
+                            .weight(1f)
+                            .graphicsLayer { alpha = if (dim) 0.4f else 1f }
+                            .pulse(suggested == g, 0.05f, 700),
+                    ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(grade.label, maxLines = 1)
-                            Text(SrsScheduler.previewLabel(state, grade, today), style = MaterialTheme.typography.labelSmall)
+                            Text(g.label, maxLines = 1, fontFamily = Display, fontSize = 16.sp)
+                            Text(SrsScheduler.previewLabel(state, g, today), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -285,9 +377,22 @@ private fun ReviewCard(
                 onGiveUp = onGiveUp,
             )
         } else {
-            Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) { Text("Show answer") }
+            GameButton(onClick = onReveal, color = Arcade.Violet, modifier = Modifier.fillMaxWidth(), cue = Cue.FLIP) {
+                Text("SHOW ANSWER", fontFamily = Display, fontSize = 18.sp)
+            }
         }
     }
+}
+
+@Composable
+private fun NewWordTag() {
+    Text(
+        "✦ NEW WORD ✦",
+        fontFamily = Display,
+        fontSize = 13.sp,
+        color = Arcade.Gold,
+        modifier = Modifier.padding(bottom = 8.dp).pulse(amount = 0.08f, periodMs = 700),
+    )
 }
 
 @Composable
@@ -307,17 +412,26 @@ private fun TypedAnswerInput(
             onValueChange = onTextChange,
             label = { Text("Type the $answerLanguage") },
             singleLine = true,
+            textStyle = MaterialTheme.typography.titleMedium,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Arcade.Cyan,
+                unfocusedBorderColor = Arcade.Outline,
+                focusedContainerColor = Arcade.Panel.copy(alpha = 0.8f),
+                unfocusedContainerColor = Arcade.Panel.copy(alpha = 0.6f),
+            ),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
                 imeAction = ImeAction.Done,
             ),
-            keyboardActions = KeyboardActions(onDone = { onCheck() }),
+            keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onCheck() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onGiveUp, modifier = Modifier.weight(1f)) { Text("I don't know") }
-            Button(onClick = onCheck, enabled = text.isNotBlank(), modifier = Modifier.weight(1f)) { Text("Check") }
+            GameButton(onClick = onGiveUp, color = Arcade.PanelHigh, modifier = Modifier.weight(1f), cue = null) { Text("I don't know") }
+            GameButton(onClick = onCheck, color = Arcade.Lime, enabled = text.isNotBlank(), modifier = Modifier.weight(1f), cue = null) {
+                Text("CHECK", fontFamily = Display, fontSize = 18.sp)
+            }
         }
     }
 }
@@ -325,14 +439,14 @@ private fun TypedAnswerInput(
 @Composable
 private fun VerdictBanner(check: AnswerCheck) {
     val (label, color) = when (check.verdict) {
-        AnswerVerdict.CORRECT -> "✓ Correct" to Color(0xFF2E7D32)
-        AnswerVerdict.CLOSE -> "≈ Almost: check the spelling" to Color(0xFFB26A00)
-        AnswerVerdict.WRONG -> (if (check.typed.isBlank()) "✗ Not this time" else "✗ Not quite") to MaterialTheme.colorScheme.error
+        AnswerVerdict.CORRECT -> "CORRECT!" to Arcade.Lime
+        AnswerVerdict.CLOSE -> "SO CLOSE: CHECK THE SPELLING" to Arcade.Gold
+        AnswerVerdict.WRONG -> (if (check.typed.isBlank()) "NOT THIS TIME" else "NOT QUITE") to Arcade.Red
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = color, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(label, style = glowStyle(if (check.verdict == AnswerVerdict.CORRECT) 26 else 18, color, 16f), color = color, textAlign = TextAlign.Center)
         if (check.typed.isNotBlank() && check.verdict != AnswerVerdict.CORRECT) {
-            Text("You typed: ${check.typed}", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text("You typed: ${check.typed}", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
         }
     }
 }
@@ -340,26 +454,7 @@ private fun VerdictBanner(check: AnswerCheck) {
 @Composable
 private fun PracticeAllButton(deck: Deck, learningCount: Int, onClick: () -> Unit) {
     if (learningCount == 0) return
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text("Practise my whole ${deck.label} deck ($learningCount words)")
-    }
-}
-
-@Composable
-private fun ReviewDone(reviewed: Int, deck: Deck, learningCount: Int, onPracticeAll: () -> Unit, onDone: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("Done for now", style = MaterialTheme.typography.headlineMedium)
-        Text("$reviewed reviews. Come back tomorrow: the words you found hard will be waiting.", textAlign = TextAlign.Center)
-        Text(
-            "Want more today? Practise your deck, hardest words first. It counts toward your streak.",
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        PracticeAllButton(deck, learningCount, onPracticeAll)
-        TextButton(onClick = onDone) { Text("Back") }
+    GameButton(onClick = onClick, color = Arcade.PanelHigh, modifier = Modifier.fillMaxWidth()) {
+        Text("Practise my whole ${deck.label} deck ($learningCount)")
     }
 }

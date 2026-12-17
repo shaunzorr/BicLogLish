@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.bicloglish.app.reminders.ReminderNotifier
 import com.bicloglish.app.ui.navigation.BicLogLishRoot
 import com.bicloglish.app.ui.theme.BicLogLishTheme
+import com.bicloglish.app.ui.game.GameFxRoot
 
 class MainActivity : ComponentActivity() {
     /** Incremented each time a reminder notification is tapped, so the UI can jump to Learn. */
@@ -21,9 +22,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         handle(intent)
         setContent {
+            val container = (application as BicLogLishApp).container
             BicLogLishTheme {
-                CompositionLocalProvider(LocalSpeaker provides (application as BicLogLishApp).container.speaker) {
-                    BicLogLishRoot(openLearnRequest = openLearnRequests.intValue)
+                CompositionLocalProvider(LocalSpeaker provides container.speaker) {
+                    GameFxRoot(container.gameRepository, container.feedback) {
+                        BicLogLishRoot(openLearnRequest = openLearnRequests.intValue)
+                    }
                 }
             }
         }

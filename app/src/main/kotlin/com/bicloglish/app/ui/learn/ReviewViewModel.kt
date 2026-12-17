@@ -6,6 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.StudySettings
+import com.bicloglish.app.game.AnswerRecorder
+import com.bicloglish.app.game.GameRepository
+import com.bicloglish.core.game.PlayerProfile
+import com.bicloglish.core.game.SessionRun
 import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerChecker
@@ -38,6 +42,8 @@ data class ReviewSession(
     val check: AnswerCheck? = null,
     val reviewed: Int = 0,
     val total: Int = queue.size,
+    /** Cards answered at least once this sitting (a new word only counts as new the first time). */
+    val seen: Set<String> = emptySet(),
 ) {
     val current: Entry? get() = queue.firstOrNull()
     val isFinished: Boolean get() = queue.isEmpty()
@@ -48,12 +54,16 @@ data class ReviewUiState(
     val session: ReviewSession? = null,
     val dueCount: Int = 0,
     val newCount: Int = 0,
+    /** Final tallies once the queue is empty, for the results screen. */
+    val results: SessionRun? = null,
 )
 
 class ReviewViewModel(
     savedStateHandle: SavedStateHandle,
     private val dictionary: DictionaryRepository,
     private val study: StudyRepository,
+    private val recorder: AnswerRecorder,
+    private val game: GameRepository,
 ) : ViewModel() {
 
     val deck: Deck = savedStateHandle.get<String>(Routes.ARG_DECK)?.let(Deck::fromCode) ?: Deck.BIKOL
@@ -68,6 +78,11 @@ class ReviewViewModel(
     val states: StateFlow<Map<String, ReviewState>?> = study.states
 
     val today: Long get() = LocalDate.now().toEpochDay()
+
+    /** The sitting's combo and tallies. */
+    val run: StateFlow<SessionRun?> = game.run
+
+    val profile: StateFlow<PlayerProfile?> = game.profile
 
     /** Words already in this language's review deck (available for free practice). */
     val learningCount: StateFlow<Int> = combine(dictionary.snapshot, study.states.filterNotNull()) { snapshot, states ->
@@ -89,8 +104,9 @@ class ReviewViewModel(
     fun start() {
         viewModelScope.launch {
             val plan = buildPlan(study.settings(deck).first())
+            game.startRun(deck, practice = false)
             _uiState.update {
-                it.copy(session = ReviewSession(queue = plan.all, newIds = plan.new.map { e -> e.id }.toSet()))
+                it.copy(session = ReviewSession(queue = plan.all, newIds = plan.new.map { e -> e.id }.toSet()), results = null)
             }
         }
     }
@@ -114,8 +130,11 @@ class ReviewViewModel(
     fun grade(grade: Grade) {
         val session = _uiState.value.session ?: return
         val entry = session.current ?: return
+        if (answering) return
+        answering = true
         viewModelScope.launch {
-            study.record(deck, entry.id, grade, today)
+            val isNew = entry.id in session.newIds && entry.id !in session.seen
+            recorder.review(deck, entry.id, grade, session.check?.verdict, isNew)
             updateSession { s ->
                 val rest = s.queue.drop(1)
                 s.copy(
@@ -124,13 +143,22 @@ class ReviewViewModel(
                     typed = "",
                     check = null,
                     reviewed = s.reviewed + 1,
+                    seen = s.seen + entry.id,
                 )
             }
+            if (_uiState.value.session?.isFinished == true) {
+                val results = game.finishRun()
+                _uiState.update { it.copy(results = results) }
+            }
+            answering = false
         }
     }
 
+    private var answering = false
+
     fun endSession() {
-        _uiState.update { it.copy(session = null) }
+        if (_uiState.value.results == null) game.abandonRun()
+        _uiState.update { it.copy(session = null, results = null) }
         refreshPlan()
     }
 

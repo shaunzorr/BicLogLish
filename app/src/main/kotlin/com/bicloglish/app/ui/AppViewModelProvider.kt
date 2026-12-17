@@ -20,6 +20,7 @@ import com.bicloglish.app.ui.learn.FlashcardViewModel
 import com.bicloglish.app.ui.saved.SavedViewModel
 import com.bicloglish.app.ui.search.SearchViewModel
 import com.bicloglish.app.ui.update.UpdateViewModel
+import com.bicloglish.app.ui.game.TrophyViewModel
 
 /** Single factory for every screen's ViewModel, wired from the [com.bicloglish.app.di.AppContainer]. */
 object AppViewModelProvider {
@@ -29,11 +30,12 @@ object AppViewModelProvider {
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
         initializer { EntryDetailViewModel(createSavedStateHandle(), repository()) }
-        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository) }
+        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
-        initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository) }
-        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository) }
+        initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository, container().gameRepository) }
+        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository) }
+        initializer { TrophyViewModel(container().gameRepository, container().gameSettingsRepository) }
         initializer { GoalsViewModel(container().progressRepository, container().reminderRepository) }
         initializer { GrammarListViewModel(container().grammarRepository) }
         initializer { GrammarLessonViewModel(createSavedStateHandle(), container().grammarRepository) }

@@ -265,6 +265,7 @@ private fun StreakCalendar(history: List<DayCell>, color: Color) {
                         DayStatus.PARTIAL -> color.copy(alpha = 0.35f)
                         DayStatus.TODAY_PENDING -> if (cell.count > 0) color.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceVariant
                         DayStatus.REST -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        DayStatus.SHIELDED -> Color(0xFF6EC8FF).copy(alpha = 0.6f)
                         DayStatus.MISSED -> MaterialTheme.colorScheme.surfaceVariant
                     }
                     Box(

@@ -16,6 +16,13 @@ import com.bicloglish.app.data.FavoritesStore
 import com.bicloglish.app.data.UserEntryStore
 import com.bicloglish.app.BuildConfig
 import com.bicloglish.app.audio.Speaker
+import com.bicloglish.app.audio.Haptics
+import com.bicloglish.app.audio.SoundFx
+import com.bicloglish.app.game.AnswerRecorder
+import com.bicloglish.app.game.Feedback
+import com.bicloglish.app.game.GameRepository
+import com.bicloglish.app.game.GameSettingsRepository
+import com.bicloglish.app.game.GameStore
 import com.bicloglish.app.update.ApkDownloader
 import com.bicloglish.app.update.ApkInstaller
 import com.bicloglish.app.update.ReleaseSource
@@ -38,7 +45,17 @@ class AppContainer(context: Context) {
 
     val studyRepository = StudyRepository(appContext, ReviewStore(appContext), ActivityStore(appContext), appScope)
 
-    val progressRepository = ProgressRepository(appContext, studyRepository)
+    val gameRepository = GameRepository(GameStore(appContext), appScope)
+
+    val progressRepository = ProgressRepository(appContext, studyRepository, gameRepository)
+
+    /** Records answers into the schedule, the daily goal and the game layer, in one place. */
+    val answerRecorder = AnswerRecorder(studyRepository, progressRepository, gameRepository)
+
+    val gameSettingsRepository = GameSettingsRepository(appContext)
+
+    /** Sound effects and haptics, gated by the player's settings. */
+    val feedback = Feedback(SoundFx(appContext), Haptics(appContext), gameSettingsRepository, appScope)
 
     val reminderScheduler = ReminderScheduler(appContext)
 
@@ -49,7 +66,7 @@ class AppContainer(context: Context) {
     /** App-wide scope for fire-and-forget work such as re-arming reminders. */
     val scope: CoroutineScope get() = appScope
 
-    val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, appScope)
+    val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, gameRepository, appScope)
 
     /** Text-to-speech for Tagalog and English. */
     val speaker = Speaker(appContext)

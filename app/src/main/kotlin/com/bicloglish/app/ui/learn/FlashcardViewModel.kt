@@ -5,6 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.StudyRepository
+import com.bicloglish.app.game.AnswerRecorder
+import com.bicloglish.app.game.GameRepository
+import com.bicloglish.core.game.PlayerProfile
+import com.bicloglish.core.game.SessionRun
 import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.FlashcardSession
@@ -25,7 +29,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /** Which words a practice round draws from. */
 enum class PracticePool(val label: String) {
@@ -46,13 +49,20 @@ data class DeckOptions(
 data class FlashcardUiState(
     val options: DeckOptions = DeckOptions(),
     val session: FlashcardSession? = null,
+    val results: SessionRun? = null,
 )
 
 class FlashcardViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: DictionaryRepository,
     private val study: StudyRepository,
+    private val recorder: AnswerRecorder,
+    private val game: GameRepository,
 ) : ViewModel() {
+
+    val run: StateFlow<SessionRun?> = game.run
+    val profile: StateFlow<PlayerProfile?> = game.profile
+
 
     private val _uiState = MutableStateFlow(FlashcardUiState())
     val uiState: StateFlow<FlashcardUiState> = _uiState.asStateFlow()
@@ -102,30 +112,42 @@ class FlashcardViewModel(
                     .filter { (options.category == null || it.categoryKey == options.category.key) && usable(it) }
                     .limited(options.limit)
             }
-            _uiState.update { it.copy(session = FlashcardSession.start(cards, options.direction)) }
+            game.startRun(options.direction.deck, practice = true)
+            _uiState.update { it.copy(session = FlashcardSession.start(cards, options.direction), results = null) }
         }
     }
 
     fun reveal() = updateSession { it.reveal() }
 
-    fun markKnown() {
-        countPractice()
-        updateSession { it.markKnown() }
-    }
+    fun markKnown() = answer(known = true)
 
-    fun markAgain() {
-        countPractice()
-        updateSession { it.markAgain() }
-    }
+    fun markAgain() = answer(known = false)
 
-    /** Every practice answer counts toward the language's daily goal and streak. */
-    private fun countPractice() {
+    /**
+     * Every practice answer counts toward the language's daily goal and streak and earns (half) XP,
+     * but never touches the review schedule.
+     */
+    private fun answer(known: Boolean) {
+        val session = _uiState.value.session ?: return
+        if (session.current == null || answering) return
+        answering = true
         val deck = _uiState.value.options.direction.deck
-        viewModelScope.launch { study.recordPractice(deck, LocalDate.now().toEpochDay()) }
+        updateSession { if (known) it.markKnown() else it.markAgain() }
+        viewModelScope.launch {
+            recorder.practice(deck, known)
+            if (_uiState.value.session?.isFinished == true) {
+                val results = game.finishRun()
+                _uiState.update { it.copy(results = results) }
+            }
+            answering = false
+        }
     }
+
+    private var answering = false
 
     fun endSession() {
-        _uiState.update { it.copy(session = null) }
+        if (_uiState.value.results == null) game.abandonRun()
+        _uiState.update { it.copy(session = null, results = null) }
     }
 
     private fun updateSession(transform: (FlashcardSession) -> FlashcardSession) {

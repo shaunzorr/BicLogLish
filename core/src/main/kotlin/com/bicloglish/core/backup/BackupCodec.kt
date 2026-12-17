@@ -1,5 +1,7 @@
 package com.bicloglish.core.backup
 
+import com.bicloglish.core.game.PlayerProfile
+import com.bicloglish.core.game.PlayerProfileCodec
 import com.bicloglish.core.io.TsvDictionaryCodec
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
@@ -14,6 +16,8 @@ data class BackupData(
     val userEntries: List<Entry>,
     val reviews: Map<String, ReviewState>,
     val activity: ActivityLog = ActivityLog.EMPTY,
+    /** XP, achievements and the rest of the game layer; null in backups made before it existed. */
+    val game: PlayerProfile? = null,
 ) {
     val isEmpty: Boolean get() = favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty() && activity.isEmpty
 
@@ -32,6 +36,11 @@ data class BackupData(
             }
         },
         activity = activity.mergedWith(incoming.activity),
+        game = when {
+            game == null -> incoming.game
+            incoming.game == null -> game
+            else -> PlayerProfileCodec.merge(game, incoming.game)
+        },
     )
 
     companion object {
@@ -45,11 +54,12 @@ data class BackupData(
  */
 object BackupCodec {
     private const val MAGIC = "BICLOGLISH-BACKUP"
-    private const val VERSION = 2
+    private const val VERSION = 3
     private const val FAVORITES = "[favorites]"
     private const val USER_ENTRIES = "[user_entries]"
     private const val REVIEWS = "[reviews]"
     private const val ACTIVITY = "[activity]"
+    private const val GAME = "[game]"
 
     fun encode(data: BackupData): String = buildString {
         appendLine("$MAGIC $VERSION")
@@ -61,6 +71,10 @@ object BackupCodec {
         append(ReviewStateCodec.encode(data.reviews.values))
         appendLine(ACTIVITY)
         append(ActivityCodec.encode(data.activity))
+        data.game?.let {
+            appendLine(GAME)
+            append(PlayerProfileCodec.encode(it))
+        }
     }
 
     /** @throws IllegalArgumentException if the text is not a BicLogLish backup. */
@@ -71,7 +85,7 @@ object BackupCodec {
         val sections = mutableMapOf<String, MutableList<String>>()
         var current: MutableList<String>? = null
         for (line in lines.drop(1)) {
-            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY)) {
+            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY, GAME)) {
                 current = sections.getOrPut(line) { mutableListOf() }
             } else {
                 current?.add(line)
@@ -83,6 +97,7 @@ object BackupCodec {
                 ?.let { TsvDictionaryCodec.decode(it, EntrySource.USER) }.orEmpty(),
             reviews = sections[REVIEWS]?.joinToString("\n")?.let { ReviewStateCodec.decode(it) }.orEmpty(),
             activity = sections[ACTIVITY]?.joinToString("\n")?.let { ActivityCodec.decode(it) } ?: ActivityLog.EMPTY,
+            game = sections[GAME]?.joinToString("\n")?.let { PlayerProfileCodec.decode(it) },
         )
     }
 }
