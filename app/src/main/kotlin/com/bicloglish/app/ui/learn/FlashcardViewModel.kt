@@ -80,6 +80,9 @@ class FlashcardViewModel(
         Deck.entries.associateWith { PracticeDeck.learning(byId, states, it).size }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    /** Guards against double taps while an answer is being recorded. */
+    private var answering = false
+
     init {
         // Opened from a review screen: practise that language's whole deck straight away.
         savedStateHandle.get<String>(Routes.ARG_DECK)?.let(Deck::fromCode)?.let { deck ->
@@ -154,7 +157,6 @@ class FlashcardViewModel(
         }
     }
 
-    private var answering = false
 
     fun endSession() {
         if (_uiState.value.results == null) game.abandonRun()

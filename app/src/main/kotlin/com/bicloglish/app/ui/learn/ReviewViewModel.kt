@@ -90,6 +90,9 @@ class ReviewViewModel(
         states.values.count { it.deck == deck && it.entryId in ids }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
+    /** Guards against double taps while an answer is being recorded. */
+    private var answering = false
+
     init {
         refreshPlan()
     }
@@ -154,7 +157,6 @@ class ReviewViewModel(
         }
     }
 
-    private var answering = false
 
     fun endSession() {
         if (_uiState.value.results == null) game.abandonRun()

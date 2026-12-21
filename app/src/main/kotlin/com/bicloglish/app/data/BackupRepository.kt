@@ -59,16 +59,18 @@ class BackupRepository(
         BackupStatus(p[URI], p[NAME], p[LAST_BACKUP], p[LAST_ERROR])
     }
 
-    init {
-        scope.launch { autoBackup() }
-    }
-
     /** Current personal data, or null while anything is still loading. */
     private val currentData: Flow<BackupData?> = combine(
         dictionary.snapshot, dictionary.favoriteIds, study.states, study.activity, game.profile,
     ) { snapshot, favorites, states, activity, profile ->
         if (!snapshot.isLoaded || states == null || activity == null || profile == null) null
         else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity, profile)
+    }
+
+    // Must come after every property autoBackup() reads: the collector starts on another thread at
+    // once, and reading a property the constructor hasn't assigned yet crashed the app at launch.
+    init {
+        scope.launch { autoBackup() }
     }
 
     @OptIn(FlowPreview::class)
