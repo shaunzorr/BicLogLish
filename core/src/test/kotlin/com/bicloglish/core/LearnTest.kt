@@ -37,4 +37,18 @@ class LearnTest {
         assertEquals(WordOfTheDay.pick(cards, 20000), WordOfTheDay.pick(cards.reversed(), 20000))
         assertNull(WordOfTheDay.pick(emptyList(), 1))
     }
+
+    @Test
+    fun typedPracticeMarksAndResetsPerCard() {
+        var s = FlashcardSession.start(cards.take(1), FlashcardDirection.ENGLISH_TO_BIKOL, Random(1))
+        s = s.withTyped("Ayam").checkTyped()
+        assertTrue(s.revealed)
+        assertEquals(com.bicloglish.core.learn.AnswerVerdict.CORRECT, s.check?.verdict)
+        assertEquals("ayam", s.withTyped("changed").typed.lowercase()) // locked once revealed
+        s = s.markAgain()
+        assertEquals("", s.typed)
+        assertNull(s.check)
+        s = s.giveUp()
+        assertEquals(com.bicloglish.core.learn.AnswerVerdict.WRONG, s.check?.verdict)
+    }
 }

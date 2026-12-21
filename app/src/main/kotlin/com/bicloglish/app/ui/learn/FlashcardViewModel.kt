@@ -10,6 +10,7 @@ import com.bicloglish.app.game.GameRepository
 import com.bicloglish.core.game.PlayerProfile
 import com.bicloglish.core.game.SessionRun
 import com.bicloglish.app.ui.navigation.Routes
+import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.learn.PracticeDeck
@@ -44,6 +45,7 @@ data class DeckOptions(
     val category: Category? = null,
     val order: PracticeOrder = PracticeOrder.HARDEST_FIRST,
     val limit: Int? = 20,
+    val answerMode: AnswerMode = AnswerMode.TYPE,
 )
 
 data class FlashcardUiState(
@@ -82,8 +84,8 @@ class FlashcardViewModel(
         // Opened from a review screen: practise that language's whole deck straight away.
         savedStateHandle.get<String>(Routes.ARG_DECK)?.let(Deck::fromCode)?.let { deck ->
             viewModelScope.launch {
-                val direction = study.settings(deck).first().direction
-                updateOptions { DeckOptions(direction = direction, pool = PracticePool.LEARNING) }
+                val settings = study.settings(deck).first()
+                updateOptions { DeckOptions(direction = settings.direction, pool = PracticePool.LEARNING, answerMode = settings.answerMode) }
                 start()
             }
         }
@@ -119,6 +121,14 @@ class FlashcardViewModel(
 
     fun reveal() = updateSession { it.reveal() }
 
+    fun onTypedChange(text: String) = updateSession { it.withTyped(text) }
+
+    /** Marks the typed answer and reveals the card. */
+    fun checkTyped() = updateSession { it.checkTyped() }
+
+    /** "I don't know": reveal and count as wrong. */
+    fun giveUp() = updateSession { it.giveUp() }
+
     fun markKnown() = answer(known = true)
 
     fun markAgain() = answer(known = false)
@@ -132,9 +142,10 @@ class FlashcardViewModel(
         if (session.current == null || answering) return
         answering = true
         val deck = _uiState.value.options.direction.deck
+        val typed = session.check?.verdict
         updateSession { if (known) it.markKnown() else it.markAgain() }
         viewModelScope.launch {
-            recorder.practice(deck, known)
+            recorder.practice(deck, known, typed)
             if (_uiState.value.session?.isFinished == true) {
                 val results = game.finishRun()
                 _uiState.update { it.copy(results = results) }

@@ -27,14 +27,21 @@ import com.bicloglish.app.update.ApkDownloader
 import com.bicloglish.app.update.ApkInstaller
 import com.bicloglish.app.update.ReleaseSource
 import com.bicloglish.app.update.UpdateRepository
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import com.bicloglish.app.crash.CrashLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /** Manual dependency container; one instance per process, owned by [com.bicloglish.app.BicLogLishApp]. */
-class AppContainer(context: Context) {
+class AppContainer(context: Context, val crashLog: CrashLog) {
     private val appContext = context.applicationContext
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Background work must never take the app down: failures are logged for the crash report instead.
+    private val appScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default +
+            CoroutineExceptionHandler { _, error -> crashLog.recordCaught("background work", error) },
+    )
 
     val dictionaryRepository: DictionaryRepository = DefaultDictionaryRepository(
         builtInSource = AssetDictionaryDataSource(appContext),

@@ -12,6 +12,7 @@ import com.bicloglish.app.reminders.ReminderNotifier
 import com.bicloglish.app.ui.navigation.BicLogLishRoot
 import com.bicloglish.app.ui.theme.BicLogLishTheme
 import com.bicloglish.app.ui.game.GameFxRoot
+import com.bicloglish.app.ui.crash.CrashReportPrompt
 
 class MainActivity : ComponentActivity() {
     /** Incremented each time a reminder notification is tapped, so the UI can jump to Learn. */
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalSpeaker provides container.speaker) {
                     GameFxRoot(container.gameRepository, container.feedback) {
                         BicLogLishRoot(openLearnRequest = openLearnRequests.intValue)
+                        CrashReportPrompt(container.crashLog)
                     }
                 }
             }

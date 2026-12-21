@@ -24,10 +24,11 @@ class AnswerRecorder(
         reward(deck, grade, typed, isNew, practice = false, today = today)
     }
 
-    suspend fun practice(deck: Deck, known: Boolean) {
+    /** [typed] is the mark of a typed answer, or null when the card was flipped. */
+    suspend fun practice(deck: Deck, known: Boolean, typed: AnswerVerdict? = null) {
         val today = LocalDate.now().toEpochDay()
         study.recordPractice(deck, today)
-        reward(deck, if (known) Grade.GOOD else Grade.AGAIN, null, isNew = false, practice = true, today = today)
+        reward(deck, if (known) Grade.GOOD else Grade.AGAIN, typed, isNew = false, practice = true, today = today)
     }
 
     private suspend fun reward(deck: Deck, grade: Grade, typed: AnswerVerdict?, isNew: Boolean, practice: Boolean, today: Long) {

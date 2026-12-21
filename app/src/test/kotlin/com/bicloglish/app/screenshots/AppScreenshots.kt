@@ -117,10 +117,11 @@ class AppScreenshots {
             waitFor("START PRACTICE")
             shot("08_practice_setup")
             click("START PRACTICE")
-            if (waitFor("SHOW ANSWER", 8_000)) {
+            if (waitFor("I don't know", 8_000)) {
                 shot("09_practice_card")
-                click("SHOW ANSWER")
-                shot("10_practice_answer", 1000)
+                compose.onNode(hasSetTextAction()).performTextInput("zzz")
+                click("Check")
+                shot("10_practice_answer", 1200)
             }
             back(); back()
         }

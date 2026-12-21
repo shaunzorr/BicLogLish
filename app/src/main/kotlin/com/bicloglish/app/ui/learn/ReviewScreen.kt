@@ -262,23 +262,7 @@ private fun ReviewCard(
     val suggested = check?.verdict?.suggestedGrade
     var misses by remember { mutableIntStateOf(0) }
 
-    // The moment you check a typed answer: instant sound and sparks, or a shake.
-    LaunchedEffect(check) {
-        when (check?.verdict) {
-            AnswerVerdict.CORRECT -> {
-                fx.feedback?.play(Cue.TYPED_CORRECT)
-                fx.burst(BurstPreset.CORRECT, palette = Arcade.successPalette)
-            }
-            AnswerVerdict.CLOSE -> fx.feedback?.play(Cue.TICK)
-            AnswerVerdict.WRONG -> {
-                fx.feedback?.play(Cue.WRONG)
-                fx.burst(BurstPreset.MISS, palette = Arcade.missPalette)
-                fx.shake(0.2f)
-                misses++
-            }
-            null -> Unit
-        }
-    }
+    VerdictEffects(check) { misses++ }
     val grade: (Grade) -> Unit = { g ->
         if (g == Grade.AGAIN && check == null) {
             fx.feedback?.play(Cue.WRONG)
@@ -403,64 +387,6 @@ private fun NewWordTag() {
             .background(Arcade.Gold, RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 3.dp),
     )
-}
-
-@Composable
-private fun TypedAnswerInput(
-    key: String,
-    text: String,
-    answerLanguage: String,
-    onTextChange: (String) -> Unit,
-    onCheck: () -> Unit,
-    onGiveUp: () -> Unit,
-) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(key) { runCatching { focus.requestFocus() } }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = onTextChange,
-            label = { Text("Type the $answerLanguage") },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.titleMedium,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Arcade.Primary,
-                unfocusedBorderColor = Arcade.Outline,
-                focusedContainerColor = Arcade.Surface,
-                unfocusedContainerColor = Arcade.Surface,
-                focusedLabelColor = Arcade.Primary,
-                unfocusedLabelColor = Arcade.TextDim,
-            ),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-                imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onCheck() }),
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GameButton(onClick = onGiveUp, color = Arcade.SurfaceHigh, modifier = Modifier.weight(1f), cue = null) { Text("I don't know") }
-            GameButton(onClick = onCheck, color = Arcade.Primary, enabled = text.isNotBlank(), modifier = Modifier.weight(1f), cue = null) {
-                Text("Check")
-            }
-        }
-    }
-}
-
-@Composable
-private fun VerdictBanner(check: AnswerCheck) {
-    val (label, color) = when (check.verdict) {
-        AnswerVerdict.CORRECT -> "Correct!" to Arcade.Success
-        AnswerVerdict.CLOSE -> "So close: check the spelling" to Arcade.Gold
-        AnswerVerdict.WRONG -> (if (check.typed.isBlank()) "Not this time" else "Not quite") to Arcade.Danger
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = displayStyle(if (check.verdict == AnswerVerdict.CORRECT) 26 else 20), color = color, textAlign = TextAlign.Center)
-        if (check.typed.isNotBlank() && check.verdict != AnswerVerdict.CORRECT) {
-            Text("You typed: ${check.typed}", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
-        }
-    }
 }
 
 @Composable

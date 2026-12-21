@@ -38,6 +38,7 @@ jobs:
           ls app/build/screenshots
           { grep -E "^e: |error:|FAILED|NOT FOUND|STEP|CLICK|SCREENSHOT" gradle.log | head -80; echo ----; tail -80 gradle.log; } > app/build/screenshots/log.txt || true
           find app/build/test-results -name '*.xml' -exec cat {} + | grep -E "FAILED|NOT FOUND|STEP|CLICK|SCREENSHOT|Exception" | head -80 >> app/build/screenshots/log.txt || true
+          { echo; echo "==== FAILURE TRACES ===="; find app/build/test-results -name '*.xml' -exec grep -h -A25 "<failure" {} + | head -400; } >> app/build/screenshots/log.txt || true
           (cd app/build/screenshots && zip -q -r ../../../screenshots.zip .)
           gh release view ui-screenshots --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create ui-screenshots --repo "${{ github.repository }}" --prerelease --latest=false \

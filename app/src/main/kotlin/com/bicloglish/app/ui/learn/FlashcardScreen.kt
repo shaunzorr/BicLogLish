@@ -58,6 +58,10 @@ import com.bicloglish.app.ui.components.SimpleDropdown
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.FlashcardSession
+import com.bicloglish.core.learn.AnswerMode
+import com.bicloglish.core.learn.AnswerVerdict
+import com.bicloglish.app.ui.fx.pulse
+import androidx.compose.foundation.layout.imePadding
 import com.bicloglish.core.model.Category
 import com.bicloglish.core.learn.PracticeOrder
 import com.bicloglish.core.study.Deck
@@ -118,7 +122,11 @@ fun FlashcardScreen(
                     combo = run?.combo ?: 0,
                     level = profile?.level,
                     direction = state.options.direction,
+                    typing = state.options.answerMode == AnswerMode.TYPE,
                     onReveal = viewModel::reveal,
+                    onTypedChange = viewModel::onTypedChange,
+                    onCheck = viewModel::checkTyped,
+                    onGiveUp = viewModel::giveUp,
                     onKnown = viewModel::markKnown,
                     onAgain = viewModel::markAgain,
                 )
@@ -149,6 +157,18 @@ private fun DeckSetup(
                 )
             }
         }
+
+        Text("Answer by", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AnswerMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = options.answerMode == mode,
+                    onClick = { onOptionsChange { it.copy(answerMode = mode) } },
+                    label = { Text(mode.label) },
+                )
+            }
+        }
+        Text(options.answerMode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Text("Practise", style = MaterialTheme.typography.titleSmall)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -224,14 +244,23 @@ private fun CardRound(
     combo: Int,
     level: LevelProgress?,
     direction: FlashcardDirection,
+    typing: Boolean,
     onReveal: () -> Unit,
+    onTypedChange: (String) -> Unit,
+    onCheck: () -> Unit,
+    onGiveUp: () -> Unit,
     onKnown: () -> Unit,
     onAgain: () -> Unit,
 ) {
     val entry = session.current ?: return
     val fx = LocalFx.current
     var misses by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val check = session.check
+    VerdictEffects(check) { misses++ }
+    // A typed answer suggests the button: right or close counts as known.
+    val suggestKnown = check?.verdict?.let { it != AnswerVerdict.WRONG }
+    // imePadding lifts the answer box above the keyboard; the card (weight 1) shrinks to make room.
+    Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SessionHud(combo, level)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GlowProgress(session.known.toFloat() / session.total.coerceAtLeast(1), languageColor(direction.answer), Modifier.weight(1f))
@@ -240,20 +269,29 @@ private fun CardRound(
         key(entry.id, session.attempts) {
             FlipCard(
                 revealed = session.revealed,
-                accent = languageColor(direction.prompt),
+                accent = when (check?.verdict) {
+                    AnswerVerdict.CORRECT -> Arcade.Success
+                    AnswerVerdict.CLOSE -> Arcade.Gold
+                    AnswerVerdict.WRONG -> Arcade.Danger
+                    null -> languageColor(direction.prompt)
+                },
                 shakeKey = misses.takeIf { it > 0 },
-                onClick = if (!session.revealed) onReveal else null,
+                onClick = if (!typing && !session.revealed) onReveal else null,
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 front = {
                     Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
                     Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.prompt), direction.prompt)
-                    Spacer(Modifier.height(24.dp))
-                    Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
+                    if (!typing) {
+                        Spacer(Modifier.height(24.dp))
+                        Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
+                    }
                 },
                 back = {
                     Text(entry.text(direction.prompt), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
+                    check?.let { VerdictBanner(it) }
+                    Spacer(Modifier.height(8.dp))
                     Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
                     Text(entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.answer), direction.answer)
@@ -268,19 +306,39 @@ private fun CardRound(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GameButton(
                     onClick = {
-                        fx.feedback?.play(Cue.WRONG)
-                        fx.burst(BurstPreset.MISS, palette = Arcade.missPalette)
-                        misses++
+                        // A wrong typed answer already buzzed when it was checked.
+                        if (check == null) {
+                            fx.feedback?.play(Cue.WRONG)
+                            fx.burst(BurstPreset.MISS, palette = Arcade.missPalette)
+                            misses++
+                        }
                         onAgain()
                     },
-                    color = Arcade.Danger,
+                    // After a typed answer the suggested button is filled; the other stays readable but neutral.
+                    color = if (suggestKnown == true) Arcade.SurfaceHigh else Arcade.Danger,
+                    contentColor = if (suggestKnown == true) Arcade.Danger else null,
                     cue = null,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).pulse(suggestKnown == false, 0.04f, 800),
                 ) { Text("Again") }
-                GameButton(onClick = onKnown, color = Arcade.Success, cue = null, modifier = Modifier.weight(1f)) {
+                GameButton(
+                    onClick = onKnown,
+                    color = if (suggestKnown == false) Arcade.SurfaceHigh else Arcade.Success,
+                    contentColor = if (suggestKnown == false) Arcade.Success else null,
+                    cue = null,
+                    modifier = Modifier.weight(1f).pulse(suggestKnown == true, 0.04f, 800),
+                ) {
                     Text("Got it")
                 }
             }
+        } else if (typing) {
+            TypedAnswerInput(
+                key = "${entry.id}-${session.attempts}",
+                text = session.typed,
+                answerLanguage = direction.answer.displayName,
+                onTextChange = onTypedChange,
+                onCheck = onCheck,
+                onGiveUp = onGiveUp,
+            )
         } else {
             GameButton(onClick = onReveal, color = Arcade.Primary, cue = null, modifier = Modifier.fillMaxWidth()) {
                 Text("Show answer")

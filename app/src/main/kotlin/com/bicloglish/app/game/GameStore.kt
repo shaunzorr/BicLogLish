@@ -16,8 +16,8 @@ class GameStore(context: Context) {
 
     suspend fun load(): PlayerProfile = mutex.withLock {
         withContext(Dispatchers.IO) {
-            if (file.exists()) runCatching { PlayerProfileCodec.decode(file.readText()) }.getOrDefault(PlayerProfile())
-            else PlayerProfile()
+            // A missing, unreadable or corrupt file starts a fresh profile rather than failing the app.
+            runCatching { if (file.exists()) PlayerProfileCodec.decode(file.readText()) else null }.getOrNull() ?: PlayerProfile()
         }
     }
 
