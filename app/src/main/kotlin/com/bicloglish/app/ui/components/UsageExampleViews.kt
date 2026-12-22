@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bicloglish.app.ui.theme.Arcade
+import com.bicloglish.app.ui.theme.labelCaps
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.model.UsageExample
 
@@ -36,10 +37,14 @@ fun UsageExampleBlock(example: UsageExample, modifier: Modifier = Modifier) {
     }
 }
 
-/** A compact, centred usage example for the back of a study card. */
+/**
+ * A compact, centred usage example for the back of a study card. Labelled with its language, since a
+ * card may fall back to an example in a language other than the one being studied.
+ */
 @Composable
 fun CardUsageExample(example: UsageExample, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text("${example.language.displayName} example".uppercase(), style = labelCaps(11), color = Arcade.TextDim)
         Text(
             example.text,
             style = MaterialTheme.typography.bodyMedium,
