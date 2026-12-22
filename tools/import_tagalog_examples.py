@@ -135,9 +135,11 @@ def main(dict_path, tl_path, tatoeba_path=None, freq_path=None):
         if found:
             found = found[1:]
         else:
-            single = [w for w in words if " " not in w and len(w) >= 2]
+            # Multi-word forms (mag-isa -> "mag isa") must appear as a whole phrase.
+            single = [w for w in words if len(w) >= 2 and len(w.split()) <= 3]
             for index, label in ((tatoeba_tokens, "tatoeba"), (wikt_tokens, "wiktionary, other entry")):
-                hits = [p for w in single for p in index.get(w, []) if commonness(p[0], w) >= MIN_COMMON]
+                hits = [p for w in single for p in index.get(w.split()[0], [])
+                        if f" {w} " in f" {norm_word(p[0])} " and commonness(p[0], w) >= MIN_COMMON]
                 if hits:
                     found, how = best(hits, word), label
                     break

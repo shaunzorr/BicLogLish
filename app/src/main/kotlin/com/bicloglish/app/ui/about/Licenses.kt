@@ -34,7 +34,8 @@ fun LicensesSection() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Open-source licences", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Dictionary data includes Wiktionary content (CC BY-SA 4.0), credited on each entry.",
+            "Dictionary data includes Wiktionary content (CC BY-SA 4.0), credited on each entry. " +
+                "Many Tagalog example sentences come from Tatoeba (tatoeba.org, CC BY 2.0 FR).",
             style = MaterialTheme.typography.bodySmall,
             color = Arcade.TextDim,
         )
