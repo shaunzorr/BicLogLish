@@ -5,7 +5,7 @@ Adds Tagalog-first entries (Tagalog -> English, no Bikol) to the dictionary from
 English meaning) are skipped. Re-running replaces the Tagalog-first rows from the previous run.
 
 Usage: import_tagalog.py <dictionary.tsv> <kaikki.org-dictionary-Tagalog.jsonl>   (rewrites dictionary.tsv)
-The example columns hold an example in the entry's headword language (Tagalog for these rows).
+Examples go in the example_tagalog columns; run import_tagalog_examples.py afterwards to fill the rest.
 Wiktionary content is CC BY-SA 4.0; rows carry origin=wiktionary for attribution.
 """
 import collections
@@ -101,7 +101,7 @@ def main(dict_path, tl_path):
         added.append({
             "english": english, "bikol": "", "tagalog": clean_text(canonical), "pos": pos,
             "category": categorise(pos, glosses, topics), "note": " ".join(notes),
-            "example_bikol": ex_tl, "example_english": ex_en, "origin": "wiktionary",
+            "example_tagalog": ex_tl, "example_tagalog_english": ex_en, "origin": "wiktionary",
             "root": extract_root(e), "rare": "1" if all(set(s.get("tags", [])) & RARE_TAGS for s in senses) else "",
         })
         stats["added"] += 1

@@ -74,8 +74,14 @@ fun EntryEditorScreen(
             FormField("Example sentence (Bikol)", form.exampleBikol, singleLine = false) { v ->
                 viewModel.update { it.copy(exampleBikol = v) }
             }
-            FormField("Example translation (English)", form.exampleEnglish, singleLine = false) { v ->
+            FormField("Bikol example in English", form.exampleEnglish, singleLine = false) { v ->
                 viewModel.update { it.copy(exampleEnglish = v) }
+            }
+            FormField("Example sentence (Tagalog)", form.exampleTagalog, singleLine = false) { v ->
+                viewModel.update { it.copy(exampleTagalog = v) }
+            }
+            FormField("Tagalog example in English", form.exampleTagalogEnglish, singleLine = false) { v ->
+                viewModel.update { it.copy(exampleTagalogEnglish = v) }
             }
             FormField("Note (who taught you, how to use it...)", form.note, singleLine = false) { v ->
                 viewModel.update { it.copy(note = v) }

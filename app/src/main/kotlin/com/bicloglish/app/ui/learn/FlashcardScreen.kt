@@ -54,6 +54,7 @@ import com.bicloglish.app.ui.theme.WordStyle
 import com.bicloglish.core.game.LevelProgress
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
+import com.bicloglish.app.ui.components.CardUsageExample
 import com.bicloglish.app.ui.components.SimpleDropdown
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
@@ -295,6 +296,10 @@ private fun CardRound(
                     Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
                     Text(entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.answer), direction.answer)
+                    entry.exampleFor(direction.prompt, direction.answer)?.let {
+                        Spacer(Modifier.height(10.dp))
+                        CardUsageExample(it)
+                    }
                     if (entry.note.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text(entry.note, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)

@@ -9,6 +9,9 @@ import com.bicloglish.core.search.TextNormalizer
  * Reads and writes dictionary entries as tab-separated values with a header row.
  * Columns are matched by header name, so column order does not matter and extra columns are ignored.
  * Lines starting with '#' and blank lines are skipped.
+ *
+ * Files written before the Tagalog example columns existed kept a Tagalog-only entry's example in the
+ * Bikol example columns; those are read into the Tagalog example fields.
  */
 object TsvDictionaryCodec {
     const val ID = "id"
@@ -20,13 +23,15 @@ object TsvDictionaryCodec {
     const val NOTE = "note"
     const val EXAMPLE_BIKOL = "example_bikol"
     const val EXAMPLE_ENGLISH = "example_english"
+    const val EXAMPLE_TAGALOG = "example_tagalog"
+    const val EXAMPLE_TAGALOG_ENGLISH = "example_tagalog_english"
     const val ORIGIN = "origin"
     const val ROOT = "root"
     const val RARE = "rare"
     const val CORE = "core"
     const val CORE_TL = "core_tl"
 
-    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH, ORIGIN, ROOT, RARE, CORE, CORE_TL)
+    private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH, EXAMPLE_TAGALOG, EXAMPLE_TAGALOG_ENGLISH, ORIGIN, ROOT, RARE, CORE, CORE_TL)
 
     fun decode(text: String, source: EntrySource = EntrySource.BUILT_IN): List<Entry> {
         val lines = text.lineSequence()
@@ -39,6 +44,7 @@ object TsvDictionaryCodec {
         val col = header.withIndex().associate { (i, name) -> name to i }
         require(ENGLISH in col && BIKOL in col) { "Dictionary header must contain '$ENGLISH' and '$BIKOL' columns" }
 
+        val legacyExamples = EXAMPLE_TAGALOG !in col
         val usedIds = HashSet<String>()
         return lines.drop(1).mapNotNull { line ->
             val cells = line.split('\t')
@@ -49,6 +55,8 @@ object TsvDictionaryCodec {
             // A row needs English and a headword: Bikol, or Tagalog for Tagalog-only entries.
             if (english.isEmpty() || (bikol.isEmpty() && cell(TAGALOG).isEmpty())) return@mapNotNull null
 
+            val tagalogOnly = bikol.isEmpty()
+            val examplesAreTagalog = legacyExamples && tagalogOnly
             val id = uniqueId(cell(ID).ifEmpty { generatedId(source, bikol, cell(TAGALOG), english) }, usedIds)
             Entry(
                 id = id,
@@ -58,8 +66,10 @@ object TsvDictionaryCodec {
                 partOfSpeech = PartOfSpeech.fromKey(cell(POS)),
                 categoryKey = cell(CATEGORY),
                 note = cell(NOTE),
-                exampleBikol = cell(EXAMPLE_BIKOL),
-                exampleEnglish = cell(EXAMPLE_ENGLISH),
+                exampleBikol = if (examplesAreTagalog) "" else cell(EXAMPLE_BIKOL),
+                exampleEnglish = if (examplesAreTagalog) "" else cell(EXAMPLE_ENGLISH),
+                exampleTagalog = if (examplesAreTagalog) cell(EXAMPLE_BIKOL) else cell(EXAMPLE_TAGALOG),
+                exampleTagalogEnglish = if (examplesAreTagalog) cell(EXAMPLE_ENGLISH) else cell(EXAMPLE_TAGALOG_ENGLISH),
                 origin = cell(ORIGIN),
                 root = cell(ROOT),
                 isRare = cell(RARE).let { it == "1" || it.equals("true", ignoreCase = true) },
@@ -75,7 +85,8 @@ object TsvDictionaryCodec {
         entries.forEach { e ->
             val values = listOf(
                 e.id, e.english, e.bikol, e.tagalog, e.partOfSpeech.key,
-                e.categoryKey, e.note, e.exampleBikol, e.exampleEnglish, e.origin, e.root, if (e.isRare) "1" else "", e.coreRank?.toString().orEmpty(),
+                e.categoryKey, e.note, e.exampleBikol, e.exampleEnglish,
+                e.exampleTagalog, e.exampleTagalogEnglish, e.origin, e.root, if (e.isRare) "1" else "", e.coreRank?.toString().orEmpty(),
                 e.tagalogCoreRank?.toString().orEmpty(),
             )
             appendLine(values.joinToString("\t") { sanitize(it) })

@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bicloglish.app.ui.AppViewModelProvider
 import androidx.compose.foundation.layout.Spacer
 import com.bicloglish.app.ui.components.SpeakButton
+import com.bicloglish.app.ui.components.UsageExampleBlock
 import com.bicloglish.app.ui.components.EmptyState
 import com.bicloglish.app.ui.components.LanguageTag
 import com.bicloglish.app.ui.components.ScreenScaffold
@@ -133,17 +133,10 @@ private fun EntryDetailContent(
             )
         }
 
-        if (entry.exampleBikol.isNotBlank()) {
-            InfoCard(title = "Example") {
-                Text(
-                    entry.exampleBikol,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = languageColor(entry.exampleLanguage),
-                    fontStyle = FontStyle.Italic,
-                )
-                if (entry.exampleEnglish.isNotBlank()) {
-                    Text(entry.exampleEnglish, style = MaterialTheme.typography.bodyLarge)
-                }
+        val examples = entry.examples
+        if (examples.isNotEmpty()) {
+            InfoCard(title = if (examples.size > 1) "Examples" else "Example") {
+                examples.forEach { UsageExampleBlock(it) }
             }
         }
         if (entry.note.isNotBlank()) {

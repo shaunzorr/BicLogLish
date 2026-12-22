@@ -46,6 +46,7 @@ import com.bicloglish.app.game.Cue
 import com.bicloglish.app.ui.AppViewModelProvider
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
+import com.bicloglish.app.ui.components.CardUsageExample
 import com.bicloglish.app.ui.fx.BurstPreset
 import com.bicloglish.app.ui.fx.FlipCard
 import com.bicloglish.app.ui.fx.GameButton
@@ -320,10 +321,9 @@ private fun ReviewCard(
                     if (third != null && entry.text(third).isNotBlank()) {
                         Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
-                    if (entry.exampleBikol.isNotBlank()) {
+                    entry.exampleFor(direction.prompt, direction.answer)?.let {
                         Spacer(Modifier.height(10.dp))
-                        Text(entry.exampleBikol, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                        Text(entry.exampleEnglish, style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                        CardUsageExample(it)
                     }
                 },
             )

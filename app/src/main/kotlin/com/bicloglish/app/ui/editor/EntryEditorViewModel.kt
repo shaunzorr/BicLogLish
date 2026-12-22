@@ -24,6 +24,8 @@ data class EntryForm(
     val note: String = "",
     val exampleBikol: String = "",
     val exampleEnglish: String = "",
+    val exampleTagalog: String = "",
+    val exampleTagalogEnglish: String = "",
 ) {
     val isValid: Boolean get() = english.isNotBlank() && bikol.isNotBlank()
 
@@ -37,6 +39,8 @@ data class EntryForm(
         note = TsvDictionaryCodec.sanitize(note),
         exampleBikol = TsvDictionaryCodec.sanitize(exampleBikol),
         exampleEnglish = TsvDictionaryCodec.sanitize(exampleEnglish),
+        exampleTagalog = TsvDictionaryCodec.sanitize(exampleTagalog),
+        exampleTagalogEnglish = TsvDictionaryCodec.sanitize(exampleTagalogEnglish),
         source = EntrySource.USER,
     )
 
@@ -50,6 +54,8 @@ data class EntryForm(
             note = entry.note,
             exampleBikol = entry.exampleBikol,
             exampleEnglish = entry.exampleEnglish,
+            exampleTagalog = entry.exampleTagalog,
+            exampleTagalogEnglish = entry.exampleTagalogEnglish,
         )
     }
 }
