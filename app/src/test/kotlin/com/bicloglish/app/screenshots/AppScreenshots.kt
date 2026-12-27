@@ -156,6 +156,27 @@ class AppScreenshots {
             back()
         }
 
+        step("confused pairs") {
+            waitFor("Confused pairs")
+            click("Confused pairs")
+            waitFor("Drill")
+            shot("13c_confused_pairs")
+            click("Drill")
+            shot("13d_pair_contrast")
+            click("I see the difference: test me")
+            shot("13e_pair_question")
+            var n = 0
+            while (n++ < 20 && text("Back to pairs").fetchSemanticsNodes().isEmpty()) {
+                if (text("Next").fetchSemanticsNodes().isNotEmpty()) click("Next")
+                else clickNode(compose.onNodeWithTag("option-0"), "option")
+                compose.mainClock.advanceTimeBy(800)
+                compose.waitForIdle()
+            }
+            shot("13f_pair_result")
+            click("Back to pairs")
+            back()
+        }
+
         step("practice") {
             waitFor("Free practice")
             click("Free practice")

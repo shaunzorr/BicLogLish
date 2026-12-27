@@ -66,6 +66,7 @@ import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.app.ui.fx.pulse
 import androidx.compose.foundation.layout.imePadding
 import com.bicloglish.core.model.Category
+import com.bicloglish.core.model.Entry
 import com.bicloglish.core.learn.PracticeOrder
 import com.bicloglish.core.study.Deck
 
@@ -133,6 +134,7 @@ fun FlashcardScreen(
                     onKnown = viewModel::markKnown,
                     onAgain = viewModel::markAgain,
                     breakdown = session.current?.let { viewModel.breakdown(it, state.options.direction) },
+                    confusedWith = state.confusion?.takeIf { it.first == session.current?.id }?.second,
                 )
             }
         }
@@ -256,6 +258,7 @@ private fun CardRound(
     onKnown: () -> Unit,
     onAgain: () -> Unit,
     breakdown: WordBreakdown?,
+    confusedWith: Entry?,
 ) {
     val entry = session.current ?: return
     val fx = LocalFx.current
@@ -296,6 +299,7 @@ private fun CardRound(
                     Text(entry.text(direction.prompt), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
                     check?.let { VerdictBanner(it) }
+                    confusedWith?.let { ConfusionNote(it, direction.answer) }
                     Spacer(Modifier.height(8.dp))
                     Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
                     Text(entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)

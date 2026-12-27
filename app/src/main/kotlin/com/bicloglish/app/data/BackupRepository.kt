@@ -51,6 +51,7 @@ class BackupRepository(
     private val study: StudyRepository,
     private val game: GameRepository,
     private val hooks: MemoryHookRepository,
+    private val confusions: ConfusionRepository,
     scope: CoroutineScope,
 ) {
     private val writeMutex = Mutex()
@@ -67,7 +68,10 @@ class BackupRepository(
             else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity, profile)
         },
         hooks.hooks,
-    ) { data, hookMap -> if (data == null || hookMap == null) null else data.copy(hooks = hookMap) }
+        confusions.pairs,
+    ) { data, hookMap, pairs ->
+        if (data == null || hookMap == null || pairs == null) null else data.copy(hooks = hookMap, confusions = pairs)
+    }
 
     // Must come after every property autoBackup() reads: the collector starts on another thread at
     // once, and reading a property the constructor hasn't assigned yet crashed the app at launch.
@@ -126,6 +130,7 @@ class BackupRepository(
         study.replaceAll(merged.reviews, merged.activity)
         merged.game?.let { game.replace(it) }
         hooks.replaceAll(merged.hooks)
+        confusions.replaceAll(merged.confusions)
         RestoreSummary(incoming.favoriteIds.size, incoming.userEntries.size, incoming.reviews.size)
     }
 

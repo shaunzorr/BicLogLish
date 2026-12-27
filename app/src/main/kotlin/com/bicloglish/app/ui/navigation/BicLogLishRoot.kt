@@ -29,6 +29,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.bicloglish.app.ui.problems.ProblemWordsScreen
+import com.bicloglish.app.ui.confusions.ConfusedPairsScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -114,7 +115,16 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                     onGoals = { navController.navigate(Routes.GOALS) },
                     onTrophies = { navController.navigate(Routes.TROPHIES) },
                     onProblemWords = { navController.navigate(Routes.problems()) },
+                    onConfusedPairs = { navController.navigate(Routes.confusions()) },
                 )
+            }
+            composable(
+                Routes.CONFUSIONS,
+                arguments = listOf(
+                    navArgument(Routes.ARG_DECK) { type = NavType.StringType; nullable = true; defaultValue = null },
+                ),
+            ) {
+                ConfusedPairsScreen(onBack = { navController.popBackStack() })
             }
             composable(
                 Routes.PROBLEMS,
@@ -122,7 +132,11 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                     navArgument(Routes.ARG_DECK) { type = NavType.StringType; nullable = true; defaultValue = null },
                 ),
             ) {
-                ProblemWordsScreen(onBack = { navController.popBackStack() }, onEntryClick = openEntry)
+                ProblemWordsScreen(
+                    onBack = { navController.popBackStack() },
+                    onEntryClick = openEntry,
+                    onConfusedPairs = { deck -> navController.navigate(Routes.confusions(deck.code)) },
+                )
             }
             composable(Routes.TROPHIES) { TrophyScreen(onBack = { navController.popBackStack() }) }
             composable(

@@ -14,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ import com.bicloglish.core.study.StrugglePolicy
 fun ProblemWordsScreen(
     onBack: () -> Unit,
     onEntryClick: (String) -> Unit,
+    onConfusedPairs: (Deck) -> Unit,
     viewModel: ProblemWordsViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -56,6 +58,9 @@ fun ProblemWordsScreen(
                 color = Arcade.TextDim,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
+            TextButton(onClick = { onConfusedPairs(state.deck) }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                Text("Mixing two words up? Drill them in Confused pairs ›")
+            }
             when {
                 state.loading -> Unit
                 state.words.isEmpty() -> EmptyState(

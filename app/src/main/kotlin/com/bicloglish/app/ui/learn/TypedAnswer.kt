@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -109,5 +110,22 @@ internal fun VerdictBanner(check: AnswerCheck) {
         if (check.typed.isNotBlank() && check.verdict != AnswerVerdict.CORRECT) {
             Text("You typed: ${check.typed}", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/** After a wrong typed answer that was another real word: what that word means, so the two get told apart. */
+@Composable
+internal fun ConfusionNote(other: com.bicloglish.core.model.Entry, language: com.bicloglish.core.model.Language) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            "\"${other.text(language)}\" is a different word: ${other.english.split(" / ", ";").first()}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Arcade.Orange,
+            textAlign = TextAlign.Center,
+        )
+        Text("Added to Confused pairs to drill side by side.", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
     }
 }

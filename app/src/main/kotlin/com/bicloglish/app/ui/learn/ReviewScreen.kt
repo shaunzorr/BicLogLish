@@ -252,7 +252,9 @@ private fun ReviewStart(
             Text(
                 "New words: study it (root, sentence, sound), pick it from four, then type it. Missed words drop back a step " +
                     "and come round again a few cards later. Words you keep missing get studied again before they're tested. " +
-                    "Words you know well get harder: type them into a sentence. Only typed answers move a word's schedule.",
+                    "Words you know well get harder: type them into a sentence. Only typed answers move a word's schedule, " +
+                    "which is set by FSRS: each word comes back right before you'd likely forget it. " +
+                    "Type one word for another and the pair goes to Confused pairs.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Arcade.TextDim,
             )
@@ -410,6 +412,7 @@ private fun ReviewCard(
                     )
                     Spacer(Modifier.height(8.dp))
                     check?.let { VerdictBanner(it) }
+                    session.confusedWith?.let { ConfusionNote(it, answerLanguage) }
                     Spacer(Modifier.height(8.dp))
                     Text(answerLanguage.displayName.uppercase(), style = labelCaps(13), color = languageColor(answerLanguage))
                     Text(

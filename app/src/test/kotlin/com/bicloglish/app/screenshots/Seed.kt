@@ -8,6 +8,7 @@ import com.bicloglish.core.game.Quests
 import com.bicloglish.core.game.Stat
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.progress.ActivityLog
+import com.bicloglish.core.confusion.ConfusionLog
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.ReviewState
 import kotlinx.coroutines.flow.first
@@ -53,6 +54,10 @@ object Seed {
         c.studyRepository.replaceAll(states, activity)
         c.studyRepository.updateSettings(Deck.BIKOL) { it.copy(newPerDay = 0) }
         c.studyRepository.updateSettings(Deck.TAGALOG) { it.copy(newPerDay = 2) }
+        // A pair of Tagalog words mixed up twice, for the confused-pairs screen.
+        var pairs = ConfusionLog.record(emptyMap(), Deck.TAGALOG, tagalog[1].id, tagalog[2].id, today - 1)
+        pairs = ConfusionLog.record(pairs, Deck.TAGALOG, tagalog[1].id, tagalog[2].id, today)
+        c.confusionRepository.replaceAll(pairs)
 
         val quests = Quests.forDay(today).let { q ->
             q.copy(quests = q.quests.mapIndexed { i, quest -> quest.copy(progress = listOf(quest.target, quest.target / 2, 0)[i]) })

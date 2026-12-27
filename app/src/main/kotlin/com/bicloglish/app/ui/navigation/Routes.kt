@@ -27,6 +27,7 @@ object Routes {
     const val UPDATES = "updates"
     const val TROPHIES = "trophies"
     const val PROBLEMS = "problems?$ARG_DECK={$ARG_DECK}"
+    const val CONFUSIONS = "confusions?$ARG_DECK={$ARG_DECK}"
 
     const val ENTRY = "entry/{$ARG_ID}"
     const val CATEGORY = "category/{$ARG_CATEGORY}"
@@ -36,6 +37,7 @@ object Routes {
     fun review(deckCode: String) = "review/$deckCode"
     fun practice(deckCode: String? = null) = if (deckCode == null) "practice" else "practice?$ARG_DECK=$deckCode"
     fun problems(deckCode: String? = null) = if (deckCode == null) "problems" else "problems?$ARG_DECK=$deckCode"
+    fun confusions(deckCode: String? = null) = if (deckCode == null) "confusions" else "confusions?$ARG_DECK=$deckCode"
     fun grammarLesson(id: String) = "grammar/${Uri.encode(id)}"
     fun category(key: String) = "category/${Uri.encode(key)}"
     fun editor(id: String? = null) = if (id == null) "editor" else "editor?$ARG_ID=${Uri.encode(id)}"
@@ -50,7 +52,7 @@ enum class TopLevelDestination(
 ) {
     LEARN(
         Routes.LEARN, "Play", Icons.Filled.Star,
-        setOf(Routes.REVIEW, Routes.PRACTICE, Routes.GRAMMAR, Routes.GRAMMAR_LESSON, Routes.GOALS, Routes.TROPHIES, Routes.PROBLEMS),
+        setOf(Routes.REVIEW, Routes.PRACTICE, Routes.GRAMMAR, Routes.GRAMMAR_LESSON, Routes.GOALS, Routes.TROPHIES, Routes.PROBLEMS, Routes.CONFUSIONS),
     ),
     SEARCH(Routes.SEARCH, "Search", Icons.Filled.Search),
     BROWSE(Routes.BROWSE, "Browse", Icons.AutoMirrored.Filled.List, setOf(Routes.CATEGORY)),

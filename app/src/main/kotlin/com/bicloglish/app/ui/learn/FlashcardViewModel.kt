@@ -8,11 +8,13 @@ import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.game.AnswerRecorder
+import com.bicloglish.app.game.ConfusionTracker
 import com.bicloglish.app.game.GameRepository
 import com.bicloglish.core.game.PlayerProfile
 import com.bicloglish.core.game.SessionRun
 import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.learn.AnswerMode
+import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.learn.PracticeDeck
@@ -54,6 +56,8 @@ data class FlashcardUiState(
     val options: DeckOptions = DeckOptions(),
     val session: FlashcardSession? = null,
     val results: SessionRun? = null,
+    /** After a wrong typed answer that was another real word: (card's entry id, that word). */
+    val confusion: Pair<String, Entry>? = null,
 )
 
 class FlashcardViewModel(
@@ -62,6 +66,7 @@ class FlashcardViewModel(
     private val study: StudyRepository,
     private val recorder: AnswerRecorder,
     private val game: GameRepository,
+    private val confusionTracker: ConfusionTracker,
 ) : ViewModel() {
 
     val run: StateFlow<SessionRun?> = game.run
@@ -135,7 +140,17 @@ class FlashcardViewModel(
     fun onTypedChange(text: String) = updateSession { it.withTyped(text) }
 
     /** Marks the typed answer and reveals the card. */
-    fun checkTyped() = updateSession { it.checkTyped() }
+    fun checkTyped() {
+        updateSession { it.checkTyped() }
+        val session = _uiState.value.session ?: return
+        val entry = session.current ?: return
+        if (session.check?.verdict != AnswerVerdict.WRONG) return
+        val direction = _uiState.value.options.direction
+        viewModelScope.launch {
+            val other = confusionTracker.check(direction.deck, entry, session.typed, direction.answer) ?: return@launch
+            _uiState.update { it.copy(confusion = entry.id to other) }
+        }
+    }
 
     /** "I don't know": reveal and count as wrong. */
     fun giveUp() = updateSession { it.giveUp() }

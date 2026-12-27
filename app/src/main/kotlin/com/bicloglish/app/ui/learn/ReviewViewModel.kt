@@ -8,6 +8,7 @@ import com.bicloglish.app.data.MemoryHookRepository
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.StudySettings
 import com.bicloglish.app.game.AnswerRecorder
+import com.bicloglish.app.game.ConfusionTracker
 import com.bicloglish.app.game.GameRepository
 import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.game.PlayerProfile
@@ -59,6 +60,8 @@ data class ReviewSession(
     val picked: Int? = null,
     /** Fill-in-the-sentence: the sentence with the word blanked out. */
     val cloze: Cloze? = null,
+    /** The other real word you typed instead (recorded as a confused pair). */
+    val confusedWith: Entry? = null,
 ) {
     val current: Entry? get() = sitting.current?.entry
     val step: StudyStep? get() = sitting.current?.step
@@ -87,6 +90,7 @@ class ReviewViewModel(
     private val recorder: AnswerRecorder,
     private val game: GameRepository,
     private val hookRepository: MemoryHookRepository,
+    private val confusionTracker: ConfusionTracker,
 ) : ViewModel() {
 
     val deck: Deck = savedStateHandle.get<String>(Routes.ARG_DECK)?.let(Deck::fromCode) ?: Deck.BIKOL
@@ -184,10 +188,22 @@ class ReviewViewModel(
     fun onTypedChange(text: String) = updateSession { if (it.revealed) it else it.copy(typed = text) }
 
     /** Marks the typed answer and reveals the card. */
-    fun checkTyped() = updateSession { s ->
-        val entry = s.current ?: return@updateSession s
-        if (s.revealed) return@updateSession s
-        s.copy(revealed = true, check = AnswerChecker.check(s.typed, expectedAnswer(s, entry)))
+    fun checkTyped() {
+        updateSession { s ->
+            val entry = s.current ?: return@updateSession s
+            if (s.revealed) return@updateSession s
+            s.copy(revealed = true, check = AnswerChecker.check(s.typed, expectedAnswer(s, entry)))
+        }
+        val s = _uiState.value.session ?: return
+        val entry = s.current ?: return
+        if (s.check?.verdict != AnswerVerdict.WRONG) return
+        val language = if (s.step == StudyStep.CONTEXT) deck.language else settings.value.direction.answer
+        val answered = s.sitting.answered
+        viewModelScope.launch {
+            val other = confusionTracker.check(deck, entry, s.typed, language) ?: return@launch
+            // Only if still on the same exercise.
+            updateSession { cur -> if (cur.sitting.answered == answered && cur.current?.id == entry.id) cur.copy(confusedWith = other) else cur }
+        }
     }
 
     /** "I don't know": reveal and count as wrong. */

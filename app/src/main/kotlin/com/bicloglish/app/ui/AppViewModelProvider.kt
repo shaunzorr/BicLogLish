@@ -14,6 +14,7 @@ import com.bicloglish.app.ui.grammar.GrammarListViewModel
 import com.bicloglish.app.ui.learn.LearnHubViewModel
 import com.bicloglish.app.ui.learn.ReviewViewModel
 import com.bicloglish.app.ui.problems.ProblemWordsViewModel
+import com.bicloglish.app.ui.confusions.ConfusedPairsViewModel
 import com.bicloglish.app.ui.browse.CategoryEntriesViewModel
 import com.bicloglish.app.ui.detail.EntryDetailViewModel
 import com.bicloglish.app.ui.editor.EntryEditorViewModel
@@ -31,12 +32,18 @@ object AppViewModelProvider {
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
         initializer { EntryDetailViewModel(createSavedStateHandle(), repository(), container().memoryHookRepository) }
-        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository) }
+        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository, container().confusionTracker) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
         initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository, container().gameRepository) }
-        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository, container().memoryHookRepository) }
+        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository, container().memoryHookRepository, container().confusionTracker) }
         initializer { ProblemWordsViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().memoryHookRepository) }
+        initializer {
+            ConfusedPairsViewModel(
+                createSavedStateHandle(), repository(), container().studyRepository, container().confusionRepository,
+                container().memoryHookRepository, container().answerRecorder,
+            )
+        }
         initializer { TrophyViewModel(container().gameRepository, container().gameSettingsRepository) }
         initializer { GoalsViewModel(container().progressRepository, container().reminderRepository) }
         initializer { GrammarListViewModel(container().grammarRepository) }
