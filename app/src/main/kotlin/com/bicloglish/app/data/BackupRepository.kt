@@ -50,6 +50,7 @@ class BackupRepository(
     private val dictionary: DictionaryRepository,
     private val study: StudyRepository,
     private val game: GameRepository,
+    private val hooks: MemoryHookRepository,
     scope: CoroutineScope,
 ) {
     private val writeMutex = Mutex()
@@ -61,11 +62,12 @@ class BackupRepository(
 
     /** Current personal data, or null while anything is still loading. */
     private val currentData: Flow<BackupData?> = combine(
-        dictionary.snapshot, dictionary.favoriteIds, study.states, study.activity, game.profile,
-    ) { snapshot, favorites, states, activity, profile ->
-        if (!snapshot.isLoaded || states == null || activity == null || profile == null) null
-        else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity, profile)
-    }
+        combine(dictionary.snapshot, dictionary.favoriteIds, study.states, study.activity, game.profile) { snapshot, favorites, states, activity, profile ->
+            if (!snapshot.isLoaded || states == null || activity == null || profile == null) null
+            else BackupData(favorites, snapshot.entries.filter { it.isUserEntry }, states, activity, profile)
+        },
+        hooks.hooks,
+    ) { data, hookMap -> if (data == null || hookMap == null) null else data.copy(hooks = hookMap) }
 
     // Must come after every property autoBackup() reads: the collector starts on another thread at
     // once, and reading a property the constructor hasn't assigned yet crashed the app at launch.
@@ -123,6 +125,7 @@ class BackupRepository(
         dictionary.replacePersonalData(merged.favoriteIds, merged.userEntries)
         study.replaceAll(merged.reviews, merged.activity)
         merged.game?.let { game.replace(it) }
+        hooks.replaceAll(merged.hooks)
         RestoreSummary(incoming.favoriteIds.size, incoming.userEntries.size, incoming.reviews.size)
     }
 

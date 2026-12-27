@@ -114,6 +114,7 @@ fun LearnHubScreen(
     onGrammar: () -> Unit,
     onGoals: () -> Unit,
     onTrophies: () -> Unit,
+    onProblemWords: () -> Unit,
     viewModel: LearnHubViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -163,11 +164,12 @@ fun LearnHubScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HubTile("⚡", "Free practice", "Whole deck, saved words or a topic", onPractice, Modifier.weight(1f))
-                HubTile("📘", "Grammar", "Markers, pronouns, verbs", onGrammar, Modifier.weight(1f))
+                HubTile("📘", "Grammar", "Word building, markers, verbs", onGrammar, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HubTile("🎯", "Goals", "Targets, rest days, reminders", onGoals, Modifier.weight(1f))
-                HubTile("🏆", "Trophies", "${profile?.achievements?.size ?: 0} unlocked", onTrophies, Modifier.weight(1f))
+                // Trophies stay one tap away in the top bar and the player card.
+                HubTile("🧩", "Problem words", "The ones you keep missing", onProblemWords, Modifier.weight(1f))
             }
             Spacer(Modifier.size(8.dp))
         }

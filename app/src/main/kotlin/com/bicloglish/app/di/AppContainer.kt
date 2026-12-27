@@ -8,6 +8,7 @@ import com.bicloglish.app.reminders.ReminderRepository
 import com.bicloglish.app.reminders.ReminderScheduler
 import com.bicloglish.app.data.BackupRepository
 import com.bicloglish.app.data.GrammarRepository
+import com.bicloglish.app.data.MemoryHookRepository
 import com.bicloglish.app.data.ReviewStore
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.DefaultDictionaryRepository
@@ -54,6 +55,9 @@ class AppContainer(context: Context, val crashLog: CrashLog) {
 
     val gameRepository = GameRepository(GameStore(appContext), appScope)
 
+    /** Memory hooks you write for words you find hard. */
+    val memoryHookRepository = MemoryHookRepository(appContext, appScope)
+
     val progressRepository = ProgressRepository(appContext, studyRepository, gameRepository)
 
     /** Records answers into the schedule, the daily goal and the game layer, in one place. */
@@ -73,7 +77,7 @@ class AppContainer(context: Context, val crashLog: CrashLog) {
     /** App-wide scope for fire-and-forget work such as re-arming reminders. */
     val scope: CoroutineScope get() = appScope
 
-    val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, gameRepository, appScope)
+    val backupRepository = BackupRepository(appContext, dictionaryRepository, studyRepository, gameRepository, memoryHookRepository, appScope)
 
     /** Text-to-speech for Tagalog and English. */
     val speaker = Speaker(appContext)

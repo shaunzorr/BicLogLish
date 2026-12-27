@@ -55,6 +55,8 @@ import com.bicloglish.core.game.LevelProgress
 import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.CardUsageExample
+import com.bicloglish.app.ui.components.CompactBreakdown
+import com.bicloglish.core.morphology.WordBreakdown
 import com.bicloglish.app.ui.components.SimpleDropdown
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
@@ -130,6 +132,7 @@ fun FlashcardScreen(
                     onGiveUp = viewModel::giveUp,
                     onKnown = viewModel::markKnown,
                     onAgain = viewModel::markAgain,
+                    breakdown = session.current?.let { viewModel.breakdown(it, state.options.direction) },
                 )
             }
         }
@@ -252,6 +255,7 @@ private fun CardRound(
     onGiveUp: () -> Unit,
     onKnown: () -> Unit,
     onAgain: () -> Unit,
+    breakdown: WordBreakdown?,
 ) {
     val entry = session.current ?: return
     val fx = LocalFx.current
@@ -296,6 +300,10 @@ private fun CardRound(
                     Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
                     Text(entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                     SpeakButton(entry.text(direction.answer), direction.answer)
+                    breakdown?.let {
+                        Spacer(Modifier.height(6.dp))
+                        CompactBreakdown(it)
+                    }
                     entry.exampleFor(direction.prompt, direction.answer)?.let {
                         Spacer(Modifier.height(10.dp))
                         CardUsageExample(it)

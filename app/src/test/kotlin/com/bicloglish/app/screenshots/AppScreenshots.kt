@@ -16,6 +16,8 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.bicloglish.app.MainActivity
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -111,6 +113,49 @@ class AppScreenshots {
             back()
         }
 
+        step("tagalog ladder") {
+            waitFor("PLAY TAGALOG")
+            click("PLAY TAGALOG")
+            waitFor("START REVIEW")
+            click("START REVIEW")
+            val seen = mutableSetOf<String>()
+            fun once(name: String) { if (seen.add(name)) shot(name, 900) }
+            fun has(t: String) = text(t, substring = true).fetchSemanticsNodes().isNotEmpty()
+            var steps = 0
+            while (steps++ < 120 && !has("Continue")) {
+                when {
+                    has("Got it: test me") -> {
+                        once(if (has("keep missing")) "07b_rescue" else "07c_meet")
+                        click("Got it: test me")
+                    }
+                    has("Pick the") -> {
+                        once("07d_choice")
+                        clickNode(compose.onNodeWithTag("choice-0"), "choice")
+                        shot("tmp", 900)
+                        if (has("Next")) { once("07e_choice_wrong"); click("Next") }
+                    }
+                    has("Fill in the") -> {
+                        once("07f_context")
+                        click("I don't know")
+                        once("07g_context_answer")
+                        click("Good")
+                    }
+                    has("Check") -> { click("I don't know"); click("Good") }
+                    else -> compose.mainClock.advanceTimeBy(500)
+                }
+            }
+            shot("07h_tagalog_results", 3500)
+            click("Continue")
+            back()
+        }
+
+        step("problem words") {
+            waitFor("Problem words")
+            click("Problem words")
+            shot("13b_problem_words")
+            back()
+        }
+
         step("practice") {
             waitFor("Free practice")
             click("Free practice")
@@ -142,7 +187,7 @@ class AppScreenshots {
         }
 
         step("trophies") {
-            click("Trophies")
+            click("🏆")
             shot("14_trophies")
             back()
         }
@@ -155,6 +200,14 @@ class AppScreenshots {
             shot("16_search_results", 1500)
             clickNode(compose.onAllNodes(hasText("bahay", ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst(), "bahay result")
             shot("17_entry_detail")
+            back()
+            // A word with a root + affix breakdown.
+            compose.onNode(hasSetTextAction()).performTextClearance()
+            compose.onNode(hasSetTextAction()).performTextInput("kumain")
+            Thread.sleep(1500)
+            compose.mainClock.advanceTimeBy(1500)
+            clickNode(compose.onAllNodes(hasText("kumain", ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst(), "kumain result")
+            shot("17b_entry_breakdown")
             back()
         }
 

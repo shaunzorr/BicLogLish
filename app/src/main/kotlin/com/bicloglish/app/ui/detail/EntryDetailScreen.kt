@@ -45,6 +45,10 @@ import com.bicloglish.app.ui.AppViewModelProvider
 import androidx.compose.foundation.layout.Spacer
 import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.UsageExampleBlock
+import com.bicloglish.app.ui.components.WordBreakdownBlock
+import com.bicloglish.app.ui.components.MemoryHookEditor
+import com.bicloglish.core.morphology.WordBreakdown
+import com.bicloglish.core.study.Deck
 import com.bicloglish.app.ui.components.EmptyState
 import com.bicloglish.app.ui.components.LanguageTag
 import com.bicloglish.app.ui.components.ScreenScaffold
@@ -83,7 +87,15 @@ fun EntryDetailScreen(
         },
     ) { padding ->
         when {
-            entry != null -> EntryDetailContent(entry, state.family, onEntryClick, Modifier.padding(padding))
+            entry != null -> EntryDetailContent(
+                entry = entry,
+                family = state.family,
+                breakdowns = state.breakdowns,
+                hooks = state.hooks,
+                onSaveHook = viewModel::saveHook,
+                onEntryClick = onEntryClick,
+                modifier = Modifier.padding(padding),
+            )
             state.isLoaded -> EmptyState("Entry not found", "It may have been deleted.", Modifier.padding(padding))
         }
     }
@@ -108,6 +120,9 @@ fun EntryDetailScreen(
 private fun EntryDetailContent(
     entry: Entry,
     family: List<Entry>,
+    breakdowns: List<WordBreakdown>,
+    hooks: Map<Deck, String>,
+    onSaveHook: (Deck, String) -> Unit,
     onEntryClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -131,6 +146,26 @@ private fun EntryDetailContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        if (breakdowns.isNotEmpty()) {
+            InfoCard(title = "How it's built") {
+                breakdowns.forEach { WordBreakdownBlock(it, onRootClick = onEntryClick) }
+            }
+        }
+        // A hook per language you study the word in.
+        val hookDecks = Deck.entries.filter { entry.text(it.language).isNotBlank() }
+        if (hookDecks.isNotEmpty()) {
+            InfoCard(title = "Memory hooks") {
+                hookDecks.forEach { deck ->
+                    MemoryHookEditor(
+                        hook = hooks[deck],
+                        word = entry.text(deck.language).substringBefore('/').trim(),
+                        onSave = { onSaveHook(deck, it) },
+                        label = deck.label,
+                    )
+                }
+            }
         }
 
         val examples = entry.examples

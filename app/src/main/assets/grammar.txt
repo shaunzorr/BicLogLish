@@ -158,6 +158,41 @@ Bikol verbs change for aspect: completed (did), ongoing (doing / does) and conte
 - ma- becomes na- for completed; ongoing and will-do repeat the first syllable.
 The tables above use forms listed on Wiktionary.
 
+# wordbuilding | Word building: roots and affixes | Why so many Tagalog words look alike
+Most Tagalog words that look alike are not different words at all: they are one root with small add-ons. kain (eat) gives kumain, kinain, kakain, kumakain, kainin, kainan and pagkain. Learn the root once and the add-ons as rules, and six "similar words" become one word you already know.
+The word page and the back of every card show how a word is built when the app can work it out: the root in colour, the add-ons with what they mean, and the tense of a verb.
+## The verb forms of one root
+| Form | Built as | Meaning |
+| kumain | k + -um- + ain | ate / to eat (doer focus) |
+| kumakain | k + -um- + a + kain | is eating (first syllable doubled: not finished) |
+| kakain | ka + kain | will eat (doubled syllable, no -um-) |
+| kinain | k + -in- + ain | was eaten (object focus, finished) |
+| kinakain | k + -in- + a + kain | is being eaten |
+| kainin | kain + -in | to be eaten / eat it! |
+| kakainin | ka + kain + -in | will be eaten |
+- The pattern: -um- or mag- = the doer is the focus. -in / -in- = the thing done to is the focus. A doubled first syllable = not finished yet (happening now, or future when there is no -um- or -in-).
+- mag- verbs work the same way: magluto (to cook), nagluto (cooked), nagluluto (is cooking), magluluto (will cook).
+## The add-ons worth knowing first
+| Add-on | Meaning | Example |
+| -um- | doer focus: does / did it | bumili (bought), tumakbo (ran) |
+| mag- / nag- | doer focus, deliberate action; nag- = finished | maglinis, naglinis (clean, cleaned) |
+| -in / -in- | done to the thing; -in- = finished | basahin, binasa (read it, was read) |
+| -an | done to / at someone, or a place for it | hugasan (wash it), kainan (eatery) |
+| ma- | describes a quality | maganda (beautiful), malaki (big) |
+| maka- / naka- | able to / managed to | makakain (able to eat) |
+| pag- | the act of (-ing) | pagkain (food, eating), pag-aral (studying) |
+| ka- ... -an | the quality itself, or a group | kagandahan (beauty), kaibigan (friend) |
+| i- | focus on the thing moved or given | ibigay (give it), ilagay (put it) |
+| taga- | the one whose job it is | tagaluto (the cook) |
+## Bikol does the same, with -on
+Bikol builds words the same way, but its object suffix is -on where Tagalog has -in: kakanon (to be eaten) like Tagalog kainin, and kinakan (was eaten) like kinain. mag- and nag- work as in Tagalog.
+> Nagkakan na ako. | I have eaten already. | Kumain na ako.
+> Kakanon mo iyan. | Eat that. | Kainin mo iyan.
+## How to use this when you blank
+- Find the root first: strip mag-, nag-, ma-, -um-, -in-, -an, and a doubled first syllable. What's left is the word you actually need to remember.
+- Then ask: who is the focus (doer or thing), and is it finished, happening or future? That picks the add-ons.
+- Learn new words as root + pattern, not as a list of separate spellings.
+
 # patterns | Useful sentence patterns | Swap in your own words
 > Gusto ko ... | I like / want ... | Gusto ko ...
 > Gusto ko nin kape. | I want (some) coffee. | Gusto ko ng kape.

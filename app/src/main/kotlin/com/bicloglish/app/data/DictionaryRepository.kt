@@ -1,6 +1,7 @@
 package com.bicloglish.app.data
 
 import com.bicloglish.core.family.WordFamilies
+import com.bicloglish.core.morphology.WordBreakdowns
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
 import com.bicloglish.core.search.SearchEngine
@@ -22,6 +23,7 @@ data class DictionarySnapshot(
 ) {
     val searchEngine: SearchEngine by lazy { SearchEngine(entries) }
     val families: WordFamilies by lazy { WordFamilies(entries) }
+    val breakdowns: WordBreakdowns by lazy { WordBreakdowns(entries) }
     private val byId: Map<String, Entry> by lazy { entries.associateBy { it.id } }
 
     fun entry(id: String): Entry? = byId[id]

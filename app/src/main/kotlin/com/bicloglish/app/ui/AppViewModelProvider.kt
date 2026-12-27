@@ -13,6 +13,7 @@ import com.bicloglish.app.ui.grammar.GrammarLessonViewModel
 import com.bicloglish.app.ui.grammar.GrammarListViewModel
 import com.bicloglish.app.ui.learn.LearnHubViewModel
 import com.bicloglish.app.ui.learn.ReviewViewModel
+import com.bicloglish.app.ui.problems.ProblemWordsViewModel
 import com.bicloglish.app.ui.browse.CategoryEntriesViewModel
 import com.bicloglish.app.ui.detail.EntryDetailViewModel
 import com.bicloglish.app.ui.editor.EntryEditorViewModel
@@ -29,12 +30,13 @@ object AppViewModelProvider {
         initializer { UpdateViewModel(container().updateRepository) }
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
-        initializer { EntryDetailViewModel(createSavedStateHandle(), repository()) }
+        initializer { EntryDetailViewModel(createSavedStateHandle(), repository(), container().memoryHookRepository) }
         initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
         initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository, container().gameRepository) }
-        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository) }
+        initializer { ReviewViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository, container().memoryHookRepository) }
+        initializer { ProblemWordsViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().memoryHookRepository) }
         initializer { TrophyViewModel(container().gameRepository, container().gameSettingsRepository) }
         initializer { GoalsViewModel(container().progressRepository, container().reminderRepository) }
         initializer { GrammarListViewModel(container().grammarRepository) }

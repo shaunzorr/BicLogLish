@@ -2,6 +2,8 @@ package com.bicloglish.app.ui.learn
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.bicloglish.core.model.Language
+import com.bicloglish.core.morphology.WordBreakdown
 import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
 import com.bicloglish.app.data.StudyRepository
@@ -63,6 +65,12 @@ class FlashcardViewModel(
 ) : ViewModel() {
 
     val run: StateFlow<SessionRun?> = game.run
+
+    /** How the card's word is built, in the language being answered (Tagalog or Bikol), if known. */
+    fun breakdown(entry: Entry, direction: FlashcardDirection): WordBreakdown? {
+        val language = listOf(direction.answer, direction.prompt).firstOrNull { it != Language.ENGLISH } ?: return null
+        return repository.snapshot.value.breakdowns.of(entry, language).firstOrNull()
+    }
     val profile: StateFlow<PlayerProfile?> = game.profile
 
 
