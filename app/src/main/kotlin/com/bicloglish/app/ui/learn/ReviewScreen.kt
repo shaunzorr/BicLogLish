@@ -409,9 +409,12 @@ private fun ReviewCard(
                     if (third != null && entry.text(third).isNotBlank()) {
                         Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
-                    entry.exampleFor(direction.prompt, direction.answer)?.let {
-                        Spacer(Modifier.height(10.dp))
-                        CardUsageExample(it)
+                    // The sentence step already showed its sentence.
+                    if (cloze == null) {
+                        entry.exampleFor(direction.prompt, direction.answer)?.let {
+                            Spacer(Modifier.height(10.dp))
+                            CardUsageExample(it)
+                        }
                     }
                 },
             )
