@@ -126,18 +126,11 @@ private fun PairRow(item: PairItem, onDrill: (PairItem) -> Unit, onDismiss: (Pai
     val color = languageColor(language)
     val (ha, hb) = highlightDifference(item.a.text(language), item.b.text(language), color)
     ArcadePanel(accent = if (item.pair != null && !item.pair.isSorted) Arcade.Orange else null) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(ha, style = MaterialTheme.typography.titleMedium)
-                Text(shortMeaning(item.a), style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
-                Spacer(Modifier.height(4.dp))
-                Text(hb, style = MaterialTheme.typography.titleMedium)
-                Text(shortMeaning(item.b), style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
-            }
-            GameButton(onClick = { onDrill(item) }, color = color, height = 48.dp, modifier = Modifier.testTag("drill-${item.id}")) {
-                Text("Drill")
-            }
-        }
+        // Words stacked, so the difference lines up; the button gets its own row (GameButton fills the width).
+        Text(ha, style = MaterialTheme.typography.titleLarge)
+        Text(shortMeaning(item.a), style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
+        Text(hb, style = MaterialTheme.typography.titleLarge)
+        Text(shortMeaning(item.b), style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
         val pair = item.pair
         if (pair != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -151,8 +144,12 @@ private fun PairRow(item: PairItem, onDrill: (PairItem) -> Unit, onDismiss: (Pai
                     color = if (pair.isSorted) Arcade.Success else Arcade.TextDim,
                     modifier = Modifier.weight(1f),
                 )
-                if (pair.isSorted) TextButton(onClick = { onDismiss(item) }) { Text("Remove") }
+                // Removable any time: a wrongly detected pair, or one you have sorted.
+                TextButton(onClick = { onDismiss(item) }) { Text("Remove") }
             }
+        }
+        GameButton(onClick = { onDrill(item) }, color = color, height = 48.dp, modifier = Modifier.fillMaxWidth().testTag("drill-${item.id}")) {
+            Text("Drill")
         }
     }
 }
@@ -177,7 +174,7 @@ private fun ContrastCard(item: PairItem, hooks: Map<String, String>, breakdown: 
                         Text(highlighted, style = WordStyle, modifier = Modifier.weight(1f, fill = false))
                         SpeakButton(entry.text(language), language)
                     }
-                    Text(entry.english, style = MaterialTheme.typography.titleMedium, color = Arcade.Text)
+                    Text(shortMeaning(entry), style = MaterialTheme.typography.titleMedium, color = Arcade.Text)
                     breakdown(entry)?.let { CompactBreakdown(it, Modifier.fillMaxWidth()) }
                     entry.example(language)?.let {
                         Text(it.text, style = MaterialTheme.typography.bodyMedium, color = color, fontStyle = FontStyle.Italic)
