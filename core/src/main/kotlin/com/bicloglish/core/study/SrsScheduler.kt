@@ -1,17 +1,14 @@
 package com.bicloglish.core.study
 
-import kotlin.math.max
-import kotlin.math.roundToInt
-
 /**
- * Simplified SM-2 scheduler.
- * AGAIN makes the card due again today (the session re-shows it); other grades push the due date out,
- * growing roughly by the card's ease factor each successful review.
+ * Schedules reviews with [Fsrs]. "Again" makes the word due again today (the sitting re-shows it); other
+ * grades set the next review for when your chance of recalling the word falls to the target retention.
+ * Words last scheduled by the old SM-2 scheduler are converted on their next review.
  */
 object SrsScheduler {
-    const val START_EASE = 2.5
-    const val MIN_EASE = 1.3
-    const val MAX_EASE = 3.0
+    /** Target chance of recalling a word when it comes due. 90% is the FSRS default. */
+    const val DEFAULT_RETENTION = 0.9
+    val RETENTION_CHOICES = listOf(0.85, 0.9, 0.95)
 
     fun review(
         previous: ReviewState?,
@@ -19,42 +16,37 @@ object SrsScheduler {
         grade: Grade,
         today: Long,
         deck: Deck = previous?.deck ?: Deck.BIKOL,
+        retention: Double = DEFAULT_RETENTION,
     ): ReviewState {
+        val memory = when {
+            previous == null -> Fsrs.initial(grade)
+            previous.stability > 0 -> Fsrs.next(Fsrs.Memory(previous.stability, previous.difficulty), grade, elapsed(previous, today))
+            // Seen before but never with FSRS: start from what SM-2 knew.
+            previous.reps > 0 || previous.intervalDays > 0 ->
+                Fsrs.next(Fsrs.fromSm2(previous.intervalDays, previous.ease), grade, elapsed(previous, today))
+            else -> Fsrs.initial(grade)
+        }
+        val interval = if (grade == Grade.AGAIN) 0 else Fsrs.interval(memory.stability, retention)
         val state = previous ?: ReviewState(
-            entryId = entryId, intervalDays = 0, ease = START_EASE, dueDay = today,
+            entryId = entryId, intervalDays = 0, ease = LEGACY_EASE, dueDay = today,
             reps = 0, lapses = 0, introducedDay = today, lastReviewedDay = today, deck = deck,
         )
-        val (interval, ease) = when (grade) {
-            Grade.AGAIN -> 0 to (state.ease - 0.2)
-            Grade.HARD -> when (state.reps) {
-                0 -> 1
-                else -> max(1, (state.intervalDays * 1.2).roundToInt())
-            } to (state.ease - 0.15)
-            Grade.GOOD -> when (state.reps) {
-                0 -> 1
-                1 -> 3
-                else -> max(state.intervalDays + 1, (state.intervalDays * state.ease).roundToInt())
-            } to state.ease
-            Grade.EASY -> when (state.reps) {
-                0 -> 4
-                else -> max(state.intervalDays + 2, (state.intervalDays * state.ease * 1.3).roundToInt())
-            } to (state.ease + 0.15)
-        }
         return state.copy(
             intervalDays = interval,
-            ease = ease.coerceIn(MIN_EASE, MAX_EASE),
             dueDay = today + interval,
             reps = if (grade == Grade.AGAIN) 0 else state.reps + 1,
             lapses = if (grade == Grade.AGAIN && previous != null && previous.reps > 0) state.lapses + 1 else state.lapses,
             lastReviewedDay = today,
             misses = if (grade == Grade.AGAIN) state.misses + 1 else state.misses,
             streak = if (grade == Grade.AGAIN) 0 else state.streak + 1,
+            stability = memory.stability,
+            difficulty = memory.difficulty,
         )
     }
 
     /** Short label for the interval a grade would give, e.g. "now", "1d", "2w", "3mo". */
-    fun previewLabel(previous: ReviewState?, grade: Grade, today: Long): String {
-        val days = review(previous, previous?.entryId ?: "", grade, today).intervalDays
+    fun previewLabel(previous: ReviewState?, grade: Grade, today: Long, retention: Double = DEFAULT_RETENTION): String {
+        val days = review(previous, previous?.entryId ?: "", grade, today, retention = retention).intervalDays
         return when {
             days == 0 -> "now"
             days < 14 -> "${days}d"
@@ -63,4 +55,13 @@ object SrsScheduler {
             else -> "${days / 365}y"
         }
     }
+
+    /** Chance (0-1) you'd recall the word today, or null for a word never reviewed with FSRS. */
+    fun recallChance(state: ReviewState, today: Long): Double? =
+        state.stability.takeIf { it > 0 }?.let { Fsrs.retrievability(elapsed(state, today), it) }
+
+    private fun elapsed(state: ReviewState, today: Long): Double = (today - state.lastReviewedDay).coerceAtLeast(0).toDouble()
+
+    /** SM-2's ease is kept in the file for older versions; FSRS doesn't use it. */
+    private const val LEGACY_EASE = 2.5
 }

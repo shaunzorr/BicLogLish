@@ -3,6 +3,7 @@ package com.bicloglish.app.data
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -32,6 +33,8 @@ data class StudySettings(
     val direction: FlashcardDirection = FlashcardDirection.ENGLISH_TO_BIKOL,
     val source: NewCardSource = NewCardSource.CORE,
     val answerMode: AnswerMode = AnswerMode.TYPE,
+    /** Target chance of still knowing a word when it comes due (FSRS). Higher = more reviews. */
+    val retention: Double = SrsScheduler.DEFAULT_RETENTION,
 ) {
     companion object {
         fun defaultFor(deck: Deck) = when (deck) {
@@ -74,6 +77,7 @@ class StudyRepository(
                 ?.takeIf { it.deck == deck } ?: default.direction,
             source = p[sourceKey(deck)]?.let { runCatching { NewCardSource.valueOf(it) }.getOrNull() } ?: default.source,
             answerMode = p[answerModeKey(deck)]?.let { runCatching { AnswerMode.valueOf(it) }.getOrNull() } ?: default.answerMode,
+            retention = p[retentionKey(deck)]?.takeIf { it in 0.7..0.99 } ?: default.retention,
         )
     }
 
@@ -84,6 +88,7 @@ class StudyRepository(
             p[directionKey(deck)] = next.direction.name
             p[sourceKey(deck)] = next.source.name
             p[answerModeKey(deck)] = next.answerMode.name
+            p[retentionKey(deck)] = next.retention
         }
     }
 
@@ -91,7 +96,7 @@ class StudyRepository(
     suspend fun record(deck: Deck, entryId: String, grade: Grade, today: Long): ReviewState = mutex.withLock {
         val current = loadedStates()
         val key = ReviewState.keyOf(deck, entryId)
-        val updated = SrsScheduler.review(current[key], entryId, grade, today, deck)
+        val updated = SrsScheduler.review(current[key], entryId, grade, today, deck, settings(deck).first().retention)
         val next = current + (key to updated)
         _states.value = next
         reviewStore.save(next)
@@ -124,5 +129,6 @@ class StudyRepository(
     private fun directionKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "direction"))
     private fun sourceKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "source"))
     private fun answerModeKey(deck: Deck) = stringPreferencesKey(prefixed(deck, "answer_mode"))
+    private fun retentionKey(deck: Deck) = doublePreferencesKey(prefixed(deck, "retention"))
     private fun prefixed(deck: Deck, name: String) = if (deck == Deck.BIKOL) name else "${deck.code}_$name"
 }

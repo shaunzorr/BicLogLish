@@ -18,7 +18,7 @@ object PracticeDeck {
         states.values.filter { it.deck == deck }.mapNotNull { s -> entries[s.entryId]?.let { it to s } }
 
     /**
-     * Hardest first: most missed, then lowest ease, then shortest interval; ties shuffled.
+     * Hardest first: most missed, then most difficult (FSRS), then shortest interval; ties shuffled.
      * [limit] null or <= 0 means every word.
      */
     fun select(
@@ -32,7 +32,7 @@ object PracticeDeck {
             PracticeOrder.RANDOM -> shuffled
             PracticeOrder.HARDEST_FIRST -> shuffled.sortedWith(
                 compareByDescending<Pair<Entry, ReviewState>> { it.second.misses }
-                    .thenBy { it.second.ease }
+                    .thenByDescending { it.second.difficulty }
                     .thenBy { it.second.intervalDays },
             )
         }

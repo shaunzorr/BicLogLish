@@ -2,13 +2,13 @@ package com.bicloglish.core.study
 
 /** TSV persistence for review states. */
 object ReviewStateCodec {
-    private val header = listOf("deck", "id", "interval", "ease", "due", "reps", "lapses", "introduced", "last", "misses", "streak")
+    private val header = listOf("deck", "id", "interval", "ease", "due", "reps", "lapses", "introduced", "last", "misses", "streak", "stability", "difficulty")
 
     fun encode(states: Collection<ReviewState>): String = buildString {
         appendLine(header.joinToString("\t"))
         states.sortedBy { it.key }.forEach { s ->
             appendLine(
-                listOf(s.deck.code, s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay, s.misses, s.streak)
+                listOf(s.deck.code, s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay, s.misses, s.streak, s.stability, s.difficulty)
                     .joinToString("\t")
             )
         }
@@ -37,6 +37,8 @@ object ReviewStateCodec {
                     // Older files have no miss columns: forgetting a known card is at least a miss.
                     misses = cell("misses").toIntOrNull() ?: cell("lapses").toInt(),
                     streak = cell("streak").toIntOrNull() ?: 0,
+                    stability = cell("stability").toDoubleOrNull() ?: 0.0,
+                    difficulty = cell("difficulty").toDoubleOrNull() ?: 0.0,
                 )
             }.getOrNull()
         }.associateBy { it.key }

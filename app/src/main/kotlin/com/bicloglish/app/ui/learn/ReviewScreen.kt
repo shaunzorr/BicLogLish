@@ -184,6 +184,7 @@ fun ReviewScreen(
                             profileLevel = profile?.level,
                             breakdowns = entry?.let(viewModel::breakdowns).orEmpty(),
                             hook = entry?.let { hooks[it.id] },
+                            retention = settings.retention,
                             onTypedChange = viewModel::onTypedChange,
                             onCheck = viewModel::checkTyped,
                             onGiveUp = viewModel::giveUp,
@@ -277,6 +278,23 @@ private fun ReviewStart(
             }
             Text(settings.answerMode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+            Text("How well to know words when they come back", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SrsScheduler.RETENTION_CHOICES.forEach { r ->
+                    FilterChip(
+                        selected = kotlin.math.abs(settings.retention - r) < 0.001,
+                        onClick = { onSettingsChange { it.copy(retention = r) } },
+                        label = { Text("${(r * 100).roundToInt()}%") },
+                    )
+                }
+            }
+            Text(
+                "The scheduler (FSRS) brings each word back when your chance of remembering it drops to this. " +
+                    "90% is the sweet spot; 95% means a lot more reviews for a little more certainty.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             Text("Direction", style = MaterialTheme.typography.titleSmall)
             FlashcardDirection.forDeck(deck).forEach { direction ->
                 FilterChip(
@@ -316,6 +334,7 @@ private fun ReviewCard(
     profileLevel: com.bicloglish.core.game.LevelProgress?,
     breakdowns: List<WordBreakdown>,
     hook: String?,
+    retention: Double,
     onTypedChange: (String) -> Unit,
     onCheck: () -> Unit,
     onGiveUp: () -> Unit,
@@ -442,7 +461,7 @@ private fun ReviewCard(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(g.label, maxLines = 1, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                             Text(
-                                SrsScheduler.previewLabel(state, g, today),
+                                SrsScheduler.previewLabel(state, g, today, retention),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (highlighted) LocalContentColor.current else Arcade.TextDim,
                             )

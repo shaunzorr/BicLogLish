@@ -1,6 +1,10 @@
 package com.bicloglish.core.study
 
-/** Spaced-repetition memory for one entry. Days are epoch days (LocalDate.toEpochDay()). */
+/**
+ * Spaced-repetition memory for one entry. Days are epoch days (LocalDate.toEpochDay()).
+ * [ease] is from the old SM-2 scheduler, kept so older files and app versions still read; [stability] and
+ * [difficulty] are what [Fsrs] schedules with.
+ */
 data class ReviewState(
     val entryId: String,
     val intervalDays: Int,
@@ -15,6 +19,10 @@ data class ReviewState(
     val misses: Int = 0,
     /** Correct answers in a row since the last miss. */
     val streak: Int = 0,
+    /** FSRS: days until recall chance falls to 90%; 0 for a word never reviewed with FSRS. */
+    val stability: Double = 0.0,
+    /** FSRS: how hard the word is for you, 1 (easy) to 10 (hard); 0 when unknown. */
+    val difficulty: Double = 0.0,
 ) {
     val key: String get() = keyOf(deck, entryId)
 

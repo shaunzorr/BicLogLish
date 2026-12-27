@@ -11,11 +11,11 @@ import kotlin.random.Random
 
 class PracticeDeckTest {
     private fun e(id: String) = Entry(id = id, english = id, bikol = id, tagalog = id)
-    private fun s(id: String, lapses: Int, ease: Double = 2.5, deck: Deck = Deck.BIKOL) =
-        ReviewState(id, intervalDays = 3, ease = ease, dueDay = 0, reps = 1, lapses = lapses, introducedDay = 0, lastReviewedDay = 0, deck = deck, misses = lapses)
+    private fun s(id: String, lapses: Int, difficulty: Double = 5.0, deck: Deck = Deck.BIKOL) =
+        ReviewState(id, intervalDays = 3, ease = 2.5, dueDay = 0, reps = 1, lapses = lapses, introducedDay = 0, lastReviewedDay = 0, deck = deck, misses = lapses, difficulty = difficulty)
 
     private val entries = listOf("a", "b", "c", "d").associateWith(::e)
-    private val states = listOf(s("a", 0), s("b", 5), s("c", 2, ease = 1.3), s("d", 2, ease = 2.0), s("a", 9, deck = Deck.TAGALOG))
+    private val states = listOf(s("a", 0), s("b", 5), s("c", 2, difficulty = 9.0), s("d", 2, difficulty = 6.0), s("a", 9, deck = Deck.TAGALOG))
         .associateBy { it.key }
 
     @Test fun onlyWordsInTheChosenDeck() {
