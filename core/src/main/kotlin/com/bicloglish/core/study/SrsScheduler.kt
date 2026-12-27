@@ -47,6 +47,8 @@ object SrsScheduler {
             reps = if (grade == Grade.AGAIN) 0 else state.reps + 1,
             lapses = if (grade == Grade.AGAIN && previous != null && previous.reps > 0) state.lapses + 1 else state.lapses,
             lastReviewedDay = today,
+            misses = if (grade == Grade.AGAIN) state.misses + 1 else state.misses,
+            streak = if (grade == Grade.AGAIN) 0 else state.streak + 1,
         )
     }
 

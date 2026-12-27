@@ -38,7 +38,9 @@ class StudyTest {
 
     @Test
     fun `queue shows due cards then new cards within the daily allowance`() {
-        val entries = (1..6).map { Entry("e$it", "en$it", "bcl$it", "") }
+        // Distinct words: look-alikes (bcl3 / bcl4) would not be introduced on the same day.
+        val words = listOf("ayam", "ikos", "harong", "tubig", "kakan", "dalan")
+        val entries = (1..6).map { Entry("e$it", "en$it", words[it - 1], "") }
         val byId = entries.associateBy { it.id }
         val states = listOf(
             SrsScheduler.review(null, "e1", Grade.GOOD, today - 1), // due today

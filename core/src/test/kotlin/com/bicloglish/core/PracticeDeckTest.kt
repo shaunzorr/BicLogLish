@@ -12,7 +12,7 @@ import kotlin.random.Random
 class PracticeDeckTest {
     private fun e(id: String) = Entry(id = id, english = id, bikol = id, tagalog = id)
     private fun s(id: String, lapses: Int, ease: Double = 2.5, deck: Deck = Deck.BIKOL) =
-        ReviewState(id, intervalDays = 3, ease = ease, dueDay = 0, reps = 1, lapses = lapses, introducedDay = 0, lastReviewedDay = 0, deck = deck)
+        ReviewState(id, intervalDays = 3, ease = ease, dueDay = 0, reps = 1, lapses = lapses, introducedDay = 0, lastReviewedDay = 0, deck = deck, misses = lapses)
 
     private val entries = listOf("a", "b", "c", "d").associateWith(::e)
     private val states = listOf(s("a", 0), s("b", 5), s("c", 2, ease = 1.3), s("d", 2, ease = 2.0), s("a", 9, deck = Deck.TAGALOG))

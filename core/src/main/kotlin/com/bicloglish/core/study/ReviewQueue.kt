@@ -1,8 +1,14 @@
 package com.bicloglish.core.study
 
+import com.bicloglish.core.learn.AnswerChecker
 import com.bicloglish.core.model.Entry
+import com.bicloglish.core.search.TextDistance
 
-/** Builds today's review list: every due card, then new cards up to the daily allowance. */
+/**
+ * Builds today's review list: every due card, then new cards up to the daily allowance.
+ * New words that look like another word being introduced today (bili / bilis) wait for another day:
+ * similar words learned together interfere with each other, apart they don't.
+ */
 object ReviewQueue {
 
     data class Plan(val due: List<Entry>, val new: List<Entry>) {
@@ -29,11 +35,22 @@ object ReviewQueue {
             .mapNotNull { allEntries[it.entryId] }
         val introducedToday = deckStates.count { it.introducedDay == today }
         val allowance = (newPerDay - introducedToday).coerceAtLeast(0)
-        val new = newCandidates.asSequence()
-            .filter { ReviewState.keyOf(deck, it.id) !in states }
-            .distinctBy { it.id }
-            .take(allowance)
-            .toList()
+        val introducedTodayKeys = deckStates.filter { it.introducedDay == today }
+            .mapNotNull { allEntries[it.entryId] }
+            .flatMap { keys(it, deck) }
+        val pickedKeys = introducedTodayKeys.toMutableList()
+        val new = mutableListOf<Entry>()
+        for (candidate in newCandidates) {
+            if (new.size >= allowance) break
+            if (ReviewState.keyOf(deck, candidate.id) in states || new.any { it.id == candidate.id }) continue
+            val mine = keys(candidate, deck)
+            if (mine.any { k -> pickedKeys.any { TextDistance.looksAlike(k, it) } }) continue
+            new += candidate
+            pickedKeys += mine
+        }
         return Plan(due, new)
     }
+
+    private fun keys(entry: Entry, deck: Deck): List<String> =
+        AnswerChecker.acceptedAnswers(entry.text(deck.language)).map(AnswerChecker::key).filter { it.length >= 3 }
 }

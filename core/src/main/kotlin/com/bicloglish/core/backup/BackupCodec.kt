@@ -8,6 +8,7 @@ import com.bicloglish.core.model.EntrySource
 import com.bicloglish.core.progress.ActivityCodec
 import com.bicloglish.core.progress.ActivityLog
 import com.bicloglish.core.study.ReviewState
+import com.bicloglish.core.study.MemoryHookCodec
 import com.bicloglish.core.study.ReviewStateCodec
 
 /** Everything personal: what a backup file holds. */
@@ -18,8 +19,11 @@ data class BackupData(
     val activity: ActivityLog = ActivityLog.EMPTY,
     /** XP, achievements and the rest of the game layer; null in backups made before it existed. */
     val game: PlayerProfile? = null,
+    /** Memory hooks keyed like review states; empty in backups made before they existed. */
+    val hooks: Map<String, String> = emptyMap(),
 ) {
-    val isEmpty: Boolean get() = favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty() && activity.isEmpty
+    val isEmpty: Boolean get() =
+        favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty() && activity.isEmpty && hooks.isEmpty()
 
     /** Combines two backups. Incoming wins for the same user word; the most recently reviewed state wins. */
     fun mergedWith(incoming: BackupData): BackupData = BackupData(
@@ -41,6 +45,7 @@ data class BackupData(
             incoming.game == null -> game
             else -> PlayerProfileCodec.merge(game, incoming.game)
         },
+        hooks = hooks + incoming.hooks,
     )
 
     companion object {
@@ -60,6 +65,7 @@ object BackupCodec {
     private const val REVIEWS = "[reviews]"
     private const val ACTIVITY = "[activity]"
     private const val GAME = "[game]"
+    private const val HOOKS = "[hooks]"
 
     fun encode(data: BackupData): String = buildString {
         appendLine("$MAGIC $VERSION")
@@ -75,6 +81,10 @@ object BackupCodec {
             appendLine(GAME)
             append(PlayerProfileCodec.encode(it))
         }
+        if (data.hooks.isNotEmpty()) {
+            appendLine(HOOKS)
+            append(MemoryHookCodec.encode(data.hooks))
+        }
     }
 
     /** @throws IllegalArgumentException if the text is not a BicLogLish backup. */
@@ -85,7 +95,7 @@ object BackupCodec {
         val sections = mutableMapOf<String, MutableList<String>>()
         var current: MutableList<String>? = null
         for (line in lines.drop(1)) {
-            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY, GAME)) {
+            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY, GAME, HOOKS)) {
                 current = sections.getOrPut(line) { mutableListOf() }
             } else {
                 current?.add(line)
@@ -98,6 +108,7 @@ object BackupCodec {
             reviews = sections[REVIEWS]?.joinToString("\n")?.let { ReviewStateCodec.decode(it) }.orEmpty(),
             activity = sections[ACTIVITY]?.joinToString("\n")?.let { ActivityCodec.decode(it) } ?: ActivityLog.EMPTY,
             game = sections[GAME]?.joinToString("\n")?.let { PlayerProfileCodec.decode(it) },
+            hooks = sections[HOOKS]?.joinToString("\n")?.let { MemoryHookCodec.decode(it) }.orEmpty(),
         )
     }
 }

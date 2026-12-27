@@ -11,6 +11,10 @@ data class ReviewState(
     val introducedDay: Long,
     val lastReviewedDay: Long,
     val deck: Deck = Deck.BIKOL,
+    /** Every "Again" ever, new or not (lapses only counts forgetting a card once known). */
+    val misses: Int = 0,
+    /** Correct answers in a row since the last miss. */
+    val streak: Int = 0,
 ) {
     val key: String get() = keyOf(deck, entryId)
 
