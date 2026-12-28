@@ -328,7 +328,7 @@ private fun ReviewStart(
 
 @Composable
 private fun ReviewCard(
-    session: ReviewSession,
+    session: StudyRound,
     deck: Deck,
     direction: FlashcardDirection,
     answerMode: AnswerMode,

@@ -48,12 +48,14 @@ data class StudySitting(
             new: List<Entry>,
             states: Map<String, ReviewState>,
             deck: Deck,
+            /** Where each card starts: [StudyLadder.firstStep] for reviews, [PracticeLadder.firstStep] for practice. */
+            firstStep: (state: ReviewState?, isNew: Boolean, canUseContext: Boolean) -> StudyStep = StudyLadder::firstStep,
             canUseContext: (Entry) -> Boolean,
         ): StudySitting {
             val newIds = new.mapTo(HashSet()) { it.id }
             val cards = (due + new).distinctBy { it.id }.map { entry ->
                 val state = states[ReviewState.keyOf(deck, entry.id)]
-                SittingCard(entry, StudyLadder.firstStep(state, entry.id in newIds, canUseContext(entry)))
+                SittingCard(entry, firstStep(state, entry.id in newIds, canUseContext(entry)))
             }
             return StudySitting(cards, newIds)
         }

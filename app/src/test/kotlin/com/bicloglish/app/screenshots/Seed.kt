@@ -36,7 +36,8 @@ object Seed {
             ReviewState(e.id, 3, 2.3, due, 4, lapses, today - 20, today - 3, deck)
         val states = buildList {
             bikolDue.forEach { add(state(it, Deck.BIKOL, today, 1)) }
-            bikol.drop(dueBikol).take(40).forEachIndexed { i, e -> add(state(e, Deck.BIKOL, today + 1 + i % 9, i % 4)) }
+            // Lapses double as misses, so some Bikol words count as troubling in free practice.
+            bikol.drop(dueBikol).take(40).forEachIndexed { i, e -> add(state(e, Deck.BIKOL, today + 1 + i % 9, i % 4).copy(misses = i % 4)) }
             tagalog.take(60).forEachIndexed { i, e ->
                 var st = state(e, Deck.TAGALOG, today + i % 5, i % 3)
                 // Some well-known words (sentence test) and one word you keep missing (rescue).

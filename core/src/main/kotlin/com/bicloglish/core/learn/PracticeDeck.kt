@@ -2,6 +2,7 @@ package com.bicloglish.core.learn
 
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.PracticeLadder
 import com.bicloglish.core.study.ReviewState
 import kotlin.random.Random
 
@@ -16,6 +17,10 @@ object PracticeDeck {
     /** Entries in [deck]'s review schedule, i.e. the words you're currently learning. */
     fun learning(entries: Map<String, Entry>, states: Map<String, ReviewState>, deck: Deck): List<Pair<Entry, ReviewState>> =
         states.values.filter { it.deck == deck }.mapNotNull { s -> entries[s.entryId]?.let { it to s } }
+
+    /** Words you have missed at least [PracticeLadder.TROUBLING_MISSES] times: the ones to isolate. */
+    fun troubling(learning: List<Pair<Entry, ReviewState>>): List<Pair<Entry, ReviewState>> =
+        learning.filter { PracticeLadder.isTroubling(it.second) }
 
     /**
      * Hardest first: most missed, then most difficult (FSRS), then shortest interval; ties shuffled.

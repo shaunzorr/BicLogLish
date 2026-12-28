@@ -52,7 +52,7 @@ import kotlinx.coroutines.delay
 
 /** Combo / level bar and the sitting's progress, shared by every step. */
 @Composable
-internal fun ReviewProgressHeader(session: ReviewSession, deck: Deck, combo: Int, level: LevelProgress?) {
+internal fun ReviewProgressHeader(session: StudyRound, deck: Deck, combo: Int, level: LevelProgress?) {
     SessionHud(combo, level)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val done = (session.total - session.remaining).coerceAtLeast(0)
@@ -67,7 +67,7 @@ internal fun ReviewProgressHeader(session: ReviewSession, deck: Deck, combo: Int
  */
 @Composable
 internal fun StudyWordStep(
-    session: ReviewSession,
+    session: StudyRound,
     entry: Entry,
     deck: Deck,
     rescue: Boolean,
@@ -143,7 +143,7 @@ internal fun StudyWordStep(
  */
 @Composable
 internal fun ChoiceStep(
-    session: ReviewSession,
+    session: StudyRound,
     entry: Entry,
     deck: Deck,
     direction: FlashcardDirection,

@@ -2,27 +2,34 @@ package com.bicloglish.app.ui.learn
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.bicloglish.core.model.Language
-import com.bicloglish.core.morphology.WordBreakdown
 import androidx.lifecycle.viewModelScope
 import com.bicloglish.app.data.DictionaryRepository
+import com.bicloglish.app.data.MemoryHookRepository
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.game.AnswerRecorder
 import com.bicloglish.app.game.ConfusionTracker
 import com.bicloglish.app.game.GameRepository
+import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.game.PlayerProfile
 import com.bicloglish.core.game.SessionRun
-import com.bicloglish.app.ui.navigation.Routes
+import com.bicloglish.core.learn.AnswerCheck
+import com.bicloglish.core.learn.AnswerChecker
 import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.AnswerVerdict
+import com.bicloglish.core.learn.ClozeBuilder
 import com.bicloglish.core.learn.FlashcardDirection
-import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.learn.PracticeDeck
 import com.bicloglish.core.learn.PracticeOrder
 import com.bicloglish.core.model.Categories
 import com.bicloglish.core.model.Category
 import com.bicloglish.core.model.Entry
+import com.bicloglish.core.model.Language
+import com.bicloglish.core.morphology.WordBreakdown
 import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.PracticeLadder
+import com.bicloglish.core.study.ReviewState
+import com.bicloglish.core.study.StepOutcome
+import com.bicloglish.core.study.StudySitting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +45,7 @@ import kotlinx.coroutines.launch
 /** Which words a practice round draws from. */
 enum class PracticePool(val label: String) {
     LEARNING("Words I'm learning"),
+    TROUBLING("Words I keep missing"),
     SAVED("My saved words"),
     TOPIC("Dictionary by topic"),
 }
@@ -54,12 +62,16 @@ data class DeckOptions(
 
 data class FlashcardUiState(
     val options: DeckOptions = DeckOptions(),
-    val session: FlashcardSession? = null,
+    val session: StudyRound? = null,
     val results: SessionRun? = null,
-    /** After a wrong typed answer that was another real word: (card's entry id, that word). */
-    val confusion: Pair<String, Entry>? = null,
 )
 
+/**
+ * Free practice. It climbs the same ladder as reviews (study, pick from four, type, sentence), each word
+ * starting from how much trouble it has given you ([PracticeLadder]), but nothing here touches the review
+ * schedule: answers count toward the daily goal, streak and XP only. Misses, difficulty and intervals are
+ * left exactly as they were.
+ */
 class FlashcardViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: DictionaryRepository,
@@ -67,17 +79,15 @@ class FlashcardViewModel(
     private val recorder: AnswerRecorder,
     private val game: GameRepository,
     private val confusionTracker: ConfusionTracker,
+    private val hookRepository: MemoryHookRepository,
 ) : ViewModel() {
 
     val run: StateFlow<SessionRun?> = game.run
 
-    /** How the card's word is built, in the language being answered (Tagalog or Bikol), if known. */
-    fun breakdown(entry: Entry, direction: FlashcardDirection): WordBreakdown? {
-        val language = listOf(direction.answer, direction.prompt).firstOrNull { it != Language.ENGLISH } ?: return null
-        return repository.snapshot.value.breakdowns.of(entry, language).firstOrNull()
-    }
     val profile: StateFlow<PlayerProfile?> = game.profile
 
+    /** Review states (read only here), for the rescue card's miss count. */
+    val states: StateFlow<Map<String, ReviewState>?> = study.states
 
     private val _uiState = MutableStateFlow(FlashcardUiState())
     val uiState: StateFlow<FlashcardUiState> = _uiState.asStateFlow()
@@ -93,8 +103,25 @@ class FlashcardViewModel(
         Deck.entries.associateWith { PracticeDeck.learning(byId, states, it).size }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    /** How many words in each deck you keep missing. */
+    val troublingCounts: StateFlow<Map<Deck, Int>> = combine(repository.snapshot, study.states.filterNotNull()) { snapshot, states ->
+        val byId = snapshot.entries.associateBy { it.id }
+        Deck.entries.associateWith { PracticeDeck.troubling(PracticeDeck.learning(byId, states, it)).size }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Your memory hooks for the practised language, by entry id. */
+    val hooks: StateFlow<Map<String, String>> = combine(_uiState, hookRepository.hooks) { state, all ->
+        val prefix = "${state.options.direction.deck.code}:"
+        all.orEmpty().filterKeys { it.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     /** Guards against double taps while an answer is being recorded. */
     private var answering = false
+
+    private var choicePool: List<Entry> = emptyList()
+
+    private val direction: FlashcardDirection get() = _uiState.value.options.direction
+    private val deck: Deck get() = direction.deck
 
     init {
         // Opened from a review screen: practise that language's whole deck straight away.
@@ -114,14 +141,14 @@ class FlashcardViewModel(
     fun start() {
         viewModelScope.launch {
             val options = _uiState.value.options
+            val deck = options.direction.deck
             val snapshot = repository.snapshot.first { it.isLoaded }
+            val states = study.loadedStates()
             val usable = { e: Entry -> e.text(options.direction.prompt).isNotBlank() && e.text(options.direction.answer).isNotBlank() }
+            val learning = { PracticeDeck.learning(snapshot.entries.associateBy { it.id }, states, deck).filter { usable(it.first) } }
             val cards = when (options.pool) {
-                PracticePool.LEARNING -> {
-                    val learning = PracticeDeck.learning(snapshot.entries.associateBy { it.id }, study.loadedStates(), options.direction.deck)
-                        .filter { usable(it.first) }
-                    PracticeDeck.select(learning, options.order, options.limit)
-                }
+                PracticePool.LEARNING -> PracticeDeck.select(learning(), options.order, options.limit)
+                PracticePool.TROUBLING -> PracticeDeck.select(PracticeDeck.troubling(learning()), PracticeOrder.HARDEST_FIRST, options.limit)
                 PracticePool.SAVED -> {
                     val favorites = repository.favoriteIds.first()
                     snapshot.entries.filter { it.id in favorites && usable(it) }.limited(options.limit)
@@ -130,66 +157,108 @@ class FlashcardViewModel(
                     .filter { (options.category == null || it.categoryKey == options.category.key) && usable(it) }
                     .limited(options.limit)
             }
-            game.startRun(options.direction.deck, practice = true)
-            _uiState.update { it.copy(session = FlashcardSession.start(cards, options.direction), results = null) }
+            choicePool = StudyRounds.choicePool(snapshot.entries, states, deck, options.direction.answer)
+            val sitting = StudySitting.start(cards, emptyList(), states, deck, PracticeLadder::firstStep) {
+                ClozeBuilder.build(it, deck.language) != null
+            }
+            game.startRun(deck, practice = true)
+            _uiState.update { it.copy(session = prepare(sitting), results = null) }
         }
     }
 
-    fun reveal() = updateSession { it.reveal() }
+    /** How the words on a card are built (the practised language's first). */
+    fun breakdowns(entry: Entry): List<WordBreakdown> {
+        val snapshot = repository.snapshot.value
+        val other = if (deck.language == Language.TAGALOG) Language.BIKOL else Language.TAGALOG
+        return snapshot.breakdowns.of(entry, deck.language) + snapshot.breakdowns.of(entry, other)
+    }
 
-    fun onTypedChange(text: String) = updateSession { it.withTyped(text) }
+    fun saveHook(entryId: String, hook: String) {
+        viewModelScope.launch { hookRepository.set(deck, entryId, hook) }
+    }
 
-    /** Marks the typed answer and reveals the card. */
+    /** Studied a word: on to recognising it. */
+    fun studied() = advance(StepOutcome.SEEN)
+
+    fun pick(index: Int) = updateSession { s -> if (s.picked != null || s.choice == null) s else s.copy(picked = index) }
+
+    fun continueAfterChoice() {
+        val s = _uiState.value.session ?: return
+        val choice = s.choice ?: return
+        val picked = s.picked ?: return
+        advance(if (picked == choice.correct) StepOutcome.CORRECT else StepOutcome.WRONG)
+    }
+
+    fun reveal() = updateSession { it.copy(revealed = true) }
+
+    fun onTypedChange(text: String) = updateSession { if (it.revealed) it else it.copy(typed = text) }
+
+    /** Marks the typed answer and reveals the card; a wrong answer that is another real word is noted. */
     fun checkTyped() {
-        updateSession { it.checkTyped() }
-        val session = _uiState.value.session ?: return
-        val entry = session.current ?: return
-        if (session.check?.verdict != AnswerVerdict.WRONG) return
-        val direction = _uiState.value.options.direction
+        updateSession { s ->
+            val entry = s.current ?: return@updateSession s
+            if (s.revealed) return@updateSession s
+            s.copy(revealed = true, check = AnswerChecker.check(s.typed, StudyRounds.expectedAnswer(s, entry, direction.answer, deck.language)))
+        }
+        val s = _uiState.value.session ?: return
+        val entry = s.current ?: return
+        if (s.check?.verdict != AnswerVerdict.WRONG) return
+        val answered = s.sitting.answered
+        val language = StudyRounds.answerLanguage(s, direction.answer, deck.language)
         viewModelScope.launch {
-            val other = confusionTracker.check(direction.deck, entry, session.typed, direction.answer) ?: return@launch
-            _uiState.update { it.copy(confusion = entry.id to other) }
+            val other = confusionTracker.check(deck, entry, s.typed, language) ?: return@launch
+            updateSession { cur -> if (cur.sitting.answered == answered && cur.current?.id == entry.id) cur.copy(confusedWith = other) else cur }
         }
     }
 
     /** "I don't know": reveal and count as wrong. */
-    fun giveUp() = updateSession { it.giveUp() }
+    fun giveUp() = updateSession { s ->
+        if (s.revealed) s else s.copy(revealed = true, check = AnswerCheck(AnswerVerdict.WRONG, s.typed, null))
+    }
 
     fun markKnown() = answer(known = true)
 
     fun markAgain() = answer(known = false)
 
     /**
-     * Every practice answer counts toward the language's daily goal and streak and earns (half) XP,
-     * but never touches the review schedule.
+     * A recall or sentence answer: counts toward the language's daily goal and streak and earns (half) XP,
+     * but never touches the review schedule. Then up or down the ladder.
      */
     private fun answer(known: Boolean) {
         val session = _uiState.value.session ?: return
-        if (session.current == null || answering) return
+        if (session.current == null || answering || session.step?.isGraded != true) return
         answering = true
-        val deck = _uiState.value.options.direction.deck
         val typed = session.check?.verdict
-        updateSession { if (known) it.markKnown() else it.markAgain() }
         viewModelScope.launch {
             recorder.practice(deck, known, typed)
-            if (_uiState.value.session?.isFinished == true) {
-                val results = game.finishRun()
-                _uiState.update { it.copy(results = results) }
-            }
+            advance(if (known) StepOutcome.CORRECT else StepOutcome.WRONG)
             answering = false
         }
     }
-
 
     fun endSession() {
         if (_uiState.value.results == null) game.abandonRun()
         _uiState.update { it.copy(session = null, results = null) }
     }
 
-    private fun updateSession(transform: (FlashcardSession) -> FlashcardSession) {
+    private fun advance(outcome: StepOutcome) {
+        val session = _uiState.value.session ?: return
+        val next = session.sitting.advance(outcome)
+        _uiState.update { it.copy(session = prepare(next)) }
+        if (next.isFinished && next.total > 0) {
+            viewModelScope.launch {
+                val results = game.finishRun()
+                _uiState.update { it.copy(results = results) }
+            }
+        }
+    }
+
+    private fun prepare(sitting: StudySitting): StudyRound = StudyRounds.prepare(sitting, direction.answer, deck.language, choicePool)
+
+    private fun updateSession(transform: (StudyRound) -> StudyRound) {
         _uiState.update { state -> state.copy(session = state.session?.let(transform)) }
     }
 
     private fun List<Entry>.limited(limit: Int?): List<Entry> =
-        if (limit == null || limit <= 0) this else shuffled().take(limit)
+        shuffled().let { if (limit == null || limit <= 0) it else it.take(limit) }
 }

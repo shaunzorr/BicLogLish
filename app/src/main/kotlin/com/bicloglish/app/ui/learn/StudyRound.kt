@@ -1,0 +1,70 @@
+package com.bicloglish.app.ui.learn
+
+import com.bicloglish.core.learn.AnswerCheck
+import com.bicloglish.core.learn.Choice
+import com.bicloglish.core.learn.ChoiceBuilder
+import com.bicloglish.core.learn.Cloze
+import com.bicloglish.core.learn.ClozeBuilder
+import com.bicloglish.core.model.Entry
+import com.bicloglish.core.model.Language
+import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.ReviewState
+import com.bicloglish.core.study.StudySitting
+import com.bicloglish.core.study.StudyStep
+
+/**
+ * A sitting in progress, review or free practice: the [StudySitting] ladder plus what the current
+ * exercise needs (typed answer, the four choices, the sentence with a blank).
+ */
+data class StudyRound(
+    val sitting: StudySitting,
+    val revealed: Boolean = false,
+    /** Typing: what's in the answer box, and the mark once checked. */
+    val typed: String = "",
+    val check: AnswerCheck? = null,
+    /** Pick-from-four: the options, and which one was tapped. */
+    val choice: Choice? = null,
+    val picked: Int? = null,
+    /** Fill-in-the-sentence: the sentence with the word blanked out. */
+    val cloze: Cloze? = null,
+    /** The other real word you typed instead (recorded as a confused pair). */
+    val confusedWith: Entry? = null,
+) {
+    val current: Entry? get() = sitting.current?.entry
+    val step: StudyStep? get() = sitting.current?.step
+    val isFinished: Boolean get() = sitting.isFinished
+    val total: Int get() = sitting.total
+    /** Words not yet recalled correctly this sitting. */
+    val remaining: Int get() = sitting.total - sitting.done.size
+    val newIds: Set<String> get() = sitting.newIds
+}
+
+/** Building the exercise for a round's current card, shared by reviews and free practice. */
+object StudyRounds {
+    /** Words the four choices are drawn from: the deck's core words and the words you're learning. */
+    fun choicePool(entries: List<Entry>, states: Map<String, ReviewState>, deck: Deck, answer: Language): List<Entry> =
+        entries.filter { e ->
+            e.text(answer).isNotBlank() && (e.coreRankFor(deck.language) != null || ReviewState.keyOf(deck, e.id) in states)
+        }
+
+    /** A fresh exercise for the sitting's current card. */
+    fun prepare(sitting: StudySitting, answer: Language, deckLanguage: Language, choicePool: List<Entry>): StudyRound {
+        val card = sitting.current ?: return StudyRound(sitting)
+        return when (card.step) {
+            StudyStep.CHOOSE -> StudyRound(sitting, choice = ChoiceBuilder.build(card.entry, choicePool, answer))
+            StudyStep.CONTEXT -> StudyRound(sitting, cloze = ClozeBuilder.build(card.entry, deckLanguage))
+            else -> StudyRound(sitting)
+        }
+    }
+
+    /** The sentence step accepts the word as it appears in the sentence or as the dictionary writes it. */
+    fun expectedAnswer(round: StudyRound, entry: Entry, answer: Language, deckLanguage: Language): String {
+        val cloze = round.cloze
+        return if (round.step == StudyStep.CONTEXT && cloze != null) "${cloze.answer} / ${entry.text(deckLanguage)}"
+        else entry.text(answer)
+    }
+
+    /** The language a typed answer is in: the deck's for the sentence step, else the direction's answer. */
+    fun answerLanguage(round: StudyRound, answer: Language, deckLanguage: Language): Language =
+        if (round.step == StudyStep.CONTEXT) deckLanguage else answer
+}

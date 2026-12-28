@@ -74,3 +74,23 @@ object StudyLadder {
             if (outcome == StepOutcome.WRONG) StudyStep.CHOOSE to GAP_AFTER_MISS else null
     }
 }
+
+/**
+ * Free practice uses the same ladder, but starts each word from how much trouble it has given you rather
+ * than from the review schedule: practice never changes the schedule, so "due" means nothing here.
+ */
+object PracticeLadder {
+    /** Misses from which a word counts as troubling: recognised first, then recalled. */
+    const val TROUBLING_MISSES = 2
+
+    fun isTroubling(state: ReviewState?): Boolean = state != null && state.misses >= TROUBLING_MISSES
+
+    fun firstStep(state: ReviewState?, @Suppress("UNUSED_PARAMETER") isNew: Boolean, canUseContext: Boolean): StudyStep = when {
+        // A word you have never studied (practising a topic or saved words): study it first.
+        state == null -> StudyStep.MEET
+        StrugglePolicy.isStruggling(state) -> StudyStep.RESCUE
+        isTroubling(state) || state.reps == 0 -> StudyStep.CHOOSE
+        StrugglePolicy.isMature(state) && canUseContext -> StudyStep.CONTEXT
+        else -> StudyStep.RECALL
+    }
+}

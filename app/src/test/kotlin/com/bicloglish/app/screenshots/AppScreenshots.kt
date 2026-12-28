@@ -183,6 +183,21 @@ class AppScreenshots {
             waitFor("START PRACTICE")
             shot("08_practice_setup")
             click("START PRACTICE")
+            // Troubling words come first (hardest first) and start with pick-from-four.
+            var n = 0
+            while (n++ < 15 && text("I don't know").fetchSemanticsNodes().isEmpty()) {
+                when {
+                    text("Pick the", substring = true).fetchSemanticsNodes().isNotEmpty() -> {
+                        shot("09b_practice_choice")
+                        clickNode(compose.onNodeWithTag("choice-0"), "choice")
+                        compose.mainClock.advanceTimeBy(900)
+                        if (text("Next").fetchSemanticsNodes().isNotEmpty()) click("Next")
+                    }
+                    text("Got it: test me").fetchSemanticsNodes().isNotEmpty() -> click("Got it: test me")
+                    else -> compose.mainClock.advanceTimeBy(500)
+                }
+                compose.waitForIdle()
+            }
             if (waitFor("I don't know", 8_000)) {
                 shot("09_practice_card")
                 compose.onNode(hasSetTextAction()).performTextInput("zzz")

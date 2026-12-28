@@ -56,11 +56,13 @@ import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.CardUsageExample
 import com.bicloglish.app.ui.components.CompactBreakdown
+import com.bicloglish.app.ui.components.MemoryHookLine
+import com.bicloglish.core.study.ReviewState
+import com.bicloglish.core.study.StudyStep
 import com.bicloglish.core.morphology.WordBreakdown
 import com.bicloglish.app.ui.components.SimpleDropdown
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.learn.FlashcardDirection
-import com.bicloglish.core.learn.FlashcardSession
 import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.app.ui.fx.pulse
@@ -80,6 +82,9 @@ fun FlashcardScreen(
     val learningCounts by viewModel.learningCounts.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val troublingCounts by viewModel.troublingCounts.collectAsStateWithLifecycle()
+    val states by viewModel.states.collectAsStateWithLifecycle()
+    val hooks by viewModel.hooks.collectAsStateWithLifecycle()
     val session = state.session
 
     ScreenScaffold(
@@ -97,15 +102,18 @@ fun FlashcardScreen(
                     options = state.options,
                     categories = categories,
                     learningCounts = learningCounts,
+                    troublingCounts = troublingCounts,
                     onOptionsChange = viewModel::updateOptions,
                     onStart = viewModel::start,
                 )
                 session.total == 0 -> Finished(
                     title = "No cards",
-                    message = if (state.options.pool == PracticePool.LEARNING) {
-                        "No ${state.options.direction.deck.label} words in your review deck yet. Do a review first to start learning some."
-                    } else {
-                        "This deck is empty. Pick another topic, or save some words first."
+                    message = when (state.options.pool) {
+                        PracticePool.LEARNING ->
+                            "No ${state.options.direction.deck.label} words in your review deck yet. Do a review first to start learning some."
+                        PracticePool.TROUBLING ->
+                            "No ${state.options.direction.deck.label} words you keep missing. Nice. Practise the whole deck instead."
+                        else -> "This deck is empty. Pick another topic, or save some words first."
                     },
                     onDone = viewModel::endSession,
                 )
@@ -114,28 +122,64 @@ fun FlashcardScreen(
                     if (results == null) {
                         Finished(
                             title = "Done!",
-                            message = "You learned ${session.total} cards in ${session.attempts} attempts.",
+                            message = "You got all ${session.total} words in ${session.sitting.answered} steps.",
                             onDone = viewModel::endSession,
                         )
                     } else {
                         SessionResults(run = results, progress = profile?.level, onContinue = viewModel::endSession)
                     }
                 }
-                else -> CardRound(
-                    session = session,
-                    combo = run?.combo ?: 0,
-                    level = profile?.level,
-                    direction = state.options.direction,
-                    typing = state.options.answerMode == AnswerMode.TYPE,
-                    onReveal = viewModel::reveal,
-                    onTypedChange = viewModel::onTypedChange,
-                    onCheck = viewModel::checkTyped,
-                    onGiveUp = viewModel::giveUp,
-                    onKnown = viewModel::markKnown,
-                    onAgain = viewModel::markAgain,
-                    breakdown = session.current?.let { viewModel.breakdown(it, state.options.direction) },
-                    confusedWith = state.confusion?.takeIf { it.first == session.current?.id }?.second,
-                )
+                else -> {
+                    val entry = session.current!!
+                    val deck = state.options.direction.deck
+                    val combo = run?.combo ?: 0
+                    when (session.step) {
+                        StudyStep.MEET, StudyStep.RESCUE -> StudyWordStep(
+                            session = session,
+                            entry = entry,
+                            deck = deck,
+                            rescue = session.step == StudyStep.RESCUE,
+                            state = states?.get(ReviewState.keyOf(deck, entry.id)),
+                            breakdowns = viewModel.breakdowns(entry),
+                            hook = hooks[entry.id],
+                            combo = combo,
+                            level = profile?.level,
+                            onSaveHook = { viewModel.saveHook(entry.id, it) },
+                            onDone = viewModel::studied,
+                        )
+                        StudyStep.CHOOSE -> session.choice?.let { choice ->
+                            ChoiceStep(
+                                session = session,
+                                entry = entry,
+                                deck = deck,
+                                direction = state.options.direction,
+                                choice = choice,
+                                picked = session.picked,
+                                combo = combo,
+                                level = profile?.level,
+                                onPick = viewModel::pick,
+                                onContinue = viewModel::continueAfterChoice,
+                            )
+                        }
+                        StudyStep.RECALL, StudyStep.CONTEXT, null -> CardRound(
+                            session = session,
+                            deck = deck,
+                            combo = combo,
+                            level = profile?.level,
+                            direction = state.options.direction,
+                            // The sentence step is always typed: it's the harder test.
+                            typing = session.step == StudyStep.CONTEXT || state.options.answerMode == AnswerMode.TYPE,
+                            onReveal = viewModel::reveal,
+                            onTypedChange = viewModel::onTypedChange,
+                            onCheck = viewModel::checkTyped,
+                            onGiveUp = viewModel::giveUp,
+                            onKnown = viewModel::markKnown,
+                            onAgain = viewModel::markAgain,
+                            breakdown = viewModel.breakdowns(entry).firstOrNull(),
+                            hook = hooks[entry.id],
+                        )
+                    }
+                }
             }
         }
     }
@@ -146,6 +190,7 @@ private fun DeckSetup(
     options: DeckOptions,
     categories: List<Category>,
     learningCounts: Map<Deck, Int>,
+    troublingCounts: Map<Deck, Int>,
     onOptionsChange: ((DeckOptions) -> DeckOptions) -> Unit,
     onStart: () -> Unit,
 ) {
@@ -179,10 +224,12 @@ private fun DeckSetup(
         Text("Practise", style = MaterialTheme.typography.titleSmall)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PracticePool.entries.forEach { pool ->
-                val label = if (pool == PracticePool.LEARNING) {
-                    val deck = options.direction.deck
-                    "${pool.label}: ${learningCounts[deck] ?: 0} ${deck.label}"
-                } else pool.label
+                val deck = options.direction.deck
+                val label = when (pool) {
+                    PracticePool.LEARNING -> "${pool.label}: ${learningCounts[deck] ?: 0} ${deck.label}"
+                    PracticePool.TROUBLING -> "${pool.label}: ${troublingCounts[deck] ?: 0} ${deck.label}"
+                    else -> pool.label
+                }
                 FilterChip(
                     selected = options.pool == pool,
                     onClick = { onOptionsChange { it.copy(pool = pool) } },
@@ -217,6 +264,12 @@ private fun DeckSetup(
                 onSelect = { category -> onOptionsChange { it.copy(category = category) } },
                 modifier = Modifier.fillMaxWidth(),
             )
+            PracticePool.TROUBLING -> Text(
+                "Only the words you've missed twice or more, worst first. Each gets the full treatment: " +
+                    "study it, pick it from four, then type it.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             PracticePool.SAVED -> Unit
         }
 
@@ -236,8 +289,10 @@ private fun DeckSetup(
         }
 
         Text(
-            "Cards you miss come back at the end until you get every one right. Every answer counts toward " +
-                "that language's daily goal and streak, but doesn't change your review schedule.",
+            "Practice works like a review: words you keep missing are studied first, troubling words are picked " +
+                "from four before you type them, well-known ones go in a sentence, and a miss comes back a few cards later. " +
+                "Typed answers count toward that language's daily goal and streak, but practice never changes your " +
+                "review schedule, miss counts or word difficulty.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -246,7 +301,8 @@ private fun DeckSetup(
 
 @Composable
 private fun CardRound(
-    session: FlashcardSession,
+    session: StudyRound,
+    deck: Deck,
     combo: Int,
     level: LevelProgress?,
     direction: FlashcardDirection,
@@ -258,9 +314,12 @@ private fun CardRound(
     onKnown: () -> Unit,
     onAgain: () -> Unit,
     breakdown: WordBreakdown?,
-    confusedWith: Entry?,
+    hook: String?,
 ) {
     val entry = session.current ?: return
+    val cloze = session.cloze.takeIf { session.step == StudyStep.CONTEXT }
+    val answerLanguage = if (cloze != null) deck.language else direction.answer
+    val confusedWith = session.confusedWith
     val fx = LocalFx.current
     var misses by remember { mutableIntStateOf(0) }
     val check = session.check
@@ -269,12 +328,8 @@ private fun CardRound(
     val suggestKnown = check?.verdict?.let { it != AnswerVerdict.WRONG }
     // imePadding lifts the answer box above the keyboard; the card (weight 1) shrinks to make room.
     Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SessionHud(combo, level)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlowProgress(session.known.toFloat() / session.total.coerceAtLeast(1), languageColor(direction.answer), Modifier.weight(1f))
-            Text("${session.known}/${session.total}", style = MaterialTheme.typography.labelLarge, color = Arcade.TextDim)
-        }
-        key(entry.id, session.attempts) {
+        ReviewProgressHeader(session, deck, combo, level)
+        key(entry.id, session.sitting.answered) {
             FlipCard(
                 revealed = session.revealed,
                 accent = when (check?.verdict) {
@@ -287,30 +342,48 @@ private fun CardRound(
                 onClick = if (!typing && !session.revealed) onReveal else null,
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 front = {
-                    Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
-                    Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
-                    SpeakButton(entry.text(direction.prompt), direction.prompt)
+                    if (cloze != null) {
+                        Text("FILL IN THE ${deck.label.uppercase()} WORD", style = labelCaps(13), color = languageColor(deck.language))
+                        Spacer(Modifier.height(8.dp))
+                        Text("${cloze.before}_____${cloze.after}", style = MaterialTheme.typography.headlineSmall, color = Arcade.Text, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        Text(cloze.translation, style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                        Text("(${entry.english})", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                    } else {
+                        Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
+                        Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
+                        SpeakButton(entry.text(direction.prompt), direction.prompt)
+                    }
                     if (!typing) {
                         Spacer(Modifier.height(24.dp))
                         Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
                     }
                 },
                 back = {
-                    Text(entry.text(direction.prompt), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                    Text(
+                        cloze?.translation ?: entry.text(direction.prompt),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Arcade.TextDim,
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(8.dp))
                     check?.let { VerdictBanner(it) }
-                    confusedWith?.let { ConfusionNote(it, direction.answer) }
+                    confusedWith?.let { ConfusionNote(it, answerLanguage) }
                     Spacer(Modifier.height(8.dp))
-                    Text(direction.answer.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.answer))
-                    Text(entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
-                    SpeakButton(entry.text(direction.answer), direction.answer)
+                    Text(answerLanguage.displayName.uppercase(), style = labelCaps(13), color = languageColor(answerLanguage))
+                    Text(cloze?.answer ?: entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
+                    SpeakButton(cloze?.answer ?: entry.text(direction.answer), answerLanguage)
                     breakdown?.let {
                         Spacer(Modifier.height(6.dp))
                         CompactBreakdown(it)
                     }
-                    entry.exampleFor(direction.prompt, direction.answer)?.let {
-                        Spacer(Modifier.height(10.dp))
-                        CardUsageExample(it)
+                    MemoryHookLine(hook, Modifier.padding(top = 8.dp))
+                    // The sentence step already showed its sentence.
+                    if (cloze == null) {
+                        entry.exampleFor(direction.prompt, direction.answer)?.let {
+                            Spacer(Modifier.height(10.dp))
+                            CardUsageExample(it)
+                        }
                     }
                     if (entry.note.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
@@ -349,9 +422,9 @@ private fun CardRound(
             }
         } else if (typing) {
             TypedAnswerInput(
-                key = "${entry.id}-${session.attempts}",
+                key = "${entry.id}-${session.sitting.answered}",
                 text = session.typed,
-                answerLanguage = direction.answer.displayName,
+                answerLanguage = answerLanguage.displayName,
                 onTextChange = onTypedChange,
                 onCheck = onCheck,
                 onGiveUp = onGiveUp,

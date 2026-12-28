@@ -32,7 +32,7 @@ object AppViewModelProvider {
         initializer { BrowseViewModel(repository()) }
         initializer { CategoryEntriesViewModel(createSavedStateHandle(), repository()) }
         initializer { EntryDetailViewModel(createSavedStateHandle(), repository(), container().memoryHookRepository) }
-        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository, container().confusionTracker) }
+        initializer { FlashcardViewModel(createSavedStateHandle(), repository(), container().studyRepository, container().answerRecorder, container().gameRepository, container().confusionTracker, container().memoryHookRepository) }
         initializer { SavedViewModel(repository()) }
         initializer { EntryEditorViewModel(createSavedStateHandle(), repository()) }
         initializer { LearnHubViewModel(repository(), container().studyRepository, container().progressRepository, container().gameRepository) }

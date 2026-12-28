@@ -45,36 +45,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/**
- * One review sitting: the [StudySitting] ladder plus what the current exercise needs (typed answer,
- * the four choices, the sentence with a blank).
- */
-data class ReviewSession(
-    val sitting: StudySitting,
-    val revealed: Boolean = false,
-    /** Typing: what's in the answer box, and the mark once checked. */
-    val typed: String = "",
-    val check: AnswerCheck? = null,
-    /** Pick-from-four: the options, and which one was tapped. */
-    val choice: Choice? = null,
-    val picked: Int? = null,
-    /** Fill-in-the-sentence: the sentence with the word blanked out. */
-    val cloze: Cloze? = null,
-    /** The other real word you typed instead (recorded as a confused pair). */
-    val confusedWith: Entry? = null,
-) {
-    val current: Entry? get() = sitting.current?.entry
-    val step: StudyStep? get() = sitting.current?.step
-    val isFinished: Boolean get() = sitting.isFinished
-    val total: Int get() = sitting.total
-    /** Words not yet recalled correctly this sitting. */
-    val remaining: Int get() = sitting.total - sitting.done.size
-    val newIds: Set<String> get() = sitting.newIds
-}
-
 data class ReviewUiState(
     val loading: Boolean = true,
-    val session: ReviewSession? = null,
+    val session: StudyRound? = null,
     val dueCount: Int = 0,
     val newCount: Int = 0,
     /** Words in this deck you keep missing. */
@@ -149,10 +122,7 @@ class ReviewViewModel(
             val plan = buildPlan(settings)
             val states = study.loadedStates()
             val snapshot = dictionary.snapshot.first { it.isLoaded }
-            choicePool = snapshot.entries.filter { e ->
-                e.text(settings.direction.answer).isNotBlank() &&
-                    (e.coreRankFor(deck.language) != null || ReviewState.keyOf(deck, e.id) in states)
-            }
+            choicePool = StudyRounds.choicePool(snapshot.entries, states, deck, settings.direction.answer)
             val sitting = StudySitting.start(plan.due, plan.new, states, deck) { ClozeBuilder.build(it, deck.language) != null }
             game.startRun(deck, practice = false)
             _uiState.update { it.copy(session = prepare(sitting), results = null) }
@@ -249,23 +219,11 @@ class ReviewViewModel(
         }
     }
 
-    /** A fresh exercise for the sitting's current card. */
-    private fun prepare(sitting: StudySitting): ReviewSession {
-        val card = sitting.current ?: return ReviewSession(sitting)
-        val direction = settings.value.direction
-        return when (card.step) {
-            StudyStep.CHOOSE -> ReviewSession(sitting, choice = ChoiceBuilder.build(card.entry, choicePool, direction.answer))
-            StudyStep.CONTEXT -> ReviewSession(sitting, cloze = ClozeBuilder.build(card.entry, deck.language))
-            else -> ReviewSession(sitting)
-        }
-    }
+    private fun prepare(sitting: StudySitting): StudyRound =
+        StudyRounds.prepare(sitting, settings.value.direction.answer, deck.language, choicePool)
 
-    /** The sentence step accepts the word as it appears in the sentence or as the dictionary writes it. */
-    private fun expectedAnswer(s: ReviewSession, entry: Entry): String {
-        val cloze = s.cloze
-        return if (s.step == StudyStep.CONTEXT && cloze != null) "${cloze.answer} / ${entry.text(deck.language)}"
-        else entry.text(settings.value.direction.answer)
-    }
+    private fun expectedAnswer(s: StudyRound, entry: Entry): String =
+        StudyRounds.expectedAnswer(s, entry, settings.value.direction.answer, deck.language)
 
     private suspend fun buildPlan(settings: StudySettings): ReviewQueue.Plan {
         val snapshot = dictionary.snapshot.first { it.isLoaded }
@@ -278,7 +236,7 @@ class ReviewViewModel(
         return ReviewQueue.plan(deck, byId, states, candidates, today, settings.newPerDay)
     }
 
-    private fun updateSession(transform: (ReviewSession) -> ReviewSession) {
+    private fun updateSession(transform: (StudyRound) -> StudyRound) {
         _uiState.update { s -> s.copy(session = s.session?.let(transform)) }
     }
 }
