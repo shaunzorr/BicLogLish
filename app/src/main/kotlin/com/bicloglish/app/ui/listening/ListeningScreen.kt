@@ -137,7 +137,7 @@ private fun NoVoice(onRetry: (() -> Unit)?) {
 }
 
 @Composable
-private fun ListeningCard(
+internal fun ListeningCard(
     round: ListeningRound,
     combo: Int,
     level: LevelProgress?,

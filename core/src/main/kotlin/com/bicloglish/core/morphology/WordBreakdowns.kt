@@ -36,7 +36,9 @@ class WordBreakdowns(entries: List<Entry>) {
                 val key = MorphAnalyzer.clean(display) ?: continue
                 // Prefer core words, then hand-made entries.
                 val priority = (entry.coreRankFor(language) ?: NOT_CORE) + if (entry.origin.isBlank()) 0 else NOT_CORE / 2
-                map.getOrPut(key) { mutableListOf() } += RootInfo(display, entry.english, entry.id, priority, entry.gloss)
+                // The card meaning belongs to the card's word, not to others the row lists beside it.
+                val gloss = entry.gloss.takeIf { MorphAnalyzer.clean(entry.card(language)) == key }.orEmpty()
+                map.getOrPut(key) { mutableListOf() } += RootInfo(display, entry.english, entry.id, priority, gloss)
             }
         }
         map
@@ -48,7 +50,8 @@ class WordBreakdowns(entries: List<Entry>) {
     fun of(entry: Entry, language: Language): List<WordBreakdown> {
         val analyzer = analyzers[language] ?: return emptyList()
         val known = roots.getValue(language)
-        val field = entry.text(language)
+        // A deck word is broken down as its card shows it: halika, not the pumunta its row also lists.
+        val field = if (language == Language.TAGALOG && entry.cardTagalog.isNotBlank()) entry.card(language) else entry.text(language)
         if (field.isBlank()) return emptyList()
         // The dictionary root belongs to the headword language only.
         val hint = entry.root.takeIf { language == entry.primaryLanguage && it.isNotBlank() }

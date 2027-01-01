@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,7 +55,7 @@ fun WordListScreen(
             }
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WordTab.entries.forEach { t ->
-                    FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text("${t.label} ${state.lists[t]?.size ?: 0}") })
+                    FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(state.lists[t]?.let { "${t.label} ${it.size}" } ?: t.label) })
                 }
             }
             Text(
@@ -67,7 +68,9 @@ fun WordListScreen(
                 color = Arcade.TextDim,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
-            if (!state.loading && words.isEmpty()) {
+            if (state.loading) {
+                CircularProgressIndicator(Modifier.padding(32.dp).align(Alignment.CenterHorizontally))
+            } else if (words.isEmpty()) {
                 EmptyState("Nothing here", "No ${state.deck.label} words in this list.")
             } else {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

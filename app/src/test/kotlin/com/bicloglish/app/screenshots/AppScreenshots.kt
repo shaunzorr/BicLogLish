@@ -144,7 +144,7 @@ class AppScreenshots {
                         click("Got it: test me")
                     }
                     has("Pick the") -> {
-                        once("07d_choice")
+                        once(if (has("WHICH ONE FITS")) "07i_grammar_choice" else "07d_choice")
                         clickNode(compose.onNodeWithTag("choice-0"), "choice")
                         shot("tmp", 900)
                         if (has("Next")) { once("07e_choice_wrong"); click("Next") }
@@ -185,10 +185,11 @@ class AppScreenshots {
         step("my words") {
             waitFor("My words")
             click("My words")
-            waitFor("Coming up")
+            waitFor("Skip")
             shot("25_words_coming")
             click("Skip")
             click("Dropped", substring = true)
+            waitFor("Bring back")
             shot("25b_words_dropped")
             back()
         }

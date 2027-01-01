@@ -13,6 +13,7 @@ import com.bicloglish.core.listen.ListeningSitting
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
 import com.bicloglish.core.model.PartOfSpeech
+import com.bicloglish.core.morphology.WordBreakdowns
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.StudyChoices
 import org.junit.Assert.assertEquals
@@ -66,6 +67,13 @@ class StudyDeckTest {
         assertEquals(4, choice.options.size)
         val markers = grammar.filter { it.usage(Language.TAGALOG) == "m" }.map { it.card(Language.TAGALOG) }.toSet()
         assertTrue(choice.options.all { it in markers })
+    }
+
+    @Test
+    fun `a card's breakdown is of the card's word`() {
+        val breakdowns = WordBreakdowns(entries)
+        assertTrue(breakdowns.of(word("halika"), Language.TAGALOG).isEmpty())
+        assertEquals("kain", breakdowns.of(word("kumain"), Language.TAGALOG).single().breakdown.root)
     }
 
     @Test
