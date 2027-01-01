@@ -74,6 +74,7 @@ class AppScreenshots {
     private fun missButGradeGood() {
         compose.onNode(hasSetTextAction()).performTextInput("zzz")
         click("Check")
+        waitFor("Good") // marked on a background thread
         click("Good")
     }
 
@@ -146,6 +147,7 @@ class AppScreenshots {
                         once("07f_context")
                         compose.onNode(hasSetTextAction()).performTextInput("zzz")
                         click("Check")
+                        waitFor("Good")
                         once("07g_context_answer")
                         click("Good")
                     }

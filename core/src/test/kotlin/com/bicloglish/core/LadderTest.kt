@@ -95,6 +95,23 @@ class LadderTest {
     }
 
     @Test
+    fun `every sitting finishes, with every word recalled`() {
+        repeat(500) { seed ->
+            val random = Random(seed)
+            val words = (1..random.nextInt(1, 20)).map { word("w$it", "salita$it", "word $it") }
+            val (new, due) = words.partition { random.nextBoolean() }
+            val states = due.associate { ReviewState.keyOf(Deck.TAGALOG, it.id) to state(it.id, trouble = random.nextInt(7)) }
+            var s = StudySitting.start(due, new, states, Deck.TAGALOG) { random.nextBoolean() }
+            var steps = 0
+            while (!s.isFinished) {
+                assertTrue("sitting $seed never ends", steps++ < 2_000)
+                s = s.advance(if (random.nextInt(100) < 40) StepOutcome.WRONG else StepOutcome.CORRECT)
+            }
+            assertEquals(words.map { it.id }.toSet(), s.done)
+        }
+    }
+
+    @Test
     fun `a word that keeps failing in a sitting is rescued`() {
         val words = (1..30).map { word("w$it", "salita$it", "word $it") }
         val states = words.associate { ReviewState.keyOf(Deck.TAGALOG, it.id) to state(it.id) }
