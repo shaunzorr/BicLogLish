@@ -258,7 +258,7 @@ private fun DrillResult(drill: DrillState, onAgain: () -> Unit, onDone: () -> Un
     ) {
         Text("${drill.score}/${drill.questions.size}", style = displayStyle(56), color = if (perfect) Arcade.Success else Arcade.Text)
         Text(
-            if (perfect) "Sorted. If you mix them up again in a review, they'll be back here."
+            if (perfect) "All right. Two perfect drills on different days and the pair counts as sorted, until you mix them up again."
             else "Not quite there. Look at the difference once more and go again: a second round right away is what fixes it.",
             style = MaterialTheme.typography.bodyLarge,
             color = Arcade.TextDim,

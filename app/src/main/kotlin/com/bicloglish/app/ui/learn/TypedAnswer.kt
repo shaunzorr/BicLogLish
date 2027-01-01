@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -18,6 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -30,6 +36,7 @@ import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.theme.displayStyle
 import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerVerdict
+import com.bicloglish.core.learn.Cloze
 
 // Typed-answer pieces shared by review and free practice.
 
@@ -128,4 +135,31 @@ internal fun ConfusionNote(other: com.bicloglish.core.model.Entry, language: com
         )
         Text("Added to Confused pairs to drill side by side.", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
     }
+}
+
+/** A nudge before giving up: your hook if there is one, then the first letter and length. */
+@Composable
+internal fun RecallHint(hinted: Boolean, hint: String, hook: String?, onHint: () -> Unit) {
+    if (hinted) {
+        hook?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Arcade.Text, textAlign = TextAlign.Center) }
+        Text(hint, style = MaterialTheme.typography.titleLarge, color = Arcade.Primary, textAlign = TextAlign.Center)
+    } else {
+        TextButton(onClick = onHint) { Text("Hint") }
+    }
+}
+
+/** The whole sentence once answered, with the word you were asked for picked out. */
+@Composable
+internal fun CompletedSentence(cloze: Cloze, color: Color) {
+    Text(
+        buildAnnotatedString {
+            append(cloze.before)
+            withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) { append(cloze.answer) }
+            append(cloze.after)
+        },
+        style = MaterialTheme.typography.titleMedium,
+        color = Arcade.Text,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = 8.dp),
+    )
 }

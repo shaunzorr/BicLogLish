@@ -2,7 +2,7 @@ package com.bicloglish.core.learn
 
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.study.Deck
-import com.bicloglish.core.study.PracticeLadder
+import com.bicloglish.core.study.TroublePolicy
 import com.bicloglish.core.study.ReviewState
 import kotlin.random.Random
 
@@ -18,12 +18,12 @@ object PracticeDeck {
     fun learning(entries: Map<String, Entry>, states: Map<String, ReviewState>, deck: Deck): List<Pair<Entry, ReviewState>> =
         states.values.filter { it.deck == deck }.mapNotNull { s -> entries[s.entryId]?.let { it to s } }
 
-    /** Words you have missed at least [PracticeLadder.TROUBLING_MISSES] times: the ones to isolate. */
+    /** Words on the problem list: the ones to isolate. */
     fun troubling(learning: List<Pair<Entry, ReviewState>>): List<Pair<Entry, ReviewState>> =
-        learning.filter { PracticeLadder.isTroubling(it.second) }
+        learning.filter { TroublePolicy.isTroubling(it.second) }
 
     /**
-     * Hardest first: most missed, then most difficult (FSRS), then shortest interval; ties shuffled.
+     * Hardest first: most trouble now, most missed ever, then most difficult (FSRS), then shortest interval; ties shuffled.
      * [limit] null or <= 0 means every word.
      */
     fun select(
@@ -36,7 +36,8 @@ object PracticeDeck {
         val ordered = when (order) {
             PracticeOrder.RANDOM -> shuffled
             PracticeOrder.HARDEST_FIRST -> shuffled.sortedWith(
-                compareByDescending<Pair<Entry, ReviewState>> { it.second.misses }
+                compareByDescending<Pair<Entry, ReviewState>> { it.second.trouble }
+                    .thenByDescending { it.second.misses }
                     .thenByDescending { it.second.difficulty }
                     .thenBy { it.second.intervalDays },
             )

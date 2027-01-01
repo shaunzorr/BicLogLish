@@ -1,6 +1,8 @@
 package com.bicloglish.app.ui.learn
 
 import com.bicloglish.core.learn.AnswerCheck
+import com.bicloglish.core.learn.AnswerChecker
+import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.learn.Choice
 import com.bicloglish.core.learn.ChoiceBuilder
 import com.bicloglish.core.learn.Cloze
@@ -29,7 +31,12 @@ data class StudyRound(
     val cloze: Cloze? = null,
     /** The other real word you typed instead (recorded as a confused pair). */
     val confusedWith: Entry? = null,
+    /** Asked for the hint: the recall was helped. */
+    val hinted: Boolean = false,
 ) {
+    /** "I don't know": there is nothing to grade but a miss. */
+    val gaveUp: Boolean get() = check != null && check.verdict == AnswerVerdict.WRONG && check.closestAnswer == null
+
     val current: Entry? get() = sitting.current?.entry
     val step: StudyStep? get() = sitting.current?.step
     val isFinished: Boolean get() = sitting.isFinished
@@ -62,6 +69,12 @@ object StudyRounds {
         val cloze = round.cloze
         return if (round.step == StudyStep.CONTEXT && cloze != null) "${cloze.answer} / ${entry.text(deckLanguage)}"
         else entry.text(answer)
+    }
+
+    /** First letter and length of the word being asked for: enough to jog the memory, not to read it off. */
+    fun hint(round: StudyRound, entry: Entry, answer: Language): String {
+        val word = round.cloze?.answer ?: AnswerChecker.acceptedAnswers(entry.text(answer)).first()
+        return word.take(1) + word.drop(1).map { if (it.isLetter()) " _" else " $it" }.joinToString("")
     }
 
     /** The language a typed answer is in: the deck's for the sentence step, else the direction's answer. */

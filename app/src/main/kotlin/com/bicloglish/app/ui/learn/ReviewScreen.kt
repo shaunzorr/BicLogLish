@@ -114,7 +114,7 @@ fun ReviewScreen(
                     onSettingsChange = viewModel::updateSettings,
                     onStart = viewModel::start,
                     onPracticeAll = practiceAll,
-                    strugglingCount = state.strugglingCount,
+                    troublingCount = state.troublingCount,
                     onProblemWords = { onProblemWords(viewModel.deck) },
                 )
                 session.isFinished -> {
@@ -155,7 +155,7 @@ fun ReviewScreen(
                             combo = combo,
                             level = profile?.level,
                             onSaveHook = { viewModel.saveHook(entry.id, it) },
-                            onDone = viewModel::studied,
+                            onDone = { viewModel.studied(entry.id) },
                         )
                         StudyStep.CHOOSE -> {
                             val choice = session.choice
@@ -188,6 +188,7 @@ fun ReviewScreen(
                             onTypedChange = viewModel::onTypedChange,
                             onCheck = viewModel::checkTyped,
                             onGiveUp = viewModel::giveUp,
+                            onHint = viewModel::hint,
                             state = cardState,
                             today = viewModel.today,
                             onReveal = viewModel::reveal,
@@ -210,7 +211,7 @@ private fun ReviewStart(
     onSettingsChange: ((StudySettings) -> StudySettings) -> Unit,
     onStart: () -> Unit,
     onPracticeAll: () -> Unit,
-    strugglingCount: Int,
+    troublingCount: Int,
     onProblemWords: () -> Unit,
 ) {
     val color = languageColor(deck.language)
@@ -242,16 +243,17 @@ private fun ReviewStart(
             Text(if (ready) "Start review" else "All done for today", style = displayStyle(22))
         }
         PracticeAllButton(deck, learningCount, onPracticeAll)
-        if (strugglingCount > 0) {
+        if (troublingCount > 0) {
             GameButton(onClick = onProblemWords, color = Arcade.SurfaceHigh, contentColor = Arcade.Danger, modifier = Modifier.fillMaxWidth()) {
-                Text("$strugglingCount ${if (strugglingCount == 1) "word" else "words"} you keep missing: add hooks")
+                Text("$troublingCount ${if (troublingCount == 1) "word" else "words"} you keep missing: add hooks")
             }
         }
         ArcadePanel {
             Text("HOW A REVIEW WORKS", style = labelCaps(12), color = Arcade.TextDim)
             Text(
-                "New words: study it (root, sentence, sound), pick it from four, then type it. Missed words drop back a step " +
-                    "and come round again a few cards later. Words you keep missing get studied again before they're tested. " +
+                "New words: study it, pick it from four, then type it twice, spaced out. Words you've seen before are tried cold first " +
+                    "(there's a hint if you're stuck), because that's what makes them stick. Miss one and help comes straight away: " +
+                    "four choices, or the full study card if it keeps failing. " +
                     "Words you know well get harder: type them into a sentence. Only typed answers move a word's schedule, " +
                     "which is set by FSRS: each word comes back right before you'd likely forget it. " +
                     "Type one word for another and the pair goes to Confused pairs.",
@@ -340,6 +342,7 @@ private fun ReviewCard(
     onTypedChange: (String) -> Unit,
     onCheck: () -> Unit,
     onGiveUp: () -> Unit,
+    onHint: () -> Unit,
     state: ReviewState?,
     today: Long,
     onReveal: () -> Unit,
@@ -349,7 +352,13 @@ private fun ReviewCard(
     val fx = LocalFx.current
     val typing = answerMode == AnswerMode.TYPE
     val check = session.check
-    val suggested = check?.verdict?.suggestedGrade
+    val suggested = check?.verdict?.suggestedGrade?.let { if (session.hinted && it > Grade.HARD) Grade.HARD else it }
+    // A helped recall can't count as known, and "I don't know" is a miss.
+    fun allowed(g: Grade) = when {
+        session.gaveUp -> g == Grade.AGAIN
+        session.hinted -> g <= Grade.HARD
+        else -> true
+    }
     var misses by remember { mutableIntStateOf(0) }
 
     VerdictEffects(check) { misses++ }
@@ -397,6 +406,8 @@ private fun ReviewCard(
                         Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                         SpeakButton(entry.text(direction.prompt), direction.prompt)
                     }
+                    Spacer(Modifier.height(12.dp))
+                    RecallHint(session.hinted, StudyRounds.hint(session, entry, direction.answer), hook, onHint)
                     if (!typing) {
                         Spacer(Modifier.height(24.dp))
                         Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
@@ -426,12 +437,12 @@ private fun ReviewCard(
                         Spacer(Modifier.height(6.dp))
                         CompactBreakdown(it)
                     }
+                    cloze?.let { CompletedSentence(it, languageColor(deck.language)) }
                     MemoryHookLine(hook, Modifier.padding(top = 8.dp))
                     val third = Language.entries.firstOrNull { it != direction.prompt && it != direction.answer }
                     if (third != null && entry.text(third).isNotBlank()) {
                         Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
-                    // The sentence step already showed its sentence.
                     if (cloze == null) {
                         entry.exampleFor(direction.prompt, direction.answer)?.let {
                             Spacer(Modifier.height(10.dp))
@@ -455,6 +466,7 @@ private fun ReviewCard(
                     val highlighted = g == suggested
                     GameButton(
                         onClick = { grade(g) },
+                        enabled = allowed(g),
                         color = if (highlighted) color else Arcade.SurfaceHigh,
                         contentColor = if (highlighted) null else color,
                         height = 60.dp,

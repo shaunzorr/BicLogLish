@@ -33,7 +33,7 @@ import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.theme.labelCaps
 import com.bicloglish.app.ui.theme.languageColor
 import com.bicloglish.core.study.Deck
-import com.bicloglish.core.study.StrugglePolicy
+import com.bicloglish.core.study.TroublePolicy
 
 @Composable
 fun ProblemWordsScreen(
@@ -51,8 +51,8 @@ fun ProblemWordsScreen(
                 }
             }
             Text(
-                "Words you've missed more than once. Missed ${StrugglePolicy.MISSES}+ times and they get a rescue round in " +
-                    "your review: study first, pick from four, then type. ${StrugglePolicy.RECOVERED_STREAK} right in a row and they're off this list's red zone. " +
+                "A word lands here after ${TroublePolicy.MIN_MISSES} misses. Each time you recall it in a review on a later day it gets one " +
+                    "step closer to leaving (two after a week's gap); another miss sets it back. " +
                     "Open one to write a memory hook: it shows on the card every time.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Arcade.TextDim,
@@ -65,7 +65,7 @@ fun ProblemWordsScreen(
                 state.loading -> Unit
                 state.words.isEmpty() -> EmptyState(
                     "Nothing here yet",
-                    "Words you miss more than once in your ${state.deck.label} reviews will show up here.",
+                    "Words you keep missing in your ${state.deck.label} reviews show up here, and leave once they've stuck.",
                 )
                 else -> LazyColumn(
                     contentPadding = PaddingValues(16.dp),
@@ -98,11 +98,12 @@ private fun ProblemWordRow(word: ProblemWord, deck: Deck, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (word.struggling) "MISSED ${word.state.misses}×" else "missed ${word.state.misses}×",
+                    "${word.state.trouble} TO GO",
                     style = labelCaps(12),
                     color = if (word.struggling) Arcade.Danger else Arcade.TextDim,
                 )
             }
+            Text("Missed ${word.state.misses}× so far", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
             Text(word.entry.english, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
             word.hook?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = Arcade.Text) }
                 ?: Text("No memory hook yet: tap to add one", style = MaterialTheme.typography.bodySmall, color = Arcade.Primary)

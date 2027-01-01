@@ -70,6 +70,13 @@ class AppScreenshots {
         compose.waitForIdle()
     }
 
+    /** A wrong answer overruled as fair, the quickest way past a card. */
+    private fun missButGradeGood() {
+        compose.onNode(hasSetTextAction()).performTextInput("zzz")
+        click("Check")
+        click("Good")
+    }
+
     private fun step(name: String, block: () -> Unit) {
         runCatching(block).onFailure { println("STEP FAILED $name: $it") }
     }
@@ -103,10 +110,10 @@ class AppScreenshots {
                 shot("06_review_correct", 1200)
                 click("Good")
             } else {
-                click("I don't know"); click("Good")
+                missButGradeGood()
             }
             repeat(4) {
-                if (text("CHECK").fetchSemanticsNodes().isNotEmpty()) { click("I don't know"); click("Good") }
+                if (text("CHECK").fetchSemanticsNodes().isNotEmpty()) { missButGradeGood() }
             }
             shot("07_results", 3500)
             click("Continue")
@@ -122,7 +129,8 @@ class AppScreenshots {
             fun once(name: String) { if (seen.add(name)) shot(name, 900) }
             fun has(t: String) = text(t, substring = true).fetchSemanticsNodes().isNotEmpty()
             var steps = 0
-            while (steps++ < 120 && !has("Continue")) {
+            var misses = 0
+            while (steps++ < 250 && !has("Continue")) {
                 when {
                     has("Got it: test me") -> {
                         once(if (has("keep missing")) "07b_rescue" else "07c_meet")
@@ -136,11 +144,12 @@ class AppScreenshots {
                     }
                     has("Fill in the") -> {
                         once("07f_context")
-                        click("I don't know")
+                        compose.onNode(hasSetTextAction()).performTextInput("zzz")
+                        click("Check")
                         once("07g_context_answer")
                         click("Good")
                     }
-                    has("Check") -> { click("I don't know"); click("Good") }
+                    has("Check") -> { missButGradeGood() }
                     else -> compose.mainClock.advanceTimeBy(500)
                 }
             }

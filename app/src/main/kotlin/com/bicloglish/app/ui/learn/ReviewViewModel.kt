@@ -14,11 +14,7 @@ import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.game.PlayerProfile
 import com.bicloglish.core.game.SessionRun
 import com.bicloglish.core.learn.AnswerCheck
-import com.bicloglish.core.learn.AnswerChecker
 import com.bicloglish.core.learn.AnswerVerdict
-import com.bicloglish.core.learn.Choice
-import com.bicloglish.core.learn.ChoiceBuilder
-import com.bicloglish.core.learn.Cloze
 import com.bicloglish.core.learn.ClozeBuilder
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
@@ -29,7 +25,7 @@ import com.bicloglish.core.study.NewCardPicker
 import com.bicloglish.core.study.ReviewQueue
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.StepOutcome
-import com.bicloglish.core.study.StrugglePolicy
+import com.bicloglish.core.study.TroublePolicy
 import com.bicloglish.core.study.StudySitting
 import com.bicloglish.core.study.StudyStep
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,7 +47,7 @@ data class ReviewUiState(
     val dueCount: Int = 0,
     val newCount: Int = 0,
     /** Words in this deck you keep missing. */
-    val strugglingCount: Int = 0,
+    val troublingCount: Int = 0,
     /** Final tallies once the queue is empty, for the results screen. */
     val results: SessionRun? = null,
 )
@@ -99,6 +95,9 @@ class ReviewViewModel(
     /** Guards against double taps while an answer is being recorded. */
     private var answering = false
 
+    /** A typed answer is being marked. */
+    private var checking = false
+
     /** Words the four choices are drawn from: this deck's core words and the words you're learning. */
     private var choicePool: List<Entry> = emptyList()
 
@@ -109,9 +108,9 @@ class ReviewViewModel(
     fun refreshPlan() {
         viewModelScope.launch {
             val plan = buildPlan(study.settings(deck).first())
-            val struggling = study.loadedStates().values.count { it.deck == deck && StrugglePolicy.isStruggling(it) }
+            val troubling = study.loadedStates().values.count { it.deck == deck && TroublePolicy.isTroubling(it) }
             _uiState.update {
-                it.copy(loading = false, dueCount = plan.due.size, newCount = plan.new.size, strugglingCount = struggling)
+                it.copy(loading = false, dueCount = plan.due.size, newCount = plan.new.size, troublingCount = troubling)
             }
         }
     }
@@ -125,6 +124,7 @@ class ReviewViewModel(
             choicePool = StudyRounds.choicePool(snapshot.entries, states, deck, settings.direction.answer)
             val sitting = StudySitting.start(plan.due, plan.new, states, deck) { ClozeBuilder.build(it, deck.language) != null }
             game.startRun(deck, practice = false)
+            viewModelScope.launch { confusionTracker.warmUp(deck.language) }
             _uiState.update { it.copy(session = prepare(sitting), results = null) }
         }
     }
@@ -141,7 +141,11 @@ class ReviewViewModel(
     }
 
     /** Studied a new or rescued word: on to recognising it. */
-    fun studied() = advance(StepOutcome.SEEN)
+    fun studied(entryId: String) {
+        // A second quick tap must not skip the next card.
+        val card = _uiState.value.session?.sitting?.current ?: return
+        if (card.entry.id == entryId && (card.step == StudyStep.MEET || card.step == StudyStep.RESCUE)) advance(StepOutcome.SEEN)
+    }
 
     /** Taps one of the four choices; the screen shows the result, then calls [continueAfterChoice]. */
     fun pick(index: Int) = updateSession { s -> if (s.picked != null || s.choice == null) s else s.copy(picked = index) }
@@ -159,22 +163,27 @@ class ReviewViewModel(
 
     /** Marks the typed answer and reveals the card. */
     fun checkTyped() {
-        updateSession { s ->
-            val entry = s.current ?: return@updateSession s
-            if (s.revealed) return@updateSession s
-            s.copy(revealed = true, check = AnswerChecker.check(s.typed, expectedAnswer(s, entry)))
-        }
         val s = _uiState.value.session ?: return
         val entry = s.current ?: return
-        if (s.check?.verdict != AnswerVerdict.WRONG) return
-        val language = if (s.step == StudyStep.CONTEXT) deck.language else settings.value.direction.answer
-        val answered = s.sitting.answered
+        if (s.revealed || checking) return
+        checking = true
         viewModelScope.launch {
-            val other = confusionTracker.check(deck, entry, s.typed, language) ?: return@launch
-            // Only if still on the same exercise.
-            updateSession { cur -> if (cur.sitting.answered == answered && cur.current?.id == entry.id) cur.copy(confusedWith = other) else cur }
+            val answer = settings.value.direction.answer
+            val marked = confusionTracker.mark(
+                deck, entry, s.typed, StudyRounds.expectedAnswer(s, entry, answer, deck.language),
+                StudyRounds.answerLanguage(s, answer, deck.language),
+            )
+            updateSession { cur ->
+                // Only if still on the same exercise.
+                if (cur.revealed || cur.sitting.answered != s.sitting.answered) cur
+                else cur.copy(revealed = true, check = marked.check, confusedWith = marked.confusedWith)
+            }
+            checking = false
         }
     }
+
+    /** Shows the hint (your hook, first letter, length). */
+    fun hint() = updateSession { if (it.revealed) it else it.copy(hinted = true) }
 
     /** "I don't know": reveal and count as wrong. */
     fun giveUp() = updateSession { s ->
@@ -185,11 +194,17 @@ class ReviewViewModel(
     fun grade(grade: Grade) {
         val session = _uiState.value.session ?: return
         val entry = session.current ?: return
-        if (answering || session.step?.isGraded != true) return
+        if (answering || !session.revealed || session.step?.isGraded != true) return
+        // Helped or unanswered recalls can't be graded as known.
+        val fair = when {
+            session.gaveUp -> Grade.AGAIN
+            session.hinted && grade > Grade.HARD -> Grade.HARD
+            else -> grade
+        }
         answering = true
         viewModelScope.launch {
-            recorder.review(deck, entry.id, grade, session.check?.verdict, session.sitting.isFirstGradeOfNew(entry.id))
-            advance(if (grade == Grade.AGAIN) StepOutcome.WRONG else StepOutcome.CORRECT)
+            recorder.review(deck, entry.id, fair, session.check?.verdict, session.sitting.isFirstGradeOfNew(entry.id))
+            advance(if (fair == Grade.AGAIN) StepOutcome.WRONG else StepOutcome.CORRECT)
             answering = false
         }
     }
@@ -221,9 +236,6 @@ class ReviewViewModel(
 
     private fun prepare(sitting: StudySitting): StudyRound =
         StudyRounds.prepare(sitting, settings.value.direction.answer, deck.language, choicePool)
-
-    private fun expectedAnswer(s: StudyRound, entry: Entry): String =
-        StudyRounds.expectedAnswer(s, entry, settings.value.direction.answer, deck.language)
 
     private suspend fun buildPlan(settings: StudySettings): ReviewQueue.Plan {
         val snapshot = dictionary.snapshot.first { it.isLoaded }

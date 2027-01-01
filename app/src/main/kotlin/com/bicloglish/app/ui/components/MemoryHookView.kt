@@ -10,6 +10,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,6 +44,11 @@ fun MemoryHookEditor(
 ) {
     var editing by rememberSaveable(word) { mutableStateOf(emphasised && hook.isNullOrBlank()) }
     var draft by rememberSaveable(word) { mutableStateOf(hook.orEmpty()) }
+    // Moving on with an unsaved hook keeps it: what you just wrote is the whole point of the card.
+    val leave by rememberUpdatedState {
+        if (editing && draft.isNotBlank() && draft != hook) onSave(draft)
+    }
+    DisposableEffect(Unit) { onDispose { leave() } }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label.uppercase(), style = labelCaps(12), color = Arcade.TextDim)
         if (editing) {

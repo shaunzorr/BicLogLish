@@ -145,7 +145,7 @@ fun FlashcardScreen(
                             combo = combo,
                             level = profile?.level,
                             onSaveHook = { viewModel.saveHook(entry.id, it) },
-                            onDone = viewModel::studied,
+                            onDone = { viewModel.studied(entry.id) },
                         )
                         StudyStep.CHOOSE -> session.choice?.let { choice ->
                             ChoiceStep(
@@ -173,6 +173,7 @@ fun FlashcardScreen(
                             onTypedChange = viewModel::onTypedChange,
                             onCheck = viewModel::checkTyped,
                             onGiveUp = viewModel::giveUp,
+                            onHint = viewModel::hint,
                             onKnown = viewModel::markKnown,
                             onAgain = viewModel::markAgain,
                             breakdown = viewModel.breakdowns(entry).firstOrNull(),
@@ -265,7 +266,7 @@ private fun DeckSetup(
                 modifier = Modifier.fillMaxWidth(),
             )
             PracticePool.TROUBLING -> Text(
-                "Only the words you've missed twice or more, worst first. Each gets the full treatment: " +
+                "Only the words on your problem list, worst first. They leave it as you recall them in reviews. Each gets the full treatment: " +
                     "study it, pick it from four, then type it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -311,6 +312,7 @@ private fun CardRound(
     onTypedChange: (String) -> Unit,
     onCheck: () -> Unit,
     onGiveUp: () -> Unit,
+    onHint: () -> Unit,
     onKnown: () -> Unit,
     onAgain: () -> Unit,
     breakdown: WordBreakdown?,
@@ -354,6 +356,8 @@ private fun CardRound(
                         Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
                         SpeakButton(entry.text(direction.prompt), direction.prompt)
                     }
+                    Spacer(Modifier.height(12.dp))
+                    RecallHint(session.hinted, StudyRounds.hint(session, entry, direction.answer), hook, onHint)
                     if (!typing) {
                         Spacer(Modifier.height(24.dp))
                         Text("Tap to flip", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
@@ -377,8 +381,8 @@ private fun CardRound(
                         Spacer(Modifier.height(6.dp))
                         CompactBreakdown(it)
                     }
+                    cloze?.let { CompletedSentence(it, languageColor(deck.language)) }
                     MemoryHookLine(hook, Modifier.padding(top = 8.dp))
-                    // The sentence step already showed its sentence.
                     if (cloze == null) {
                         entry.exampleFor(direction.prompt, direction.answer)?.let {
                             Spacer(Modifier.height(10.dp))
@@ -412,6 +416,7 @@ private fun CardRound(
                 ) { Text("Again") }
                 GameButton(
                     onClick = onKnown,
+                    enabled = !session.gaveUp,
                     color = if (suggestKnown == false) Arcade.SurfaceHigh else Arcade.Success,
                     contentColor = if (suggestKnown == false) Arcade.Success else null,
                     cue = null,

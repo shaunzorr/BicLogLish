@@ -23,6 +23,8 @@ data class ReviewState(
     val stability: Double = 0.0,
     /** FSRS: how hard the word is for you, 1 (easy) to 10 (hard); 0 when unknown. */
     val difficulty: Double = 0.0,
+    /** How much trouble the word is giving you now: up with each miss, down with each recall on a later day. */
+    val trouble: Int = 0,
 ) {
     val key: String get() = keyOf(deck, entryId)
 

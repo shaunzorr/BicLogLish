@@ -37,12 +37,12 @@ object Seed {
         val states = buildList {
             bikolDue.forEach { add(state(it, Deck.BIKOL, today, 1)) }
             // Lapses double as misses, so some Bikol words count as troubling in free practice.
-            bikol.drop(dueBikol).take(40).forEachIndexed { i, e -> add(state(e, Deck.BIKOL, today + 1 + i % 9, i % 4).copy(misses = i % 4)) }
+            bikol.drop(dueBikol).take(40).forEachIndexed { i, e -> add(state(e, Deck.BIKOL, today + 1 + i % 9, i % 4).copy(misses = i % 4, trouble = i % 4)) }
             tagalog.take(60).forEachIndexed { i, e ->
                 var st = state(e, Deck.TAGALOG, today + i % 5, i % 3)
                 // Some well-known words (sentence test) and one word you keep missing (rescue).
                 if (i % 3 == 0) st = st.copy(intervalDays = 30)
-                if (i == 5) st = st.copy(misses = 6, streak = 0)
+                if (i == 5) st = st.copy(misses = 6, streak = 0, trouble = 5)
                 add(st)
             }
         }.associateBy { it.key }

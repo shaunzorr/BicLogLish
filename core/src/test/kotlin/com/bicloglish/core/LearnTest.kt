@@ -21,8 +21,8 @@ class LearnTest {
         Entry("3", "no tagalog", "x", ""),
     )
 
-    private fun state(id: String, misses: Int = 0, streak: Int = 3, reps: Int = 3, interval: Int = 5) =
-        ReviewState(id, interval, 2.5, 0, reps, 0, 0, 0, Deck.TAGALOG, misses, streak)
+    private fun state(id: String, misses: Int = 0, trouble: Int = misses, streak: Int = 3, reps: Int = 3, interval: Int = 5) =
+        ReviewState(id, interval, 2.5, 0, reps, 0, 0, 0, Deck.TAGALOG, misses, streak, trouble = trouble)
 
     @Test
     fun `word of the day is stable for a day`() {

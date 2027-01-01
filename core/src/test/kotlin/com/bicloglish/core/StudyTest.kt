@@ -19,8 +19,9 @@ class StudyTest {
     fun `first answer sets FSRS starting stability`() {
         assertEquals(0, SrsScheduler.review(null, "a", Grade.AGAIN, today).intervalDays)
         assertEquals(1, SrsScheduler.review(null, "a", Grade.HARD, today).intervalDays)
-        assertEquals(3, SrsScheduler.review(null, "a", Grade.GOOD, today).intervalDays)
-        assertEquals(15, SrsScheduler.review(null, "a", Grade.EASY, today).intervalDays)
+        // You were just shown the word, so it is always checked the next day.
+        assertEquals(1, SrsScheduler.review(null, "a", Grade.GOOD, today).intervalDays)
+        assertEquals(1, SrsScheduler.review(null, "a", Grade.EASY, today).intervalDays)
         val good = SrsScheduler.review(null, "a", Grade.GOOD, today)
         assertEquals(Fsrs.W[2], good.stability, 1e-9)
         assertTrue(good.difficulty in 1.0..10.0)
@@ -85,7 +86,7 @@ class StudyTest {
         val byId = entries.associateBy { it.id }
         val states = listOf(
             SrsScheduler.review(null, "e1", Grade.HARD, today - 1), // 1 day: due today
-            SrsScheduler.review(null, "e2", Grade.EASY, today - 1), // due later
+            SrsScheduler.review(null, "e2", Grade.EASY, today - 1).copy(dueDay = today + 9), // due later
             SrsScheduler.review(null, "e3", Grade.GOOD, today),     // introduced today, due tomorrow
             SrsScheduler.review(null, "e5", Grade.HARD, today - 1, Deck.TAGALOG), // other deck
         ).associateBy { it.key }

@@ -18,16 +18,19 @@ data class ConfusedPair(
     val lastDrillDay: Long = NEVER,
     val lastScore: Int = 0,
     val lastTotal: Int = 0,
+    /** Different days in a row with a perfect drill since the last mix-up. */
+    val cleanDays: Int = 0,
 ) {
     val key: String get() = keyOf(deck, firstId, secondId)
 
     fun other(id: String): String = if (id == firstId) secondId else firstId
 
-    /** A perfect drill after the last mix-up: you can tell them apart now. */
-    val isSorted: Boolean get() = lastTotal > 0 && lastScore == lastTotal && lastDrillDay >= lastDay
+    /** Perfect drills on [CLEAN_DAYS] different days since the last mix-up: you can tell them apart now. */
+    val isSorted: Boolean get() = cleanDays >= CLEAN_DAYS
 
     companion object {
         const val NEVER = -1L
+        const val CLEAN_DAYS = 2
 
         fun keyOf(deck: Deck, a: String, b: String): String {
             val (x, y) = sorted(a, b)
@@ -49,13 +52,18 @@ object ConfusionLog {
         if (a == b) return log
         val key = ConfusedPair.keyOf(deck, a, b)
         val existing = log[key]
-        val next = existing?.copy(count = existing.count + 1, lastDay = day) ?: ConfusedPair.of(deck, a, b, 1, day)
+        val next = existing?.copy(count = existing.count + 1, lastDay = day, cleanDays = 0) ?: ConfusedPair.of(deck, a, b, 1, day)
         return log + (key to next)
     }
 
     fun drilled(log: Map<String, ConfusedPair>, key: String, score: Int, total: Int, day: Long): Map<String, ConfusedPair> {
         val pair = log[key] ?: return log
-        return log + (key to pair.copy(drills = pair.drills + 1, lastDrillDay = day, lastScore = score, lastTotal = total))
+        val cleanDays = when {
+            score < total -> 0
+            pair.cleanDays > 0 && pair.lastDrillDay == day -> pair.cleanDays
+            else -> pair.cleanDays + 1
+        }
+        return log + (key to pair.copy(cleanDays = cleanDays, drills = pair.drills + 1, lastDrillDay = day, lastScore = score, lastTotal = total))
     }
 
     /** Combines two logs (backup restore): the bigger count and the later day win. */
@@ -75,6 +83,7 @@ object ConfusionLog {
                         lastDrillDay = drill.lastDrillDay,
                         lastScore = drill.lastScore,
                         lastTotal = drill.lastTotal,
+                        cleanDays = if (b.lastDay > a.lastDay) b.cleanDays else if (a.lastDay > b.lastDay) a.cleanDays else drill.cleanDays,
                     )
                 }
             }
@@ -83,13 +92,13 @@ object ConfusionLog {
 
 /** TSV persistence for confused pairs. */
 object ConfusionCodec {
-    private val header = listOf("deck", "first", "second", "count", "last", "drills", "drill_day", "score", "total")
+    private val header = listOf("deck", "first", "second", "count", "last", "drills", "drill_day", "score", "total", "clean_days")
 
     fun encode(log: Map<String, ConfusedPair>): String = buildString {
         appendLine(header.joinToString("\t"))
         log.values.sortedBy { it.key }.forEach { p ->
             appendLine(
-                listOf(p.deck.code, p.firstId, p.secondId, p.count, p.lastDay, p.drills, p.lastDrillDay, p.lastScore, p.lastTotal)
+                listOf(p.deck.code, p.firstId, p.secondId, p.count, p.lastDay, p.drills, p.lastDrillDay, p.lastScore, p.lastTotal, p.cleanDays)
                     .joinToString("\t"),
             )
         }
@@ -109,6 +118,7 @@ object ConfusionCodec {
                         lastDrillDay = cell("drill_day").toLongOrNull() ?: ConfusedPair.NEVER,
                         lastScore = cell("score").toIntOrNull() ?: 0,
                         lastTotal = cell("total").toIntOrNull() ?: 0,
+                        cleanDays = cell("clean_days").toIntOrNull() ?: 0,
                     )
             }.getOrNull()?.takeIf { it.firstId.isNotEmpty() && it.secondId.isNotEmpty() }
         }.associateBy { it.key }

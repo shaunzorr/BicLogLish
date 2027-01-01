@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -82,12 +83,14 @@ internal fun StudyWordStep(
     val language = deck.language
     val color = languageColor(language)
     val word = entry.text(language)
+    val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ReviewProgressHeader(session, deck, combo, level)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            LaunchedEffect(entry.id, rescue) { scroll.scrollTo(0) }
             ArcadePanel(accent = if (rescue) Arcade.Danger else color) {
                 Text(
                     if (rescue) "YOU KEEP MISSING THIS ONE" else "NEW WORD: STUDY IT FIRST",
@@ -96,7 +99,7 @@ internal fun StudyWordStep(
                 )
                 if (rescue) {
                     Text(
-                        "Missed ${state?.misses ?: 0} times. Don't just look again: find the root, say it out loud, and give it a hook.",
+                        (state?.misses?.takeIf { it > 1 }?.let { "Missed $it times. " } ?: "") + "Don't just look again: find the root, say it out loud, and give it a hook.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Arcade.TextDim,
                     )
@@ -128,7 +131,9 @@ internal fun StudyWordStep(
                 }
             }
             ArcadePanel {
-                MemoryHookEditor(hook = hook, word = word.substringBefore('/').trim(), onSave = onSaveHook, emphasised = rescue)
+                key(entry.id) {
+                    MemoryHookEditor(hook = hook, word = word.substringBefore('/').trim(), onSave = onSaveHook, emphasised = rescue)
+                }
             }
         }
         GameButton(onClick = onDone, color = color, modifier = Modifier.fillMaxWidth(), cue = Cue.FLIP) {

@@ -14,7 +14,7 @@ import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.ReviewStateCodec
 import com.bicloglish.core.study.SrsScheduler
 import com.bicloglish.core.study.StepOutcome
-import com.bicloglish.core.study.StrugglePolicy
+import com.bicloglish.core.study.TroublePolicy
 import com.bicloglish.core.study.StudySitting
 import com.bicloglish.core.study.StudyStep
 import org.junit.Assert.assertEquals
@@ -28,8 +28,8 @@ class LadderTest {
     private fun word(id: String, tl: String, en: String, pos: PartOfSpeech = PartOfSpeech.NOUN) =
         Entry(id, en, "", tl, pos)
 
-    private fun state(id: String, reps: Int = 3, interval: Int = 5, misses: Int = 0, streak: Int = 3) =
-        ReviewState(id, interval, 2.5, 0, reps, 0, 0, 0, Deck.TAGALOG, misses, streak)
+    private fun state(id: String, reps: Int = 3, interval: Int = 5, misses: Int = 0, streak: Int = 3, trouble: Int = 0) =
+        ReviewState(id, interval, 2.5, 0, reps, 0, 0, 0, Deck.TAGALOG, misses, streak, trouble = trouble)
 
     @Test
     fun `new word climbs meet then choose then recall and is done when recalled`() {
@@ -62,8 +62,9 @@ class LadderTest {
         val w = word("w", "kain", "eat")
         fun first(st: ReviewState, context: Boolean = true) =
             StudySitting.start(listOf(w), emptyList(), mapOf(st.key to st), Deck.TAGALOG) { context }.current!!.step
-        assertEquals(StudyStep.RESCUE, first(state("w", misses = 5, streak = 1)))
-        assertEquals(StudyStep.CHOOSE, first(state("w", reps = 0)))
+        // Seen before: always tried cold first, or the schedule can't tell whether you knew it.
+        assertEquals(StudyStep.RECALL, first(state("w", misses = 5, trouble = 5)))
+        assertEquals(StudyStep.RECALL, first(state("w", reps = 0)))
         assertEquals(StudyStep.CONTEXT, first(state("w", reps = 4, interval = 30)))
         assertEquals(StudyStep.RECALL, first(state("w", reps = 4, interval = 30), context = false))
         assertEquals(StudyStep.RECALL, first(state("w", reps = 3, interval = 30)))
@@ -71,17 +72,45 @@ class LadderTest {
     }
 
     @Test
-    fun `misses and streak are tracked and struggling ends after a run of correct answers`() {
-        var st: ReviewState? = null
-        repeat(4) { st = SrsScheduler.review(st, "w", Grade.AGAIN, 1, Deck.TAGALOG) }
-        assertEquals(4, st!!.misses)
-        assertTrue(StrugglePolicy.isStruggling(st))
-        repeat(3) { st = SrsScheduler.review(st, "w", Grade.GOOD, 2, Deck.TAGALOG) }
-        assertEquals(3, st!!.streak)
-        assertFalse(StrugglePolicy.isStruggling(st))
-        val decoded = ReviewStateCodec.decode(ReviewStateCodec.encode(listOf(st!!))).values.single()
-        assertEquals(4, decoded.misses)
-        assertEquals(3, decoded.streak)
+    fun `a word is tagged by misses and let go by recalls on later days`() {
+        var st = SrsScheduler.review(null, "w", Grade.AGAIN, 1, Deck.TAGALOG)
+        assertFalse("one slip is not a problem word", TroublePolicy.isTroubling(st))
+        repeat(3) { st = SrsScheduler.review(st, "w", Grade.AGAIN, 1) }
+        assertTrue(TroublePolicy.isStruggling(st) && TroublePolicy.isTroubling(st))
+        // Right answers minutes after seeing it prove nothing.
+        repeat(5) { st = SrsScheduler.review(st, "w", Grade.GOOD, 1) }
+        assertEquals(4, st.trouble)
+        st = SrsScheduler.review(st, "w", Grade.GOOD, 2)
+        assertFalse(TroublePolicy.isStruggling(st))
+        assertTrue(TroublePolicy.isTroubling(st))
+        st = SrsScheduler.review(st, "w", Grade.HARD, 3)
+        assertEquals("hard takes nothing off", 3, st.trouble)
+        st = SrsScheduler.review(st, "w", Grade.GOOD, 4)
+        st = SrsScheduler.review(st, "w", Grade.GOOD, 11) // a week's gap counts double
+        assertFalse(TroublePolicy.isTroubling(st))
+        // Forgetting it again puts it straight back.
+        st = SrsScheduler.review(st, "w", Grade.AGAIN, 20)
+        assertTrue(TroublePolicy.isTroubling(st))
+        assertEquals(st, ReviewStateCodec.decode(ReviewStateCodec.encode(listOf(st))).values.single())
+    }
+
+    @Test
+    fun `a word that keeps failing in a sitting is rescued`() {
+        val words = (1..30).map { word("w$it", "salita$it", "word $it") }
+        val states = words.associate { ReviewState.keyOf(Deck.TAGALOG, it.id) to state(it.id) }
+        var s = StudySitting.start(words, emptyList(), states, Deck.TAGALOG) { false }
+        val steps = mutableListOf<StudyStep>()
+        while (!s.isFinished) {
+            val card = s.current!!
+            if (card.entry.id == "w1") steps += card.step
+            val miss = card.entry.id == "w1" && card.step == StudyStep.RECALL && steps.count { it == StudyStep.RECALL } <= 2
+            s = s.advance(if (miss) StepOutcome.WRONG else StepOutcome.CORRECT)
+        }
+        // Missed cold, missed again -> rescue, then recalled twice, spaced out, before it's done.
+        assertEquals(
+            listOf(StudyStep.RECALL, StudyStep.CHOOSE, StudyStep.RECALL, StudyStep.RESCUE, StudyStep.CHOOSE, StudyStep.RECALL, StudyStep.RECALL),
+            steps,
+        )
     }
 
     @Test
@@ -90,6 +119,7 @@ class LadderTest {
         val s = ReviewStateCodec.decode(old).values.single()
         assertEquals(2, s.misses)
         assertEquals(0, s.streak)
+        assertEquals(2, s.trouble)
     }
 
     @Test

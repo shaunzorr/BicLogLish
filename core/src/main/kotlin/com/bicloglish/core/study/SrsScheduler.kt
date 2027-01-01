@@ -26,7 +26,14 @@ object SrsScheduler {
                 Fsrs.next(Fsrs.fromSm2(previous.intervalDays, previous.ease), grade, elapsed(previous, today))
             else -> Fsrs.initial(grade)
         }
-        val interval = if (grade == Grade.AGAIN) 0 else Fsrs.interval(memory.stability, retention)
+        // The first day with a word, or after missing it earlier today, the answer was on screen minutes ago:
+        // getting it right proves little, so it is checked again tomorrow whatever the model says.
+        val gapDays = previous?.let { (today - it.lastReviewedDay).coerceAtLeast(0) } ?: 0
+        val interval = when {
+            grade == Grade.AGAIN -> 0
+            gapDays == 0L -> 1
+            else -> Fsrs.interval(memory.stability, retention)
+        }
         val state = previous ?: ReviewState(
             entryId = entryId, intervalDays = 0, ease = LEGACY_EASE, dueDay = today,
             reps = 0, lapses = 0, introducedDay = today, lastReviewedDay = today, deck = deck,
@@ -41,6 +48,7 @@ object SrsScheduler {
             streak = if (grade == Grade.AGAIN) 0 else state.streak + 1,
             stability = memory.stability,
             difficulty = memory.difficulty,
+            trouble = TroublePolicy.next(state.trouble, grade, gapDays),
         )
     }
 

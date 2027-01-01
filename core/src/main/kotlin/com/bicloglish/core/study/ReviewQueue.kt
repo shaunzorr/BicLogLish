@@ -31,7 +31,7 @@ object ReviewQueue {
         val deckStates = states.values.filter { it.deck == deck }
         val due = deckStates
             .filter { it.isDue(today) }
-            .sortedWith(compareBy<ReviewState> { it.dueDay }.thenBy { it.entryId })
+            .sortedWith(compareBy<ReviewState> { it.dueDay }.thenBy { "$today:${it.entryId}".hashCode() * MIX })
             .mapNotNull { allEntries[it.entryId] }
         val introducedToday = deckStates.count { it.introducedDay == today }
         val allowance = (newPerDay - introducedToday).coerceAtLeast(0)
@@ -50,6 +50,9 @@ object ReviewQueue {
         }
         return Plan(due, new)
     }
+
+    /** Scrambles the order within a day; sorting by id put look-alikes (spelled alike) next to each other. */
+    private const val MIX = -1640531527
 
     private fun keys(entry: Entry, deck: Deck): List<String> =
         AnswerChecker.acceptedAnswers(entry.text(deck.language)).map(AnswerChecker::key).filter { it.length >= 3 }

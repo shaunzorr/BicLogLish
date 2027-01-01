@@ -9,6 +9,7 @@ import com.bicloglish.core.confusion.ConfusionDetector
 import com.bicloglish.core.confusion.ConfusionLog
 import com.bicloglish.core.confusion.LookAlikes
 import com.bicloglish.core.confusion.PairDrill
+import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
 import com.bicloglish.core.study.Deck
@@ -39,6 +40,16 @@ class ConfusionTest {
     }
 
     @Test
+    fun `one letter off is a typo unless it spells another common word`() {
+        fun mark(typed: String, common: Boolean = true) = ConfusionDetector.mark(typed, "bili", bili, index, emptyList(), { common })
+        assertEquals(AnswerVerdict.WRONG, mark("bilis").check.verdict)
+        assertEquals("bilis", mark("bilis").confusedWith?.id)
+        assertEquals(AnswerVerdict.CLOSE, mark("bilis", common = false).check.verdict)
+        assertEquals(AnswerVerdict.CLOSE, mark("bilo").check.verdict)
+        assertEquals(AnswerVerdict.CORRECT, mark("bili").check.verdict)
+    }
+
+    @Test
     fun `typos, the right answer and synonyms are not confusions`() {
         assertNull(ConfusionDetector.detect("bili", bili, index, all))
         assertNull(ConfusionDetector.detect("zzz", bili, index, all))
@@ -55,6 +66,9 @@ class ConfusionTest {
         assertEquals("bili", pair.firstId)
         assertFalse(pair.isSorted)
         log = ConfusionLog.drilled(log, pair.key, 6, 6, 12)
+        log = ConfusionLog.drilled(log, pair.key, 6, 6, 12)
+        assertFalse("one day isn't enough", log.values.single().isSorted)
+        log = ConfusionLog.drilled(log, pair.key, 6, 6, 13)
         assertTrue(log.values.single().isSorted)
         // Mixing them up again after the drill makes it unsorted again.
         log = ConfusionLog.record(log, Deck.TAGALOG, "bili", "bilis", 13)

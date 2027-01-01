@@ -13,7 +13,6 @@ import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.game.PlayerProfile
 import com.bicloglish.core.game.SessionRun
 import com.bicloglish.core.learn.AnswerCheck
-import com.bicloglish.core.learn.AnswerChecker
 import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.learn.ClozeBuilder
@@ -30,6 +29,7 @@ import com.bicloglish.core.study.PracticeLadder
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.StepOutcome
 import com.bicloglish.core.study.StudySitting
+import com.bicloglish.core.study.StudyStep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -118,6 +118,9 @@ class FlashcardViewModel(
     /** Guards against double taps while an answer is being recorded. */
     private var answering = false
 
+    /** A typed answer is being marked. */
+    private var checking = false
+
     private var choicePool: List<Entry> = emptyList()
 
     private val direction: FlashcardDirection get() = _uiState.value.options.direction
@@ -162,6 +165,7 @@ class FlashcardViewModel(
                 ClozeBuilder.build(it, deck.language) != null
             }
             game.startRun(deck, practice = true)
+            viewModelScope.launch { confusionTracker.warmUp(deck.language) }
             _uiState.update { it.copy(session = prepare(sitting), results = null) }
         }
     }
@@ -178,7 +182,11 @@ class FlashcardViewModel(
     }
 
     /** Studied a word: on to recognising it. */
-    fun studied() = advance(StepOutcome.SEEN)
+    fun studied(entryId: String) {
+        // A second quick tap must not skip the next card.
+        val card = _uiState.value.session?.sitting?.current ?: return
+        if (card.entry.id == entryId && (card.step == StudyStep.MEET || card.step == StudyStep.RESCUE)) advance(StepOutcome.SEEN)
+    }
 
     fun pick(index: Int) = updateSession { s -> if (s.picked != null || s.choice == null) s else s.copy(picked = index) }
 
@@ -195,21 +203,27 @@ class FlashcardViewModel(
 
     /** Marks the typed answer and reveals the card; a wrong answer that is another real word is noted. */
     fun checkTyped() {
-        updateSession { s ->
-            val entry = s.current ?: return@updateSession s
-            if (s.revealed) return@updateSession s
-            s.copy(revealed = true, check = AnswerChecker.check(s.typed, StudyRounds.expectedAnswer(s, entry, direction.answer, deck.language)))
-        }
         val s = _uiState.value.session ?: return
         val entry = s.current ?: return
-        if (s.check?.verdict != AnswerVerdict.WRONG) return
-        val answered = s.sitting.answered
-        val language = StudyRounds.answerLanguage(s, direction.answer, deck.language)
+        if (s.revealed || checking) return
+        checking = true
         viewModelScope.launch {
-            val other = confusionTracker.check(deck, entry, s.typed, language) ?: return@launch
-            updateSession { cur -> if (cur.sitting.answered == answered && cur.current?.id == entry.id) cur.copy(confusedWith = other) else cur }
+            val answer = direction.answer
+            val marked = confusionTracker.mark(
+                deck, entry, s.typed, StudyRounds.expectedAnswer(s, entry, answer, deck.language),
+                StudyRounds.answerLanguage(s, answer, deck.language),
+            )
+            updateSession { cur ->
+                // Only if still on the same exercise.
+                if (cur.revealed || cur.sitting.answered != s.sitting.answered) cur
+                else cur.copy(revealed = true, check = marked.check, confusedWith = marked.confusedWith)
+            }
+            checking = false
         }
     }
+
+    /** Shows the hint (your hook, first letter, length). */
+    fun hint() = updateSession { if (it.revealed) it else it.copy(hinted = true) }
 
     /** "I don't know": reveal and count as wrong. */
     fun giveUp() = updateSession { s ->
@@ -226,7 +240,7 @@ class FlashcardViewModel(
      */
     private fun answer(known: Boolean) {
         val session = _uiState.value.session ?: return
-        if (session.current == null || answering || session.step?.isGraded != true) return
+        if (session.current == null || answering || !session.revealed || session.step?.isGraded != true) return
         answering = true
         val typed = session.check?.verdict
         viewModelScope.launch {

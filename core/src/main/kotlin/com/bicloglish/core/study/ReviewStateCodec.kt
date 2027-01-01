@@ -2,13 +2,13 @@ package com.bicloglish.core.study
 
 /** TSV persistence for review states. */
 object ReviewStateCodec {
-    private val header = listOf("deck", "id", "interval", "ease", "due", "reps", "lapses", "introduced", "last", "misses", "streak", "stability", "difficulty")
+    private val header = listOf("deck", "id", "interval", "ease", "due", "reps", "lapses", "introduced", "last", "misses", "streak", "stability", "difficulty", "trouble")
 
     fun encode(states: Collection<ReviewState>): String = buildString {
         appendLine(header.joinToString("\t"))
         states.sortedBy { it.key }.forEach { s ->
             appendLine(
-                listOf(s.deck.code, s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay, s.misses, s.streak, s.stability, s.difficulty)
+                listOf(s.deck.code, s.entryId, s.intervalDays, s.ease, s.dueDay, s.reps, s.lapses, s.introducedDay, s.lastReviewedDay, s.misses, s.streak, s.stability, s.difficulty, s.trouble)
                     .joinToString("\t")
             )
         }
@@ -24,6 +24,9 @@ object ReviewStateCodec {
             fun cell(name: String) = col[name]?.let { c.getOrNull(it) }?.trim().orEmpty()
             val id = cell("id").ifEmpty { return@mapNotNull null }
             runCatching {
+                // Older files have no miss columns: forgetting a known card is at least a miss.
+                val misses = cell("misses").toIntOrNull() ?: cell("lapses").toInt()
+                val streak = cell("streak").toIntOrNull() ?: 0
                 ReviewState(
                     entryId = id,
                     intervalDays = cell("interval").toInt(),
@@ -34,11 +37,11 @@ object ReviewStateCodec {
                     introducedDay = cell("introduced").toLong(),
                     lastReviewedDay = cell("last").toLong(),
                     deck = Deck.fromCode(cell("deck")) ?: Deck.BIKOL,
-                    // Older files have no miss columns: forgetting a known card is at least a miss.
-                    misses = cell("misses").toIntOrNull() ?: cell("lapses").toInt(),
-                    streak = cell("streak").toIntOrNull() ?: 0,
+                    misses = misses,
+                    streak = streak,
                     stability = cell("stability").toDoubleOrNull() ?: 0.0,
                     difficulty = cell("difficulty").toDoubleOrNull() ?: 0.0,
+                    trouble = cell("trouble").toIntOrNull() ?: TroublePolicy.fromHistory(misses, streak),
                 )
             }.getOrNull()
         }.associateBy { it.key }

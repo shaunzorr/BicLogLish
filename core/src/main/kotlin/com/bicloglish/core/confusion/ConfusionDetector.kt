@@ -1,5 +1,6 @@
 package com.bicloglish.core.confusion
 
+import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerChecker
 import com.bicloglish.core.learn.AnswerVerdict
 import com.bicloglish.core.model.Entry
@@ -26,6 +27,27 @@ class AnswerIndex(entries: List<Entry>, val language: Language) {
  * "bili" (buy). Those are the pairs worth drilling side by side.
  */
 object ConfusionDetector {
+    /** A marked answer, and the other real word that was typed instead, if any. */
+    data class Marked(val check: AnswerCheck, val confusedWith: Entry?)
+
+    /**
+     * Marks [typed] against [expected]. What looks like a small typo is wrong when it exactly spells another
+     * word you could mean: bilis (speed) is one letter from bili (buy), but not a misspelling of it.
+     * @param isCommon words common enough, or studied, for that to be likely; a rare word is taken as a typo
+     */
+    fun mark(
+        typed: String, expected: String, target: Entry, index: AnswerIndex, learning: Collection<Entry>,
+        isCommon: (Entry) -> Boolean, prefer: (Entry) -> Int = { 0 },
+    ): Marked {
+        val check = AnswerChecker.check(typed, expected)
+        val other = when (check.verdict) {
+            AnswerVerdict.CORRECT -> null
+            AnswerVerdict.CLOSE -> detect(typed, target, index, emptyList(), prefer)?.takeIf(isCommon)
+            AnswerVerdict.WRONG -> detect(typed, target, index, learning, prefer)
+        }
+        return Marked(if (other == null) check else check.copy(verdict = AnswerVerdict.WRONG), other)
+    }
+
     /**
      * The word you typed instead of [target], or null if what you typed isn't another word.
      * An exact match anywhere in the dictionary counts; a near miss (small typo) only against [learning],
@@ -50,7 +72,7 @@ object ConfusionDetector {
 
     private fun meaning(text: String) = text.lowercase().split(Regex("[^a-z]+")).filter { it.length > 2 && it !in stop }.toSet()
 
-    private fun sameMeaning(a: Entry, b: Entry) = (meaning(a.english) intersect meaning(b.english)).isNotEmpty()
+    internal fun sameMeaning(a: Entry, b: Entry) = (meaning(a.english) intersect meaning(b.english)).isNotEmpty()
 }
 
 /** Look-alike words among the ones you're learning: likely to get mixed up even if you haven't yet. */
@@ -64,7 +86,7 @@ object LookAlikes {
             for (j in i + 1 until keyed.size) {
                 val (a, ak) = keyed[i]
                 val (b, bk) = keyed[j]
-                if (ak.any { x -> bk.any { y -> x != y && TextDistance.looksAlike(x, y) } }) {
+                if (!ConfusionDetector.sameMeaning(a, b) && ak.none { it in bk } && ak.any { x -> bk.any { y -> x != y && TextDistance.looksAlike(x, y) } }) {
                     out += a to b
                     if (out.size >= limit) return out
                 }

@@ -24,7 +24,9 @@ object ClozeBuilder {
             .filter { it.isNotEmpty() }
             .toSet()
         if (wanted.isEmpty()) return null
-        val match = token.findAll(example.text).firstOrNull { key(it.value) in wanted } ?: return null
+        val match = token.findAll(example.text).filter { key(it.value) in wanted }.toList()
+            // The word twice in one sentence would give the answer away.
+            .singleOrNull() ?: return null
         return Cloze(
             before = example.text.substring(0, match.range.first),
             after = example.text.substring(match.range.last + 1),

@@ -10,7 +10,7 @@ import com.bicloglish.app.ui.navigation.Routes
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.ReviewState
-import com.bicloglish.core.study.StrugglePolicy
+import com.bicloglish.core.study.TroublePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 data class ProblemWord(val entry: Entry, val state: ReviewState, val hook: String?) {
-    val struggling: Boolean get() = StrugglePolicy.isStruggling(state)
+    val struggling: Boolean get() = TroublePolicy.isStruggling(state)
 }
 
 data class ProblemWordsUiState(
@@ -27,7 +27,7 @@ data class ProblemWordsUiState(
     val words: List<ProblemWord> = emptyList(),
 )
 
-/** Words you have missed more than once in a deck: the ones you keep missing first. */
+/** The words on a deck's problem list, most trouble first. They leave it as you recall them on later days. */
 class ProblemWordsViewModel(
     savedStateHandle: SavedStateHandle,
     dictionary: DictionaryRepository,
@@ -42,17 +42,13 @@ class ProblemWordsViewModel(
         combine(deck, dictionary.snapshot, study.states, hooks.hooks) { deck, snapshot, states, hookMap ->
             if (!snapshot.isLoaded || states == null) return@combine ProblemWordsUiState(deck = deck)
             val words = states.values
-                .filter { it.deck == deck && it.misses >= MIN_MISSES }
+                .filter { it.deck == deck && TroublePolicy.isTroubling(it) }
                 .mapNotNull { s -> snapshot.entry(s.entryId)?.let { ProblemWord(it, s, hookMap?.get(s.key)) } }
-                .sortedWith(compareByDescending<ProblemWord> { it.struggling }.thenByDescending { it.state.misses })
+                .sortedWith(compareByDescending<ProblemWord> { it.state.trouble }.thenByDescending { it.state.misses })
             ProblemWordsUiState(loading = false, deck = deck, words = words)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProblemWordsUiState())
 
     fun selectDeck(next: Deck) {
         deck.value = next
-    }
-
-    private companion object {
-        const val MIN_MISSES = 2
     }
 }
