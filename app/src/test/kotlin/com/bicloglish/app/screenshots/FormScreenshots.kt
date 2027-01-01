@@ -12,7 +12,16 @@ import com.bicloglish.app.ui.editor.EntryEditorScreen
 import com.bicloglish.app.ui.fx.StarfieldBackground
 import com.bicloglish.app.ui.listening.ListeningCard
 import com.bicloglish.app.ui.listening.ListeningRound
+import com.bicloglish.app.ui.learn.ChoiceStep
+import com.bicloglish.app.ui.learn.StudyRounds
+import com.bicloglish.app.ui.learn.StudyWordStep
 import com.bicloglish.core.learn.Choice
+import com.bicloglish.core.learn.FlashcardDirection
+import com.bicloglish.core.learn.SentenceBank
+import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.SittingCard
+import com.bicloglish.core.study.StudySitting
+import com.bicloglish.core.study.StudyStep
 import com.bicloglish.core.listen.ListeningSitting
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
@@ -69,6 +78,33 @@ class FormScreenshots {
             combo = 3, level = null, onTypedChange = {}, onCheck = {}, onGiveUp = {}, onPick = {}, onNext = {}, onNoVoice = {},
         )
     }
+
+    private val markers = listOf("sa" to "to, at, in, on", "ang" to "marks what the sentence is about: \"the\"", "si" to "goes before a name", "mga" to "makes it plural", "ay" to "joins: \"is\"")
+        .map { (word, gloss) -> Entry(word, gloss, "", word, gloss = gloss, cardTagalog = word, usage = "m") }
+    private val bank = SentenceBank.parse(
+        "lang\tword\ttext\tenglish\ntl\tsa\tMay baso sa mesa.\tThere is a glass on the table.\ntl\tsa\tGawin mo sa Lunes.\tDo it Monday.\ntl\tsa\tSa kanan ka lang!\tKeep to the right!",
+    )
+
+    @Test fun grammarWordStudy() = render("07j_grammar_study") {
+        StudyWordStep(
+            session = grammarRound(StudyStep.MEET), entry = markers[0], deck = Deck.TAGALOG, rescue = false, state = null,
+            breakdowns = emptyList(), sentences = bank.of(markers[0], Language.TAGALOG), onSkip = {}, hook = null,
+            combo = 0, level = null, onSaveHook = {}, onDone = {},
+        )
+    }
+
+    @Test fun grammarWordChoice() = render("07i_grammar_choice") {
+        val round = grammarRound(StudyStep.CHOOSE)
+        ChoiceStep(
+            session = round, entry = markers[0], deck = Deck.TAGALOG, direction = FlashcardDirection.ENGLISH_TO_TAGALOG,
+            choice = round.choice!!, picked = null, combo = 0, level = null, onPick = {}, onContinue = {},
+        )
+    }
+
+    private fun grammarRound(step: StudyStep) = StudyRounds.prepare(
+        StudySitting(listOf(SittingCard(markers[0], step)), emptySet()),
+        Language.TAGALOG, Language.TAGALOG, markers, bank,
+    )
 
     @Test fun updates() = render("24_updates") { UpdateScreen(onBack = {}) }
 }
