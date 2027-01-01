@@ -131,7 +131,11 @@ class AppScreenshots {
             fun has(t: String) = text(t, substring = true).fetchSemanticsNodes().isNotEmpty()
             var steps = 0
             var misses = 0
-            while (steps++ < 250 && !has("Continue")) {
+            // Answers are saved on real threads, so waiting is by the clock, not by loop count.
+            val end = System.currentTimeMillis() + 120_000
+            var lastMove = System.currentTimeMillis()
+            while (System.currentTimeMillis() < end && !has("Continue")) {
+                if (System.currentTimeMillis() - lastMove > 10_000) { println("STEP FAILED tagalog ladder: STALLED"); break }
                 when {
                     has("Got it: test me") -> {
                         once(if (has("keep missing")) "07b_rescue" else "07c_meet")
@@ -160,9 +164,17 @@ class AppScreenshots {
                         click("Again")
                     }
                     has("Check") -> missButGradeGood()
-                    else -> compose.mainClock.advanceTimeBy(500)
+                    else -> {
+                        Thread.sleep(20)
+                        compose.mainClock.advanceTimeBy(100)
+                        compose.waitForIdle()
+                        continue
+                    }
                 }
+                steps++
+                lastMove = System.currentTimeMillis()
             }
+            println("LADDER finished=${has("Continue")} after $steps exercises")
             shot("07h_tagalog_results", 3500)
             click("Continue")
             back()
