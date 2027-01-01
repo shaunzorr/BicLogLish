@@ -134,9 +134,11 @@ class AppScreenshots {
             // Answers are saved on real threads, so waiting is by the clock, not by loop count.
             val end = System.currentTimeMillis() + 120_000
             var lastMove = System.currentTimeMillis()
-            while (System.currentTimeMillis() < end && !has("Continue")) {
+            while (System.currentTimeMillis() < end && !has("Review complete")) {
                 if (System.currentTimeMillis() - lastMove > 10_000) { println("STEP FAILED tagalog ladder: STALLED"); break }
                 when {
+                    // A level-up in the middle of the review.
+                    has("Tap to continue") -> click("Tap to continue")
                     has("Got it: test me") -> {
                         once(if (has("keep missing")) "07b_rescue" else "07c_meet")
                         click("Got it: test me")
@@ -174,7 +176,7 @@ class AppScreenshots {
                 steps++
                 lastMove = System.currentTimeMillis()
             }
-            println("LADDER finished=${has("Continue")} after $steps exercises")
+            println("STEP tagalog ladder finished=${has("Review complete")} after $steps exercises")
             shot("07h_tagalog_results", 3500)
             click("Continue")
             back()
