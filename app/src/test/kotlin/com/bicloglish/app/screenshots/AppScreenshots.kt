@@ -155,7 +155,8 @@ class AppScreenshots {
                         click("Check")
                         waitFor("Good")
                         once("07g_context_answer")
-                        click("Good")
+                        // Missing some brings grammar words back as "which one fits?".
+                        click(if (misses++ < 14) "Again" else "Good")
                     }
                     // Miss everything once: the word you keep missing then gets its rescue card.
                     has("Check") && misses++ < 14 -> {
