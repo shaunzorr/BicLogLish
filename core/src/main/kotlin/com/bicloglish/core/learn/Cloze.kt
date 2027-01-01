@@ -2,6 +2,7 @@ package com.bicloglish.core.learn
 
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
+import com.bicloglish.core.model.UsageExample
 import com.bicloglish.core.search.TextNormalizer
 
 /** A sentence with the word blanked out: "Gusto kong ___ ng mangga." The answer is the word as written there. */
@@ -11,14 +12,13 @@ object ClozeBuilder {
     private val token = Regex("[\\p{L}'’-]+")
 
     /**
-     * Blanks [entry]'s word out of its [language] example, if the example uses it as written (any listed
-     * variant). Inflected forms are not guessed: no exact match, no cloze.
+     * Blanks [entry]'s word out of [example], if the example uses it as written (any accepted spelling).
+     * Inflected forms are not guessed: no exact match, no cloze.
      */
-    fun build(entry: Entry, language: Language): Cloze? {
-        val example = entry.example(language) ?: return null
+    fun build(entry: Entry, example: UsageExample): Cloze? {
         if (example.english.isBlank()) return null
         // Single words only (hyphens allowed: mag-aral), compared without accents or hyphens.
-        val wanted = AnswerChecker.acceptedAnswers(entry.text(language))
+        val wanted = AnswerChecker.acceptedAnswers(entry.accepted(example.language))
             .filter { !it.trim().contains(' ') }
             .map(::key)
             .filter { it.isNotEmpty() }
@@ -34,6 +34,12 @@ object ClozeBuilder {
             translation = example.english,
         )
     }
+
+    fun build(entry: Entry, language: Language): Cloze? = entry.example(language)?.let { build(entry, it) }
+
+    /** Every fill-in the sentences allow, so a word isn't always tested with the same one. */
+    fun all(entry: Entry, language: Language, sentences: SentenceBank): List<Cloze> =
+        sentences.of(entry, language).mapNotNull { build(entry, it) }
 
     private fun key(word: String): String = TextNormalizer.normalize(word).replace(" ", "")
 }

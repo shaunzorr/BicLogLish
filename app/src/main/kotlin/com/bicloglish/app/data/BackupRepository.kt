@@ -69,8 +69,10 @@ class BackupRepository(
         },
         hooks.hooks,
         confusions.pairs,
-    ) { data, hookMap, pairs ->
-        if (data == null || hookMap == null || pairs == null) null else data.copy(hooks = hookMap, confusions = pairs)
+        study.choices,
+    ) { data, hookMap, pairs, choices ->
+        if (data == null || hookMap == null || pairs == null || choices == null) null
+        else data.copy(hooks = hookMap, confusions = pairs, choices = choices)
     }
 
     // Must come after every property autoBackup() reads: the collector starts on another thread at
@@ -131,6 +133,7 @@ class BackupRepository(
         merged.game?.let { game.replace(it) }
         hooks.replaceAll(merged.hooks)
         confusions.replaceAll(merged.confusions)
+        study.replaceChoices { merged.choices }
         RestoreSummary(incoming.favoriteIds.size, incoming.userEntries.size, incoming.reviews.size)
     }
 

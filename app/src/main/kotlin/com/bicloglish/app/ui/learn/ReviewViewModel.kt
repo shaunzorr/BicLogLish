@@ -15,9 +15,9 @@ import com.bicloglish.core.game.PlayerProfile
 import com.bicloglish.core.game.SessionRun
 import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerVerdict
-import com.bicloglish.core.learn.ClozeBuilder
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
+import com.bicloglish.core.model.UsageExample
 import com.bicloglish.core.morphology.WordBreakdown
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.Grade
@@ -87,8 +87,8 @@ class ReviewViewModel(
     val profile: StateFlow<PlayerProfile?> = game.profile
 
     /** Words already in this language's review deck (available for free practice). */
-    val learningCount: StateFlow<Int> = combine(dictionary.snapshot, study.states.filterNotNull()) { snapshot, states ->
-        val ids = snapshot.entries.mapTo(HashSet()) { it.id }
+    val learningCount: StateFlow<Int> = combine(dictionary.snapshot, study.states.filterNotNull(), study.choices) { snapshot, states, choices ->
+        val ids = snapshot.studied(deck, choices)
         states.values.count { it.deck == deck && it.entryId in ids }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
@@ -108,7 +108,8 @@ class ReviewViewModel(
     fun refreshPlan() {
         viewModelScope.launch {
             val plan = buildPlan(study.settings(deck).first())
-            val troubling = study.loadedStates().values.count { it.deck == deck && TroublePolicy.isTroubling(it) }
+            val studied = dictionary.snapshot.first { it.isLoaded }.studied(deck, study.loadedChoices())
+            val troubling = study.loadedStates().values.count { it.deck == deck && it.entryId in studied && TroublePolicy.isTroubling(it) }
             _uiState.update {
                 it.copy(loading = false, dueCount = plan.due.size, newCount = plan.new.size, troublingCount = troubling)
             }
@@ -121,13 +122,16 @@ class ReviewViewModel(
             val plan = buildPlan(settings)
             val states = study.loadedStates()
             val snapshot = dictionary.snapshot.first { it.isLoaded }
-            choicePool = StudyRounds.choicePool(snapshot.entries, states, deck, settings.direction.answer)
-            val sitting = StudySitting.start(plan.due, plan.new, states, deck) { ClozeBuilder.build(it, deck.language) != null }
+            choicePool = StudyRounds.choicePool(snapshot.studied(deck, study.loadedChoices()).values.toList(), states, deck, settings.direction.answer)
+            val sitting = StudySitting.start(plan.due, plan.new, states, deck) { StudyRounds.canUseSentence(it, deck.language, snapshot.sentences) }
             game.startRun(deck, practice = false)
             viewModelScope.launch { confusionTracker.warmUp(deck.language) }
             _uiState.update { it.copy(session = prepare(sitting), results = null) }
         }
     }
+
+    /** Sentences for the study card. */
+    fun sentences(entry: Entry): List<UsageExample> = dictionary.snapshot.value.sentences.of(entry, deck.language)
 
     /** How the words on a card are built (both languages, the deck's first). */
     fun breakdowns(entry: Entry): List<WordBreakdown> {
@@ -222,9 +226,19 @@ class ReviewViewModel(
         }
     }
 
+    /** Takes a word out of this deck for good (the word list can bring it back). */
+    fun skipWord(entryId: String) {
+        viewModelScope.launch { study.setStudied(deck, entryId, study = false) }
+        val session = _uiState.value.session ?: return
+        show(session.sitting.without(entryId))
+    }
+
     private fun advance(outcome: StepOutcome) {
         val session = _uiState.value.session ?: return
-        val next = session.sitting.advance(outcome)
+        show(session.sitting.advance(outcome))
+    }
+
+    private fun show(next: StudySitting) {
         _uiState.update { it.copy(session = prepare(next)) }
         if (next.isFinished) {
             viewModelScope.launch {
@@ -235,14 +249,14 @@ class ReviewViewModel(
     }
 
     private fun prepare(sitting: StudySitting): StudyRound =
-        StudyRounds.prepare(sitting, settings.value.direction.answer, deck.language, choicePool)
+        StudyRounds.prepare(sitting, settings.value.direction.answer, deck.language, choicePool, dictionary.snapshot.value.sentences)
 
     private suspend fun buildPlan(settings: StudySettings): ReviewQueue.Plan {
         val snapshot = dictionary.snapshot.first { it.isLoaded }
         val states = study.loadedStates()
         val favorites = dictionary.favoriteIds.first()
-        val byId = snapshot.entries.associateBy { it.id }
-        val candidates = NewCardPicker.candidates(snapshot.entries, favorites, settings.source, deck) { e ->
+        val byId = snapshot.studied(deck, study.loadedChoices())
+        val candidates = NewCardPicker.candidates(byId.values.toList(), favorites, settings.source, deck) { e ->
             e.text(settings.direction.prompt).isNotBlank() && e.text(settings.direction.answer).isNotBlank()
         }
         return ReviewQueue.plan(deck, byId, states, candidates, today, settings.newPerDay)

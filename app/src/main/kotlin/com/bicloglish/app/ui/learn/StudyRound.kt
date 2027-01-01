@@ -7,12 +7,14 @@ import com.bicloglish.core.learn.Choice
 import com.bicloglish.core.learn.ChoiceBuilder
 import com.bicloglish.core.learn.Cloze
 import com.bicloglish.core.learn.ClozeBuilder
+import com.bicloglish.core.learn.SentenceBank
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.StudySitting
 import com.bicloglish.core.study.StudyStep
+import java.time.LocalDate
 
 /**
  * A sitting in progress, review or free practice: the [StudySitting] ladder plus what the current
@@ -54,30 +56,40 @@ object StudyRounds {
             e.text(answer).isNotBlank() && (e.coreRankFor(deck.language) != null || ReviewState.keyOf(deck, e.id) in states)
         }
 
-    /** A fresh exercise for the sitting's current card. */
-    fun prepare(sitting: StudySitting, answer: Language, deckLanguage: Language, choicePool: List<Entry>): StudyRound {
+    /**
+     * A fresh exercise for the sitting's current card. Grammar words are always asked inside a sentence, a
+     * different one each time: their definition would only teach you to recognise the definition.
+     */
+    fun prepare(sitting: StudySitting, answer: Language, deckLanguage: Language, choicePool: List<Entry>, sentences: SentenceBank): StudyRound {
         val card = sitting.current ?: return StudyRound(sitting)
-        return when (card.step) {
-            StudyStep.CHOOSE -> StudyRound(sitting, choice = ChoiceBuilder.build(card.entry, choicePool, answer))
-            StudyStep.CONTEXT -> StudyRound(sitting, cloze = ClozeBuilder.build(card.entry, deckLanguage))
-            else -> StudyRound(sitting)
-        }
+        val studying = card.step == StudyStep.MEET || card.step == StudyStep.RESCUE
+        val inSentence = card.step == StudyStep.CONTEXT || (!studying && card.entry.isGrammarWord(deckLanguage))
+        val clozes = if (inSentence) ClozeBuilder.all(card.entry, deckLanguage, sentences) else emptyList()
+        val cloze = clozes.getOrNull((sitting.answered + LocalDate.now().dayOfYear) % clozes.size.coerceAtLeast(1))
+        return StudyRound(
+            sitting,
+            cloze = cloze,
+            choice = if (card.step != StudyStep.CHOOSE) null
+            else ChoiceBuilder.build(card.entry, choicePool, if (cloze != null) deckLanguage else answer),
+        )
     }
+
+    /** Whether a word can be tested inside a sentence. */
+    fun canUseSentence(entry: Entry, language: Language, sentences: SentenceBank) = ClozeBuilder.all(entry, language, sentences).isNotEmpty()
 
     /** The sentence step accepts the word as it appears in the sentence or as the dictionary writes it. */
     fun expectedAnswer(round: StudyRound, entry: Entry, answer: Language, deckLanguage: Language): String {
         val cloze = round.cloze
-        return if (round.step == StudyStep.CONTEXT && cloze != null) "${cloze.answer} / ${entry.text(deckLanguage)}"
-        else entry.text(answer)
+        return if (cloze != null) "${cloze.answer} / ${entry.accepted(deckLanguage)}" else entry.accepted(answer)
     }
 
     /** First letter and length of the word being asked for: enough to jog the memory, not to read it off. */
     fun hint(round: StudyRound, entry: Entry, answer: Language): String {
-        val word = round.cloze?.answer ?: AnswerChecker.acceptedAnswers(entry.text(answer)).first()
+        val word = round.cloze?.answer ?: AnswerChecker.acceptedAnswers(entry.card(answer)).first()
         return word.take(1) + word.drop(1).map { if (it.isLetter()) " _" else " $it" }.joinToString("")
     }
 
     /** The language a typed answer is in: the deck's for the sentence step, else the direction's answer. */
     fun answerLanguage(round: StudyRound, answer: Language, deckLanguage: Language): Language =
-        if (round.step == StudyStep.CONTEXT) deckLanguage else answer
+        if (round.cloze != null) deckLanguage else answer
 }

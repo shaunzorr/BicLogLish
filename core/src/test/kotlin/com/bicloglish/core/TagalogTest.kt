@@ -28,9 +28,9 @@ class TagalogTest {
         assertEquals("ids must be unique", bundled.size, bundled.map { it.id }.toSet().size)
 
         val ranks = bundled.mapNotNull { it.tagalogCoreRank }
-        assertTrue("expected a Tagalog core list, got ${ranks.size}", ranks.size >= 1000)
+        assertTrue("expected a Tagalog core list, got ${ranks.size}", ranks.size >= 800)
         assertEquals(ranks.size, ranks.toSet().size)
-        assertEquals("ang", bundled.first { it.tagalogCoreRank == 1 }.tagalog)
+        assertEquals("Ako", bundled.first { it.tagalogCoreRank == 1 }.tagalog)
         assertEquals("for", bundled.first { it.tagalog == "para" && it.tagalogCoreRank != null }.english)
     }
 

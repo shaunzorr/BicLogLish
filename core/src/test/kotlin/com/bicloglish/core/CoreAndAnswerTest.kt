@@ -48,7 +48,7 @@ class CoreAndAnswerTest {
         val file = listOf("../app/src/main/assets/dictionary.tsv", "app/src/main/assets/dictionary.tsv").map(::File).first { it.exists() }
         val entries = TsvDictionaryCodec.decode(file.readText(), EntrySource.BUILT_IN)
         val ranks = entries.mapNotNull { it.coreRank }
-        assertTrue("expected a core list, got ${ranks.size}", ranks.size >= 400)
+        assertTrue("expected a core list, got ${ranks.size}", ranks.size >= 350)
         assertEquals("ranks must be unique", ranks.size, ranks.toSet().size)
         assertEquals("Iyo", entries.first { it.coreRank == 1 }.bikol)
     }

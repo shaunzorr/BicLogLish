@@ -64,6 +64,10 @@ data class StudySitting(
         )
     }
 
+    /** Drops a word you don't want to study. */
+    fun without(entryId: String): StudySitting =
+        copy(queue = queue.filterNot { it.entry.id == entryId }, total = total - if (entryId in done) 0 else 1)
+
     companion object {
         private const val MIN_CARDS_BETWEEN_RECALLS = 2
 

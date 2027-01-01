@@ -128,7 +128,7 @@ internal fun ConfusionNote(other: com.bicloglish.core.model.Entry, language: com
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            "\"${other.text(language)}\" is a different word: ${other.english.split(" / ", ";").first()}",
+            "\"${other.card(language)}\" is a different word: ${other.card(com.bicloglish.core.model.Language.ENGLISH)}",
             style = MaterialTheme.typography.bodyMedium,
             color = Arcade.Orange,
             textAlign = TextAlign.Center,

@@ -12,6 +12,7 @@ import com.bicloglish.app.data.MemoryHookRepository
 import com.bicloglish.app.data.ConfusionRepository
 import com.bicloglish.app.game.ConfusionTracker
 import com.bicloglish.app.data.ReviewStore
+import com.bicloglish.app.data.StudyChoicesStore
 import com.bicloglish.app.data.StudyRepository
 import com.bicloglish.app.data.DefaultDictionaryRepository
 import com.bicloglish.app.data.DictionaryRepository
@@ -53,7 +54,7 @@ class AppContainer(context: Context, val crashLog: CrashLog) {
         scope = appScope,
     )
 
-    val studyRepository = StudyRepository(appContext, ReviewStore(appContext), ActivityStore(appContext), appScope)
+    val studyRepository = StudyRepository(appContext, ReviewStore(appContext), ActivityStore(appContext), StudyChoicesStore(appContext), appScope)
 
     val gameRepository = GameRepository(GameStore(appContext), appScope)
 

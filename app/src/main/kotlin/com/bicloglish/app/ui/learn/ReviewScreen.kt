@@ -86,6 +86,7 @@ fun ReviewScreen(
     onBack: () -> Unit,
     onPracticeDeck: (Deck) -> Unit,
     onProblemWords: (Deck) -> Unit,
+    onWordList: (Deck) -> Unit,
     viewModel: ReviewViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -116,6 +117,7 @@ fun ReviewScreen(
                     onPracticeAll = practiceAll,
                     troublingCount = state.troublingCount,
                     onProblemWords = { onProblemWords(viewModel.deck) },
+                    onWordList = { onWordList(viewModel.deck) },
                 )
                 session.isFinished -> {
                     val results = state.results
@@ -151,6 +153,8 @@ fun ReviewScreen(
                             rescue = session.step == StudyStep.RESCUE,
                             state = cardState,
                             breakdowns = viewModel.breakdowns(entry),
+                            sentences = viewModel.sentences(entry),
+                            onSkip = { viewModel.skipWord(entry.id) },
                             hook = hooks[entry.id],
                             combo = combo,
                             level = profile?.level,
@@ -179,7 +183,7 @@ fun ReviewScreen(
                             deck = viewModel.deck,
                             direction = settings.direction,
                             // The sentence step is always typed: it's the harder test.
-                            answerMode = if (session.step == StudyStep.CONTEXT) AnswerMode.TYPE else settings.answerMode,
+                            answerMode = if (session.cloze != null) AnswerMode.TYPE else settings.answerMode,
                             combo = combo,
                             profileLevel = profile?.level,
                             breakdowns = entry?.let(viewModel::breakdowns).orEmpty(),
@@ -213,6 +217,7 @@ private fun ReviewStart(
     onPracticeAll: () -> Unit,
     troublingCount: Int,
     onProblemWords: () -> Unit,
+    onWordList: () -> Unit,
 ) {
     val color = languageColor(deck.language)
     Column(
@@ -243,6 +248,9 @@ private fun ReviewStart(
             Text(if (ready) "Start review" else "All done for today", style = displayStyle(22))
         }
         PracticeAllButton(deck, learningCount, onPracticeAll)
+        GameButton(onClick = onWordList, color = Arcade.SurfaceHigh, modifier = Modifier.fillMaxWidth()) {
+            Text("See and edit my ${deck.label} words")
+        }
         if (troublingCount > 0) {
             GameButton(onClick = onProblemWords, color = Arcade.SurfaceHigh, contentColor = Arcade.Danger, modifier = Modifier.fillMaxWidth()) {
                 Text("$troublingCount ${if (troublingCount == 1) "word" else "words"} you keep missing: add hooks")
@@ -374,7 +382,7 @@ private fun ReviewCard(
     // imePadding lifts the answer box above the keyboard; the card (weight 1) shrinks to make room.
     Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ReviewProgressHeader(session, deck, combo, profileLevel)
-        val cloze = session.cloze.takeIf { session.step == StudyStep.CONTEXT }
+        val cloze = session.cloze
         key(entry.id, session.sitting.answered) {
             FlipCard(
                 revealed = session.revealed,
@@ -400,11 +408,11 @@ private fun ReviewCard(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(cloze.translation, style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
-                        Text("(${entry.english})", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                        Text("(${entry.card(Language.ENGLISH)})", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     } else {
                         Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
-                        Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
-                        SpeakButton(entry.text(direction.prompt), direction.prompt)
+                        Text(entry.card(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
+                        SpeakButton(entry.card(direction.prompt), direction.prompt)
                     }
                     Spacer(Modifier.height(12.dp))
                     RecallHint(session.hinted, StudyRounds.hint(session, entry, direction.answer), hook, onHint)
@@ -416,7 +424,7 @@ private fun ReviewCard(
                 back = {
                     val answerLanguage = if (cloze != null) deck.language else direction.answer
                     Text(
-                        if (cloze != null) cloze.translation else entry.text(direction.prompt),
+                        if (cloze != null) cloze.translation else entry.card(direction.prompt),
                         style = MaterialTheme.typography.titleMedium,
                         color = Arcade.TextDim,
                         textAlign = TextAlign.Center,
@@ -427,12 +435,12 @@ private fun ReviewCard(
                     Spacer(Modifier.height(8.dp))
                     Text(answerLanguage.displayName.uppercase(), style = labelCaps(13), color = languageColor(answerLanguage))
                     Text(
-                        cloze?.answer ?: entry.text(direction.answer),
+                        cloze?.answer ?: entry.card(direction.answer),
                         style = WordStyle,
                         color = Arcade.Text,
                         textAlign = TextAlign.Center,
                     )
-                    SpeakButton(cloze?.answer ?: entry.text(direction.answer), answerLanguage)
+                    SpeakButton(cloze?.answer ?: entry.card(direction.answer), answerLanguage)
                     breakdowns.firstOrNull()?.let {
                         Spacer(Modifier.height(6.dp))
                         CompactBreakdown(it)
@@ -440,8 +448,8 @@ private fun ReviewCard(
                     cloze?.let { CompletedSentence(it, languageColor(deck.language)) }
                     MemoryHookLine(hook, Modifier.padding(top = 8.dp))
                     val third = Language.entries.firstOrNull { it != direction.prompt && it != direction.answer }
-                    if (third != null && entry.text(third).isNotBlank()) {
-                        Text("${third.displayName}: ${entry.text(third)}", style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                    if (third != null && entry.card(third).isNotBlank()) {
+                        Text("${third.displayName}: ${entry.card(third)}", style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     }
                     if (cloze == null) {
                         entry.exampleFor(direction.prompt, direction.answer)?.let {
@@ -488,7 +496,7 @@ private fun ReviewCard(
             TypedAnswerInput(
                 key = entry.id + session.step,
                 text = session.typed,
-                answerLanguage = if (session.step == StudyStep.CONTEXT) deck.label else direction.answer.displayName,
+                answerLanguage = if (cloze != null) deck.label else direction.answer.displayName,
                 onTextChange = onTypedChange,
                 onCheck = onCheck,
                 onGiveUp = onGiveUp,

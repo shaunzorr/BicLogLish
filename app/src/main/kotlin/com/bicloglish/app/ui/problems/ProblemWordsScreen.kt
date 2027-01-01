@@ -32,6 +32,7 @@ import com.bicloglish.app.ui.components.ScreenScaffold
 import com.bicloglish.app.ui.theme.Arcade
 import com.bicloglish.app.ui.theme.labelCaps
 import com.bicloglish.app.ui.theme.languageColor
+import com.bicloglish.core.model.Language
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.TroublePolicy
 
@@ -90,7 +91,7 @@ private fun ProblemWordRow(word: ProblemWord, deck: Deck, onClick: () -> Unit) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    word.entry.text(deck.language),
+                    word.entry.card(deck.language),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = languageColor(deck.language),
                     modifier = Modifier.weight(1f),
@@ -104,7 +105,7 @@ private fun ProblemWordRow(word: ProblemWord, deck: Deck, onClick: () -> Unit) {
                 )
             }
             Text("Missed ${word.state.misses}× so far", style = MaterialTheme.typography.labelMedium, color = Arcade.TextDim)
-            Text(word.entry.english, style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(word.entry.card(Language.ENGLISH), style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
             word.hook?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = Arcade.Text) }
                 ?: Text("No memory hook yet: tap to add one", style = MaterialTheme.typography.bodySmall, color = Arcade.Primary)
         }

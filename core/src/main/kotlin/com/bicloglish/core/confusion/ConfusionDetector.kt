@@ -72,13 +72,14 @@ object ConfusionDetector {
 
     private fun meaning(text: String) = text.lowercase().split(Regex("[^a-z]+")).filter { it.length > 2 && it !in stop }.toSet()
 
-    internal fun sameMeaning(a: Entry, b: Entry) = (meaning(a.english) intersect meaning(b.english)).isNotEmpty()
+    internal fun sameMeaning(a: Entry, b: Entry) = 
+        (meaning(a.gloss.ifBlank { a.english }) intersect meaning(b.gloss.ifBlank { b.english })).isNotEmpty()
 }
 
 /** Look-alike words among the ones you're learning: likely to get mixed up even if you haven't yet. */
 object LookAlikes {
     fun pairs(learning: List<Entry>, language: Language, limit: Int = 50): List<Pair<Entry, Entry>> {
-        val keyed = learning.map { e ->
+        val keyed = learning.filterNot { it.isGrammarWord(language) }.map { e ->
             e to AnswerChecker.acceptedAnswers(e.text(language)).map(AnswerChecker::key).filter { it.length >= 3 }
         }.filter { it.second.isNotEmpty() }
         val out = mutableListOf<Pair<Entry, Entry>>()

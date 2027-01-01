@@ -69,6 +69,7 @@ import com.bicloglish.app.ui.fx.pulse
 import androidx.compose.foundation.layout.imePadding
 import com.bicloglish.core.model.Category
 import com.bicloglish.core.model.Entry
+import com.bicloglish.core.model.Language
 import com.bicloglish.core.learn.PracticeOrder
 import com.bicloglish.core.study.Deck
 
@@ -141,6 +142,8 @@ fun FlashcardScreen(
                             rescue = session.step == StudyStep.RESCUE,
                             state = states?.get(ReviewState.keyOf(deck, entry.id)),
                             breakdowns = viewModel.breakdowns(entry),
+                            sentences = viewModel.sentences(entry),
+                            onSkip = { viewModel.skipWord(entry.id) },
                             hook = hooks[entry.id],
                             combo = combo,
                             level = profile?.level,
@@ -168,7 +171,7 @@ fun FlashcardScreen(
                             level = profile?.level,
                             direction = state.options.direction,
                             // The sentence step is always typed: it's the harder test.
-                            typing = session.step == StudyStep.CONTEXT || state.options.answerMode == AnswerMode.TYPE,
+                            typing = session.cloze != null || state.options.answerMode == AnswerMode.TYPE,
                             onReveal = viewModel::reveal,
                             onTypedChange = viewModel::onTypedChange,
                             onCheck = viewModel::checkTyped,
@@ -319,7 +322,7 @@ private fun CardRound(
     hook: String?,
 ) {
     val entry = session.current ?: return
-    val cloze = session.cloze.takeIf { session.step == StudyStep.CONTEXT }
+    val cloze = session.cloze
     val answerLanguage = if (cloze != null) deck.language else direction.answer
     val confusedWith = session.confusedWith
     val fx = LocalFx.current
@@ -350,11 +353,11 @@ private fun CardRound(
                         Text("${cloze.before}_____${cloze.after}", style = MaterialTheme.typography.headlineSmall, color = Arcade.Text, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(8.dp))
                         Text(cloze.translation, style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
-                        Text("(${entry.english})", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                        Text("(${entry.card(Language.ENGLISH)})", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim, textAlign = TextAlign.Center)
                     } else {
                         Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
-                        Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
-                        SpeakButton(entry.text(direction.prompt), direction.prompt)
+                        Text(entry.card(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
+                        SpeakButton(entry.card(direction.prompt), direction.prompt)
                     }
                     Spacer(Modifier.height(12.dp))
                     RecallHint(session.hinted, StudyRounds.hint(session, entry, direction.answer), hook, onHint)
@@ -365,7 +368,7 @@ private fun CardRound(
                 },
                 back = {
                     Text(
-                        cloze?.translation ?: entry.text(direction.prompt),
+                        cloze?.translation ?: entry.card(direction.prompt),
                         style = MaterialTheme.typography.titleMedium,
                         color = Arcade.TextDim,
                         textAlign = TextAlign.Center,
@@ -375,8 +378,8 @@ private fun CardRound(
                     confusedWith?.let { ConfusionNote(it, answerLanguage) }
                     Spacer(Modifier.height(8.dp))
                     Text(answerLanguage.displayName.uppercase(), style = labelCaps(13), color = languageColor(answerLanguage))
-                    Text(cloze?.answer ?: entry.text(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
-                    SpeakButton(cloze?.answer ?: entry.text(direction.answer), answerLanguage)
+                    Text(cloze?.answer ?: entry.card(direction.answer), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
+                    SpeakButton(cloze?.answer ?: entry.card(direction.answer), answerLanguage)
                     breakdown?.let {
                         Spacer(Modifier.height(6.dp))
                         CompactBreakdown(it)

@@ -62,7 +62,8 @@ class ConfusedPairsViewModel(
     private val deck = MutableStateFlow(savedStateHandle.get<String>(Routes.ARG_DECK)?.let(Deck::fromCode) ?: Deck.TAGALOG)
 
     val uiState: StateFlow<ConfusedPairsUiState> =
-        combine(deck, dictionary.snapshot, study.states, confusions.pairs) { deck, snapshot, states, pairs ->
+        combine(deck, dictionary.snapshot, study.states, confusions.pairs, study.choices) { deck, snapshot, states, pairs, choices ->
+            val studied = snapshot.studied(deck, choices)
             if (!snapshot.isLoaded || states == null || pairs == null) return@combine ConfusedPairsUiState(deck = deck)
             val mixUps = pairs.values.filter { it.deck == deck }
                 .mapNotNull { p ->
@@ -72,7 +73,7 @@ class ConfusedPairsViewModel(
                 }
                 .sortedWith(compareBy<PairItem> { it.pair!!.isSorted }.thenByDescending { it.pair!!.count })
             // Look-alikes among words you've learned (recalled at least once): contrast helps once both are known.
-            val learned = states.values.filter { it.deck == deck && (it.reps > 0 || it.streak > 0) }.mapNotNull { snapshot.entry(it.entryId) }
+            val learned = states.values.filter { it.deck == deck && (it.reps > 0 || it.streak > 0) }.mapNotNull { studied[it.entryId] }
             val recorded = mixUps.map { it.id }.toSet()
             val lookAlikes = LookAlikes.pairs(learned, deck.language)
                 .map { (a, b) -> PairItem(deck, a, b, null) }

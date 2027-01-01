@@ -30,6 +30,11 @@ object TsvDictionaryCodec {
     const val RARE = "rare"
     const val CORE = "core"
     const val CORE_TL = "core_tl"
+    const val GLOSS = "gloss"
+    const val CARD_TL = "card_tl"
+    const val USAGE = "usage"
+    const val USAGE_BIKOL = "usage_bcl"
+    const val SKIP = "skip"
 
     private val writeColumns = listOf(ID, ENGLISH, BIKOL, TAGALOG, POS, CATEGORY, NOTE, EXAMPLE_BIKOL, EXAMPLE_ENGLISH, EXAMPLE_TAGALOG, EXAMPLE_TAGALOG_ENGLISH, ORIGIN, ROOT, RARE, CORE, CORE_TL)
 
@@ -76,6 +81,11 @@ object TsvDictionaryCodec {
                 coreRank = cell(CORE).toIntOrNull()?.takeIf { it > 0 },
                 tagalogCoreRank = cell(CORE_TL).toIntOrNull()?.takeIf { it > 0 },
                 source = source,
+                gloss = cell(GLOSS),
+                cardTagalog = cell(CARD_TL),
+                usage = cell(USAGE),
+                usageBikol = cell(USAGE_BIKOL),
+                skippedIn = cell(SKIP).split(',').filter { it.isNotBlank() }.toSet(),
             )
         }
     }

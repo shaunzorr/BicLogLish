@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bicloglish.app.game.Cue
 import com.bicloglish.app.ui.components.MemoryHookEditor
+import com.bicloglish.app.ui.components.LocalSpeaker
 import com.bicloglish.app.ui.components.SpeakButton
 import com.bicloglish.app.ui.components.UsageExampleBlock
 import com.bicloglish.app.ui.components.WordBreakdownBlock
@@ -44,6 +46,7 @@ import com.bicloglish.core.learn.Choice
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
+import com.bicloglish.core.model.UsageExample
 import com.bicloglish.core.morphology.WordBreakdown
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.ReviewState
@@ -74,15 +77,23 @@ internal fun StudyWordStep(
     rescue: Boolean,
     state: ReviewState?,
     breakdowns: List<WordBreakdown>,
+    sentences: List<UsageExample>,
+    onSkip: () -> Unit,
     hook: String?,
     combo: Int,
     level: LevelProgress?,
     onSaveHook: (String) -> Unit,
     onDone: () -> Unit,
 ) {
+    val fx = LocalFx.current
     val language = deck.language
     val color = languageColor(language)
-    val word = entry.text(language)
+    val word = entry.card(language)
+    val speaker = LocalSpeaker.current
+    // Hearing a word while you first look at it ties the sound to the spelling. Silent if sounds are off.
+    LaunchedEffect(entry.id, rescue) {
+        if (fx.feedback?.settings?.value?.sound == true) speaker?.speak(word, language) {}
+    }
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ReviewProgressHeader(session, deck, combo, level)
@@ -104,15 +115,15 @@ internal fun StudyWordStep(
                         color = Arcade.TextDim,
                     )
                 }
-                Text(entry.english, style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim)
+                Text(entry.card(Language.ENGLISH), style = MaterialTheme.typography.titleMedium, color = Arcade.TextDim)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(word, style = WordStyle, color = Arcade.Text, modifier = Modifier.weight(1f, fill = false))
                     SpeakButton(word, language)
                 }
                 Text("Say it out loud: saying a word helps you remember it.", style = MaterialTheme.typography.bodySmall, color = Arcade.TextDim)
                 val other = if (language == Language.TAGALOG) Language.BIKOL else Language.TAGALOG
-                if (entry.text(other).isNotBlank()) {
-                    Text("${other.displayName}: ${entry.text(other)}", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
+                if (entry.card(other).isNotBlank()) {
+                    Text("${other.displayName}: ${entry.card(other)}", style = MaterialTheme.typography.bodyMedium, color = Arcade.TextDim)
                 }
             }
             if (breakdowns.isNotEmpty()) {
@@ -124,16 +135,21 @@ internal fun StudyWordStep(
                     }
                 }
             }
-            entry.exampleFor(language)?.let { example ->
+            // A grammar word is learned from how it's used, so it gets more sentences.
+            val shown = sentences.take(if (entry.isGrammarWord(language)) 4 else 2)
+            if (shown.isNotEmpty()) {
                 ArcadePanel {
-                    Text("IN A SENTENCE", style = labelCaps(12), color = Arcade.TextDim)
-                    UsageExampleBlock(example)
+                    Text(if (shown.size > 1) "IN SENTENCES" else "IN A SENTENCE", style = labelCaps(12), color = Arcade.TextDim)
+                    shown.forEach { UsageExampleBlock(it) }
                 }
             }
             ArcadePanel {
                 key(entry.id) {
                     MemoryHookEditor(hook = hook, word = word.substringBefore('/').trim(), onSave = onSaveHook, emphasised = rescue)
                 }
+            }
+            TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
+                Text("Not useful to me: stop teaching this word", color = Arcade.TextDim)
             }
         }
         GameButton(onClick = onDone, color = color, modifier = Modifier.fillMaxWidth(), cue = Cue.FLIP) {
@@ -178,11 +194,18 @@ internal fun ChoiceStep(
         ArcadePanel(accent = languageColor(direction.prompt), modifier = Modifier.weight(1f)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Spacer(Modifier.height(12.dp))
-                Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
-                Text(entry.text(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
-                SpeakButton(entry.text(direction.prompt), direction.prompt)
+                val cloze = session.cloze
+                if (cloze != null) {
+                    Text("WHICH ONE FITS?", style = labelCaps(13), color = languageColor(deck.language))
+                    Text("${cloze.before}_____${cloze.after}", style = MaterialTheme.typography.headlineSmall, color = Arcade.Text, textAlign = TextAlign.Center)
+                    Text(cloze.translation, style = MaterialTheme.typography.bodyLarge, color = Arcade.TextDim, textAlign = TextAlign.Center)
+                } else {
+                    Text(direction.prompt.displayName.uppercase(), style = labelCaps(13), color = languageColor(direction.prompt))
+                    Text(entry.card(direction.prompt), style = WordStyle, color = Arcade.Text, textAlign = TextAlign.Center)
+                    SpeakButton(entry.card(direction.prompt), direction.prompt)
+                }
                 Text(
-                    "Pick the ${direction.answer.displayName}",
+                    "Pick the ${if (cloze != null) deck.label else direction.answer.displayName}",
                     style = MaterialTheme.typography.labelLarge,
                     color = Arcade.TextDim,
                 )

@@ -80,16 +80,16 @@ class LearnHubViewModel(
 ) : ViewModel() {
     val uiState: StateFlow<LearnHubUiState> = combine(
         dictionary.snapshot,
-        study.states,
+        combine(study.states, study.choices) { states, choices -> states to choices },
         progress.stats(Deck.BIKOL),
         progress.stats(Deck.TAGALOG),
         game.profile,
-    ) { snapshot, states, bikolStats, tagalogStats, profile ->
+    ) { snapshot, (states, choices), bikolStats, tagalogStats, profile ->
         val today = LocalDate.now().toEpochDay()
-        val known = states.orEmpty().values.filter { snapshot.entry(it.entryId) != null }
         LearnHubUiState(
             decks = Deck.entries.map { deck ->
-                val deckStates = known.filter { it.deck == deck }
+                val studied = snapshot.studied(deck, choices)
+                val deckStates = states.orEmpty().values.filter { it.deck == deck && it.entryId in studied }
                 DeckSummary(
                     deck = deck,
                     dueCount = deckStates.count { it.isDue(today) },
@@ -116,6 +116,8 @@ fun LearnHubScreen(
     onTrophies: () -> Unit,
     onProblemWords: () -> Unit,
     onConfusedPairs: () -> Unit,
+    onListening: () -> Unit,
+    onWordList: () -> Unit,
     viewModel: LearnHubViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -166,6 +168,10 @@ fun LearnHubScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HubTile("⚡", "Free practice", "Whole deck, saved words or a topic", onPractice, Modifier.weight(1f))
                 HubTile("📘", "Grammar", "Word building, markers, verbs", onGrammar, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HubTile("🎧", "Listening", "Hear Tagalog, catch the meaning", onListening, Modifier.weight(1f))
+                HubTile("📋", "My words", "See what's coming, drop what's not useful", onWordList, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HubTile("🎯", "Goals", "Targets, rest days, reminders", onGoals, Modifier.weight(1f))

@@ -3,6 +3,7 @@ package com.bicloglish.core.study
 import com.bicloglish.core.family.WordFamilies
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
+import com.bicloglish.core.model.PartOfSpeech
 
 /** Where new review cards come from. Stored by name, so don't rename values. */
 enum class NewCardSource(val label: String, val description: String) {
@@ -29,7 +30,7 @@ object NewCardPicker {
         val mine = entries.filter { it.id in favoriteIds || it.source == EntrySource.USER }
         val core = entries.filter { it.coreRankFor(language) != null }.sortedBy { it.coreRankFor(language) }
         val starter = entries.filter { it.source == EntrySource.BUILT_IN && it.origin.isBlank() }
-        val rest = entries.filter { it.isFromWiktionary && !it.isRare && !WordFamilies.isDerived(it) && it.coreRankFor(language) == null }
+        val rest = entries.filter { it.isFromWiktionary && !it.isRare && it.partOfSpeech != PartOfSpeech.NUMBER && !WordFamilies.isDerived(it) && it.coreRankFor(language) == null }
         val ordered = when (source) {
             NewCardSource.CORE -> core + mine
             NewCardSource.SAVED_AND_STARTER -> mine + starter

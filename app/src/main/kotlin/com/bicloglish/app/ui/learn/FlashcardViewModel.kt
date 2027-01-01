@@ -15,7 +15,6 @@ import com.bicloglish.core.game.SessionRun
 import com.bicloglish.core.learn.AnswerCheck
 import com.bicloglish.core.learn.AnswerMode
 import com.bicloglish.core.learn.AnswerVerdict
-import com.bicloglish.core.learn.ClozeBuilder
 import com.bicloglish.core.learn.FlashcardDirection
 import com.bicloglish.core.learn.PracticeDeck
 import com.bicloglish.core.learn.PracticeOrder
@@ -23,6 +22,7 @@ import com.bicloglish.core.model.Categories
 import com.bicloglish.core.model.Category
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.Language
+import com.bicloglish.core.model.UsageExample
 import com.bicloglish.core.morphology.WordBreakdown
 import com.bicloglish.core.study.Deck
 import com.bicloglish.core.study.PracticeLadder
@@ -98,15 +98,13 @@ class FlashcardViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** How many words each language's review deck holds. */
-    val learningCounts: StateFlow<Map<Deck, Int>> = combine(repository.snapshot, study.states.filterNotNull()) { snapshot, states ->
-        val byId = snapshot.entries.associateBy { it.id }
-        Deck.entries.associateWith { PracticeDeck.learning(byId, states, it).size }
+    val learningCounts: StateFlow<Map<Deck, Int>> = combine(repository.snapshot, study.states.filterNotNull(), study.choices) { snapshot, states, choices ->
+        Deck.entries.associateWith { PracticeDeck.learning(snapshot.studied(it, choices), states, it).size }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** How many words in each deck you keep missing. */
-    val troublingCounts: StateFlow<Map<Deck, Int>> = combine(repository.snapshot, study.states.filterNotNull()) { snapshot, states ->
-        val byId = snapshot.entries.associateBy { it.id }
-        Deck.entries.associateWith { PracticeDeck.troubling(PracticeDeck.learning(byId, states, it)).size }
+    val troublingCounts: StateFlow<Map<Deck, Int>> = combine(repository.snapshot, study.states.filterNotNull(), study.choices) { snapshot, states, choices ->
+        Deck.entries.associateWith { PracticeDeck.troubling(PracticeDeck.learning(snapshot.studied(it, choices), states, it)).size }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Your memory hooks for the practised language, by entry id. */
@@ -148,7 +146,8 @@ class FlashcardViewModel(
             val snapshot = repository.snapshot.first { it.isLoaded }
             val states = study.loadedStates()
             val usable = { e: Entry -> e.text(options.direction.prompt).isNotBlank() && e.text(options.direction.answer).isNotBlank() }
-            val learning = { PracticeDeck.learning(snapshot.entries.associateBy { it.id }, states, deck).filter { usable(it.first) } }
+            val studied = snapshot.studied(deck, study.loadedChoices())
+            val learning = { PracticeDeck.learning(studied, states, deck).filter { usable(it.first) } }
             val cards = when (options.pool) {
                 PracticePool.LEARNING -> PracticeDeck.select(learning(), options.order, options.limit)
                 PracticePool.TROUBLING -> PracticeDeck.select(PracticeDeck.troubling(learning()), PracticeOrder.HARDEST_FIRST, options.limit)
@@ -160,15 +159,18 @@ class FlashcardViewModel(
                     .filter { (options.category == null || it.categoryKey == options.category.key) && usable(it) }
                     .limited(options.limit)
             }
-            choicePool = StudyRounds.choicePool(snapshot.entries, states, deck, options.direction.answer)
+            choicePool = StudyRounds.choicePool(studied.values.toList(), states, deck, options.direction.answer)
             val sitting = StudySitting.start(cards, emptyList(), states, deck, PracticeLadder::firstStep) {
-                ClozeBuilder.build(it, deck.language) != null
+                StudyRounds.canUseSentence(it, deck.language, snapshot.sentences)
             }
             game.startRun(deck, practice = true)
             viewModelScope.launch { confusionTracker.warmUp(deck.language) }
             _uiState.update { it.copy(session = prepare(sitting), results = null) }
         }
     }
+
+    /** Sentences for the study card. */
+    fun sentences(entry: Entry): List<UsageExample> = repository.snapshot.value.sentences.of(entry, deck.language)
 
     /** How the words on a card are built (the practised language's first). */
     fun breakdowns(entry: Entry): List<WordBreakdown> {
@@ -255,9 +257,19 @@ class FlashcardViewModel(
         _uiState.update { it.copy(session = null, results = null) }
     }
 
+    /** Takes a word out of this deck for good (the word list can bring it back). */
+    fun skipWord(entryId: String) {
+        viewModelScope.launch { study.setStudied(deck, entryId, study = false) }
+        val session = _uiState.value.session ?: return
+        show(session.sitting.without(entryId))
+    }
+
     private fun advance(outcome: StepOutcome) {
         val session = _uiState.value.session ?: return
-        val next = session.sitting.advance(outcome)
+        show(session.sitting.advance(outcome))
+    }
+
+    private fun show(next: StudySitting) {
         _uiState.update { it.copy(session = prepare(next)) }
         if (next.isFinished && next.total > 0) {
             viewModelScope.launch {
@@ -267,7 +279,7 @@ class FlashcardViewModel(
         }
     }
 
-    private fun prepare(sitting: StudySitting): StudyRound = StudyRounds.prepare(sitting, direction.answer, deck.language, choicePool)
+    private fun prepare(sitting: StudySitting): StudyRound = StudyRounds.prepare(sitting, direction.answer, deck.language, choicePool, repository.snapshot.value.sentences)
 
     private fun updateSession(transform: (StudyRound) -> StudyRound) {
         _uiState.update { state -> state.copy(session = state.session?.let(transform)) }

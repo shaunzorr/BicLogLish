@@ -13,7 +13,9 @@ import com.bicloglish.app.ui.grammar.GrammarLessonViewModel
 import com.bicloglish.app.ui.grammar.GrammarListViewModel
 import com.bicloglish.app.ui.learn.LearnHubViewModel
 import com.bicloglish.app.ui.learn.ReviewViewModel
+import com.bicloglish.app.ui.listening.ListeningViewModel
 import com.bicloglish.app.ui.problems.ProblemWordsViewModel
+import com.bicloglish.app.ui.words.WordListViewModel
 import com.bicloglish.app.ui.confusions.ConfusedPairsViewModel
 import com.bicloglish.app.ui.browse.CategoryEntriesViewModel
 import com.bicloglish.app.ui.detail.EntryDetailViewModel
@@ -43,6 +45,10 @@ object AppViewModelProvider {
                 createSavedStateHandle(), repository(), container().studyRepository, container().confusionRepository,
                 container().memoryHookRepository, container().answerRecorder,
             )
+        }
+        initializer { WordListViewModel(createSavedStateHandle(), repository(), container().studyRepository) }
+        initializer {
+            ListeningViewModel(repository(), container().studyRepository, container().answerRecorder, container().gameRepository)
         }
         initializer { TrophyViewModel(container().gameRepository, container().gameSettingsRepository) }
         initializer { GoalsViewModel(container().progressRepository, container().reminderRepository) }

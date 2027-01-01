@@ -1,6 +1,9 @@
 package com.bicloglish.app.data
 
 import com.bicloglish.core.family.WordFamilies
+import com.bicloglish.core.learn.SentenceBank
+import com.bicloglish.core.study.Deck
+import com.bicloglish.core.study.StudyChoices
 import com.bicloglish.core.morphology.WordBreakdowns
 import com.bicloglish.core.model.Entry
 import com.bicloglish.core.model.EntrySource
@@ -20,6 +23,7 @@ import java.util.UUID
 data class DictionarySnapshot(
     val entries: List<Entry>,
     val isLoaded: Boolean,
+    val sentences: SentenceBank = SentenceBank.EMPTY,
 ) {
     val searchEngine: SearchEngine by lazy { SearchEngine(entries) }
     val families: WordFamilies by lazy { WordFamilies(entries) }
@@ -27,6 +31,10 @@ data class DictionarySnapshot(
     private val byId: Map<String, Entry> by lazy { entries.associateBy { it.id } }
 
     fun entry(id: String): Entry? = byId[id]
+
+    /** The words [deck] studies, by id: everything but what the deck dropped or you skipped. */
+    fun studied(deck: Deck, choices: StudyChoices?): Map<String, Entry> =
+        byId.filterValues { (choices ?: StudyChoices.EMPTY).studies(deck, it) }
 
     companion object {
         val EMPTY = DictionarySnapshot(emptyList(), isLoaded = false)
@@ -56,10 +64,11 @@ class DefaultDictionaryRepository(
 
     private val builtIn = MutableStateFlow<List<Entry>?>(null)
     private val userEntries = MutableStateFlow<List<Entry>>(emptyList())
+    private val sentences = MutableStateFlow(SentenceBank.EMPTY)
 
     override val snapshot: StateFlow<DictionarySnapshot> =
-        combine(builtIn, userEntries) { base, user ->
-            if (base == null) DictionarySnapshot.EMPTY else DictionarySnapshot(base + user, isLoaded = true)
+        combine(builtIn, userEntries, sentences) { base, user, bank ->
+            if (base == null) DictionarySnapshot.EMPTY else DictionarySnapshot(base + user, isLoaded = true, sentences = bank)
         }.stateIn(scope, SharingStarted.Eagerly, DictionarySnapshot.EMPTY)
 
     override val favoriteIds: Flow<Set<String>> = favoritesStore.favoriteIds
@@ -67,6 +76,7 @@ class DefaultDictionaryRepository(
     init {
         scope.launch {
             userEntries.value = userEntryStore.load()
+            sentences.value = builtInSource.sentences()
             builtIn.value = builtInSource.load()
         }
     }

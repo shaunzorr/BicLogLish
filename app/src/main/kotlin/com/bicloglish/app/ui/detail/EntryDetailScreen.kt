@@ -137,8 +137,12 @@ private fun EntryDetailContent(
 
         val primary = entry.primaryLanguage
         (listOf(primary) + listOf(Language.BIKOL, Language.ENGLISH, Language.TAGALOG).filter { it != primary }).forEach { language ->
-            val text = entry.text(language)
+            // The short card meaning leads; the dictionary's full definition follows below.
+            val text = if (language == Language.ENGLISH && entry.gloss.isNotBlank()) entry.gloss else entry.text(language)
             if (text.isNotBlank()) LanguageBlock(language, text, emphasised = language == primary)
+        }
+        if (entry.gloss.isNotBlank() && entry.english.length > entry.gloss.length + 8) {
+            InfoCard(title = "Full definition") { Text(entry.english, style = MaterialTheme.typography.bodyMedium) }
         }
         if (entry.bikol.isBlank()) {
             Text(

@@ -124,7 +124,7 @@ private fun PairList(
 private fun PairRow(item: PairItem, onDrill: (PairItem) -> Unit, onDismiss: (PairItem) -> Unit) {
     val language = item.deck.language
     val color = languageColor(language)
-    val (ha, hb) = highlightDifference(item.a.text(language), item.b.text(language), color)
+    val (ha, hb) = highlightDifference(item.a.card(language), item.b.card(language), color)
     ArcadePanel(accent = if (item.pair != null && !item.pair.isSorted) Arcade.Orange else null) {
         // Words stacked, so the difference lines up; the button gets its own row (GameButton fills the width).
         Text(ha, style = MaterialTheme.typography.titleLarge)
@@ -159,7 +159,7 @@ private fun PairRow(item: PairItem, onDrill: (PairItem) -> Unit, onDismiss: (Pai
 private fun ContrastCard(item: PairItem, hooks: Map<String, String>, breakdown: (Entry) -> com.bicloglish.core.morphology.WordBreakdown?, onStart: () -> Unit) {
     val language = item.deck.language
     val color = languageColor(language)
-    val (ha, hb) = highlightDifference(item.a.text(language), item.b.text(language), color)
+    val (ha, hb) = highlightDifference(item.a.card(language), item.b.card(language), color)
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("SPOT THE DIFFERENCE", style = labelCaps(13), color = Arcade.Orange)
@@ -172,7 +172,7 @@ private fun ContrastCard(item: PairItem, hooks: Map<String, String>, breakdown: 
                 ArcadePanel(accent = color) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(highlighted, style = WordStyle, modifier = Modifier.weight(1f, fill = false))
-                        SpeakButton(entry.text(language), language)
+                        SpeakButton(entry.card(language), language)
                     }
                     Text(shortMeaning(entry), style = MaterialTheme.typography.titleMedium, color = Arcade.Text)
                     breakdown(entry)?.let { CompactBreakdown(it, Modifier.fillMaxWidth()) }
@@ -273,7 +273,7 @@ private fun DrillResult(drill: DrillState, onAgain: () -> Unit, onDone: () -> Un
     }
 }
 
-private fun shortMeaning(e: Entry) = e.english.split(" / ", ";").first().trim()
+private fun shortMeaning(e: Entry) = e.card(Language.ENGLISH)
 
 /**
  * Both words with the letters that differ in orange: what's the same at the start and end stays in the

@@ -182,6 +182,52 @@ class AppScreenshots {
             back()
         }
 
+        step("my words") {
+            waitFor("My words")
+            click("My words")
+            waitFor("Coming up")
+            shot("25_words_coming")
+            click("Skip")
+            click("Dropped", substring = true)
+            shot("25b_words_dropped")
+            back()
+        }
+
+        step("listening") {
+            waitFor("Listening")
+            click("Listening")
+            waitFor("Start listening")
+            shot("26_listening_start")
+            click("Start listening")
+            waitFor("Type the English")
+            shot("26b_listening_word")
+            val seen = mutableSetOf<String>()
+            fun once(name: String) { if (seen.add(name)) shot(name, 700) }
+            fun has(t: String) = text(t, substring = true).fetchSemanticsNodes().isNotEmpty()
+            val end = System.currentTimeMillis() + 60_000
+            var steps = 0
+            while (System.currentTimeMillis() < end && !has("complete")) {
+                when {
+                    has("Tap to continue") -> click("Tap to continue")
+                    text("Next").fetchSemanticsNodes().isNotEmpty() -> {
+                        once(if (has("WHAT WAS SAID")) "26d_listening_sentence_answer" else "26c_listening_answer")
+                        click("Next")
+                    }
+                    has("WHAT WAS SAID") || has("LISTEN AGAIN") -> {
+                        once(if (has("WHAT WAS SAID")) "26e_listening_sentence" else "26f_listening_pick")
+                        clickNode(compose.onNodeWithTag("listen-0"), "listen")
+                    }
+                    has("Type the English") -> click("I don't know")
+                    else -> { Thread.sleep(20); compose.mainClock.advanceTimeBy(100); compose.waitForIdle(); continue }
+                }
+                steps++
+                // Recognise words from the second time round so the round can end.
+                if (steps > 40) break
+            }
+            println("STEP listening reached ${seen.size} views in $steps steps")
+            back(); back()
+        }
+
         step("problem words") {
             waitFor("Problem words")
             click("Problem words")

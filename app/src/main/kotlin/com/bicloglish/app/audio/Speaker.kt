@@ -22,14 +22,14 @@ class Speaker(context: Context) {
     private var pending: Request? = null
     private val locales = mutableMapOf<Language, Locale?>()
 
-    private class Request(val text: String, val language: Language, val onNoVoice: () -> Unit)
+    private class Request(val text: String, val language: Language, val rate: Float, val onNoVoice: () -> Unit)
 
     fun canSpeak(language: Language): Boolean = language != Language.BIKOL
 
     /** Calls [onNoVoice] when the phone has no voice for [language] (or no speech engine at all). */
-    fun speak(text: String, language: Language, onNoVoice: () -> Unit) {
+    fun speak(text: String, language: Language, rate: Float = SPEECH_RATE, onNoVoice: () -> Unit) {
         if (!canSpeak(language) || text.isBlank()) return
-        val request = Request(text, language, onNoVoice)
+        val request = Request(text, language, rate, onNoVoice)
         when (state) {
             State.READY -> play(request)
             State.STARTING -> pending = request
@@ -65,7 +65,7 @@ class Speaker(context: Context) {
         val locale = locales.getOrPut(request.language) { pickLocale(engine, request.language) }
             ?: return request.onNoVoice()
         engine.language = locale
-        engine.setSpeechRate(SPEECH_RATE)
+        engine.setSpeechRate(request.rate)
         engine.speak(spoken(request.text), TextToSpeech.QUEUE_FLUSH, null, "bicloglish")
     }
 
@@ -80,7 +80,9 @@ class Speaker(context: Context) {
 
     companion object {
         /** A little slower than normal: easier to catch every sound while learning. */
-        private const val SPEECH_RATE = 0.85f
+        const val SPEECH_RATE = 0.85f
+        /** For a second listen, when it went by too fast. */
+        const val SLOW_RATE = 0.5f
         private val parenthetical = Regex("""\([^)]*\)""")
         private val combiningMarks = Regex("\\p{Mn}+")
 

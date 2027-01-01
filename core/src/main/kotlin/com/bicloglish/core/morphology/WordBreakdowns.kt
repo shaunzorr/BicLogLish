@@ -20,8 +20,8 @@ data class WordBreakdown(
  */
 class WordBreakdowns(entries: List<Entry>) {
 
-    private class RootInfo(val display: String, val english: String, val entryId: String, val priority: Int) {
-        val meaning: String get() = shortMeaning(english)
+    private class RootInfo(val display: String, val english: String, val entryId: String, val priority: Int, val gloss: String) {
+        val meaning: String get() = gloss.ifBlank { shortMeaning(english) }
     }
 
     /** Root key -> the content-word entries spelled that way (a key can be several words: ganda, gandá). */
@@ -36,7 +36,7 @@ class WordBreakdowns(entries: List<Entry>) {
                 val key = MorphAnalyzer.clean(display) ?: continue
                 // Prefer core words, then hand-made entries.
                 val priority = (entry.coreRankFor(language) ?: NOT_CORE) + if (entry.origin.isBlank()) 0 else NOT_CORE / 2
-                map.getOrPut(key) { mutableListOf() } += RootInfo(display, entry.english, entry.id, priority)
+                map.getOrPut(key) { mutableListOf() } += RootInfo(display, entry.english, entry.id, priority, entry.gloss)
             }
         }
         map

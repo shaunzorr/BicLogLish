@@ -13,6 +13,8 @@ import com.bicloglish.core.progress.ActivityLog
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.MemoryHookCodec
 import com.bicloglish.core.study.ReviewStateCodec
+import com.bicloglish.core.study.StudyChoices
+import com.bicloglish.core.study.StudyChoicesCodec
 
 /** Everything personal: what a backup file holds. */
 data class BackupData(
@@ -26,9 +28,11 @@ data class BackupData(
     val hooks: Map<String, String> = emptyMap(),
     /** Confused word pairs; empty in backups made before they existed. */
     val confusions: Map<String, ConfusedPair> = emptyMap(),
+    /** Words you chose to study or skip. */
+    val choices: StudyChoices = StudyChoices.EMPTY,
 ) {
     val isEmpty: Boolean get() =
-        favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty() && activity.isEmpty && hooks.isEmpty() && confusions.isEmpty()
+        favoriteIds.isEmpty() && userEntries.isEmpty() && reviews.isEmpty() && activity.isEmpty && hooks.isEmpty() && confusions.isEmpty() && choices.byKey.isEmpty()
 
     /** Combines two backups. Incoming wins for the same user word; the most recently reviewed state wins. */
     fun mergedWith(incoming: BackupData): BackupData = BackupData(
@@ -52,6 +56,7 @@ data class BackupData(
         },
         hooks = hooks + incoming.hooks,
         confusions = ConfusionLog.merge(confusions, incoming.confusions),
+        choices = StudyChoices(choices.byKey + incoming.choices.byKey),
     )
 
     companion object {
@@ -73,6 +78,7 @@ object BackupCodec {
     private const val GAME = "[game]"
     private const val HOOKS = "[hooks]"
     private const val CONFUSIONS = "[confusions]"
+    private const val CHOICES = "[study_choices]"
 
     fun encode(data: BackupData): String = buildString {
         appendLine("$MAGIC $VERSION")
@@ -96,6 +102,10 @@ object BackupCodec {
             appendLine(CONFUSIONS)
             append(ConfusionCodec.encode(data.confusions))
         }
+        if (data.choices.byKey.isNotEmpty()) {
+            appendLine(CHOICES)
+            append(StudyChoicesCodec.encode(data.choices))
+        }
     }
 
     /** @throws IllegalArgumentException if the text is not a BicLogLish backup. */
@@ -106,7 +116,7 @@ object BackupCodec {
         val sections = mutableMapOf<String, MutableList<String>>()
         var current: MutableList<String>? = null
         for (line in lines.drop(1)) {
-            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY, GAME, HOOKS, CONFUSIONS)) {
+            if (line in setOf(FAVORITES, USER_ENTRIES, REVIEWS, ACTIVITY, GAME, HOOKS, CONFUSIONS, CHOICES)) {
                 current = sections.getOrPut(line) { mutableListOf() }
             } else {
                 current?.add(line)
@@ -121,6 +131,7 @@ object BackupCodec {
             game = sections[GAME]?.joinToString("\n")?.let { PlayerProfileCodec.decode(it) },
             hooks = sections[HOOKS]?.joinToString("\n")?.let { MemoryHookCodec.decode(it) }.orEmpty(),
             confusions = sections[CONFUSIONS]?.joinToString("\n")?.let { ConfusionCodec.decode(it) }.orEmpty(),
+            choices = sections[CHOICES]?.joinToString("\n")?.let { StudyChoicesCodec.decode(it) } ?: StudyChoices.EMPTY,
         )
     }
 }

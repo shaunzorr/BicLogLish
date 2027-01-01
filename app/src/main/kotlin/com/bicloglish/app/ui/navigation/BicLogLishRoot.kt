@@ -28,7 +28,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.bicloglish.app.ui.listening.ListeningScreen
 import com.bicloglish.app.ui.problems.ProblemWordsScreen
+import com.bicloglish.app.ui.words.WordListScreen
 import com.bicloglish.app.ui.confusions.ConfusedPairsScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -116,7 +118,18 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                     onTrophies = { navController.navigate(Routes.TROPHIES) },
                     onProblemWords = { navController.navigate(Routes.problems()) },
                     onConfusedPairs = { navController.navigate(Routes.confusions()) },
+                    onListening = { navController.navigate(Routes.LISTENING) },
+                    onWordList = { navController.navigate(Routes.words()) },
                 )
+            }
+            composable(Routes.LISTENING) { ListeningScreen(onBack = { navController.popBackStack() }) }
+            composable(
+                Routes.WORDS,
+                arguments = listOf(
+                    navArgument(Routes.ARG_DECK) { type = NavType.StringType; nullable = true; defaultValue = null },
+                ),
+            ) {
+                WordListScreen(onBack = { navController.popBackStack() }, onEntryClick = openEntry)
             }
             composable(
                 Routes.CONFUSIONS,
@@ -147,6 +160,7 @@ fun BicLogLishRoot(openLearnRequest: Int = 0) {
                     onBack = { navController.popBackStack() },
                     onPracticeDeck = { deck -> navController.navigate(Routes.practice(deck.code)) },
                     onProblemWords = { deck -> navController.navigate(Routes.problems(deck.code)) },
+                    onWordList = { deck -> navController.navigate(Routes.words(deck.code)) },
                 )
             }
             composable(Routes.GOALS) { GoalsScreen(onBack = { navController.popBackStack() }) }

@@ -32,7 +32,8 @@ class ConfusionTracker(
      * English answers are never mix-ups: a different word there is usually a fair synonym.
      */
     suspend fun mark(deck: Deck, target: Entry, typed: String, expected: String, language: Language): ConfusionDetector.Marked {
-        if (language == Language.ENGLISH) return ConfusionDetector.Marked(AnswerChecker.check(typed, expected), null)
+        // Grammar words are marked in a sentence; "ang for ng" isn't a pair a definition drill can fix.
+        if (language == Language.ENGLISH || target.isGrammarWord(language)) return ConfusionDetector.Marked(AnswerChecker.check(typed, expected), null)
         return withContext(Dispatchers.Default) {
             val snapshot = dictionary.snapshot.value
             val states = study.loadedStates()

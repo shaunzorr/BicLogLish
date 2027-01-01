@@ -39,11 +39,12 @@ class ProblemWordsViewModel(
     )
 
     val uiState: StateFlow<ProblemWordsUiState> =
-        combine(deck, dictionary.snapshot, study.states, hooks.hooks) { deck, snapshot, states, hookMap ->
+        combine(deck, dictionary.snapshot, study.states, hooks.hooks, study.choices) { deck, snapshot, states, hookMap, choices ->
             if (!snapshot.isLoaded || states == null) return@combine ProblemWordsUiState(deck = deck)
+            val studied = snapshot.studied(deck, choices)
             val words = states.values
                 .filter { it.deck == deck && TroublePolicy.isTroubling(it) }
-                .mapNotNull { s -> snapshot.entry(s.entryId)?.let { ProblemWord(it, s, hookMap?.get(s.key)) } }
+                .mapNotNull { s -> studied[s.entryId]?.let { ProblemWord(it, s, hookMap?.get(s.key)) } }
                 .sortedWith(compareByDescending<ProblemWord> { it.state.trouble }.thenByDescending { it.state.misses })
             ProblemWordsUiState(loading = false, deck = deck, words = words)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProblemWordsUiState())

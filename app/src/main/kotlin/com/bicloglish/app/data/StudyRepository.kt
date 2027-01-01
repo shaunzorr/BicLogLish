@@ -15,6 +15,7 @@ import com.bicloglish.core.study.NewCardSource
 import com.bicloglish.core.study.Grade
 import com.bicloglish.core.study.ReviewState
 import com.bicloglish.core.study.SrsScheduler
+import com.bicloglish.core.study.StudyChoices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,11 +50,16 @@ class StudyRepository(
     private val context: Context,
     private val reviewStore: ReviewStore,
     private val activityStore: ActivityStore,
+    private val choicesStore: StudyChoicesStore,
     scope: CoroutineScope,
 ) {
     private val mutex = Mutex()
     private val _states = MutableStateFlow<Map<String, ReviewState>?>(null)
     private val _activity = MutableStateFlow<ActivityLog?>(null)
+    private val _choices = MutableStateFlow<StudyChoices?>(null)
+
+    /** Words you chose to study or skip; null until loaded. */
+    val choices: StateFlow<StudyChoices?> = _choices.asStateFlow()
 
     /** Review states of every deck keyed by [ReviewState.key]; null until loaded. */
     val states: StateFlow<Map<String, ReviewState>?> = _states.asStateFlow()
@@ -63,6 +69,7 @@ class StudyRepository(
 
     init {
         scope.launch {
+            _choices.value = choicesStore.load()
             _states.value = reviewStore.load()
             _activity.value = activityStore.load()
         }
@@ -112,6 +119,17 @@ class StudyRepository(
         _activity.value = activity
         reviewStore.save(states)
         activityStore.save(activity)
+    }
+
+    suspend fun loadedChoices(): StudyChoices = choices.first { it != null }!!
+
+    /** Puts a word in or out of [deck]'s study. Its progress is kept either way. */
+    suspend fun setStudied(deck: Deck, entryId: String, study: Boolean) = replaceChoices { it.with(deck, entryId, study) }
+
+    suspend fun replaceChoices(transform: (StudyChoices) -> StudyChoices) = mutex.withLock {
+        val next = transform(loadedChoices())
+        _choices.value = next
+        choicesStore.save(next)
     }
 
     suspend fun loadedStates(): Map<String, ReviewState> = states.first { it != null }!!

@@ -1,0 +1,1929 @@
+# Rows earlier versions put in a study deck: deck | bikol | tagalog | english. Input of tools/build_study_deck.py.
+bcl|Abaga|Balikat|shoulder
+bcl|Adal|Mag-aral|study
+bcl|Aga|Umaga|morning
+bcl|Agom|Asawa|spouse / husband / wife
+bcl|Aki|Bata / Anak|child / offspring
+bcl|Ako|Ako|I
+bcl|Alagad|Pero / Ngunit|but
+bcl|Aldaw|Araw|day / sun
+bcl|Ama / Tatay|Ama / Tatay|father
+bcl|Amo|Unggoy|monkey
+bcl|Ampo|Magdasal|pray
+bcl|An pangaran ko si ...|Ang pangalan ko ay ...|My name is ...
+bcl|Ano|Ano|what
+bcl|Ano an boot sabihon kaini?|Ano ang ibig sabihin nito?|What does this mean?
+bcl|Ano an nangyari?|Ano ang nangyari?|What happened?
+bcl|Ano an pangaran mo?|Ano ang pangalan mo?|What is your name?
+bcl|Ano ini?|Ano ito?|What is this?
+bcl|Anom|Anim|six
+bcl|Apat|Apat|four
+bcl|Apo|Apo|grandchild
+bcl|Aram|Alam|know
+bcl|Arin|Alin|which
+bcl|Arog|Gaya / Tulad|like / similar to
+bcl|Asin|Asin|salt
+bcl|Asin|At|and
+bcl|Asukar|Asukal|sugar
+bcl|Asul|Asul|blue
+bcl|Ayam|Aso|dog
+bcl|Babayi|Babae|woman / female
+bcl|Bago|Bago|new
+bcl|Bagyo|Bagyo|typhoon
+bcl|Baka|Baka|cow
+bcl|Bakal|Bumili|buy
+bcl|Baligya|Magbenta|sell
+bcl|Banggi|Gabi|night
+bcl|Banwa|Bayan|town
+bcl|Barato|Mura|cheap
+bcl|Basa|Bumasa|read
+bcl|Batag|Saging|banana
+bcl|Bayad|Magbayad|pay
+bcl|Baybayon|Dalampasigan|beach / shore
+bcl|Berde|Berde|green
+bcl|Bikol|Bikol|Bikol language
+bcl|Bikolnon|Bikolano|Bicolano person
+bcl|Bintana|Bintana|window
+bcl|Bitis|Paa / Binti|foot / leg
+bcl|Bitoon|Bituin|star
+bcl|Boot|Gusto / Ibig|want
+bcl|Bosog|Busog|full (after eating)
+bcl|Bosog na ako|Busog na ako|I'm full
+bcl|Bugas|Bigas|rice (uncooked)
+bcl|Buhok|Buhok|hair
+bcl|Bukid|Bundok|mountain
+bcl|Bulan|Buwan|month / moon
+bcl|Bulkan|Bulkan|volcano
+bcl|Burak|Bulaklak|flower
+bcl|Daan|Luma|old (thing)
+bcl|Daga|Lupa|earth / ground / soil
+bcl|Dagat|Dagat|sea
+bcl|Dagos|Tuloy|come in / welcome
+bcl|Daguldol|Kulog|thunder
+bcl|Dahon|Dahon|leaf
+bcl|Dai|Hindi|no / not
+bcl|Dai ko aram|Hindi ko alam|I don't know
+bcl|Dai ko nasasabotan|Hindi ko naiintindihan|I don't understand
+bcl|Dai pa|Hindi pa|not yet
+bcl|Dakul|Marami|many / a lot
+bcl|Dakula|Malaki|big
+bcl|Dakulang salamat|Maraming salamat|thank you very much
+bcl|Dalagan|Tumakbo|run
+bcl|Dalan|Daan / Kalye|road / street
+bcl|Damulag|Kalabaw|carabao / water buffalo
+bcl|Dangog|Makinig / Marinig|listen / hear
+bcl|Dara|Dalhin|bring / carry
+bcl|Daw|Ba|question marker
+bcl|Digdi|Dito|here
+bcl|Diit / Kadikit|Kaunti|a little / few
+bcl|Dila|Dila|tongue
+bcl|Dios mabalos|Salamat|thank you
+bcl|Doros|Hangin|wind
+bcl|Dugo|Dugo|blood
+bcl|Duman|Doon|there
+bcl|Duwa|Dalawa|two
+bcl|Duwampulo|Dalawampu|twenty
+bcl|Eskwelahan|Paaralan|school
+bcl|Gabos|Lahat|all / everyone
+bcl|Gamgam|Ibon|bird
+bcl|Gapo|Bato|stone / rock
+bcl|Garo|Parang / Mukhang|seems / maybe
+bcl|Gata|Gata|coconut milk
+bcl|Gibo|Gawin|do / make
+bcl|Giraray|Muli / Ulit|again
+bcl|Girumdom|Alalahanin|remember
+bcl|Gramo|Daliri|finger
+bcl|Gubing|Damit|clothes
+bcl|Gulay|Gulay|vegetables
+bcl|Gurang|Matanda|old (person)
+bcl|Gusto|Gusto|like
+bcl|Gutom|Gutom|hungry
+bcl|Gutom na ako|Gutom na ako|I'm hungry
+bcl|Guyam|Langgam|ant
+bcl|Hababa|Mababa|low / short (height)
+bcl|Hadok|Halikan|kiss
+bcl|Halaba|Mahaba|long
+bcl|Halangkaw|Mataas|tall / high
+bcl|Halas|Ahas|snake
+bcl|Halat|Maghintay|wait
+bcl|Halat muna|Sandali lang / Hintay muna|Wait a moment
+bcl|Hanap|Maghanap|search / look for
+bcl|Hapon|Hapon|afternoon
+bcl|Hapot|Magtanong|ask (a question)
+bcl|Harani|Malapit|near
+bcl|Harayo|Malayo|far
+bcl|Harong|Bahay|house
+bcl|Hawak|Katawan|body
+bcl|Hibi|Umiyak|cry
+bcl|Hiling|Tumingin / Makita|see / look
+bcl|Hinay|Mabagal / Dahan-dahan|slow / slowly
+bcl|Hinay-hinay tabi|Dahan-dahan po|Slowly, please
+bcl|Hoben|Bata pa|young
+bcl|Hugakon|Tamad|lazy
+bcl|Huli ta|Dahil|because
+bcl|Idto|Iyon|that (over there)
+bcl|Igwa|Mayroon / May|there is / to have
+bcl|Ika / Ka|Ikaw / Ka|you (one person)
+bcl|Ikos|Pusa|cat
+bcl|Ina / Nanay|Ina / Nanay|mother
+bcl|Ini|Ito|this
+bcl|Inom|Uminom|drink
+bcl|Itom|Itim|black
+bcl|Iyan|Iyan|that (near you)
+bcl|Iyo|Oo|yes
+bcl|Kabayo|Kabayo|horse
+bcl|Kahoy|Puno / Kahoy|tree / wood
+bcl|Kakan|Kumain|eat
+bcl|Kakan na kita|Kain na tayo|Let's eat
+bcl|Kakanon|Pagkain|food
+bcl|Kalayo|Apoy|fire
+bcl|Kami|Kami|we (not including you)
+bcl|Kamo|Kayo|you (plural / polite)
+bcl|Kamot|Kamay|hand
+bcl|Kanding|Kambing|goat
+bcl|Kanon|Kanin|rice (cooked)
+bcl|Kape|Kape|coffee
+bcl|Kapot|Hawakan|hold
+bcl|Karne|Karne|meat
+bcl|Kasuhapon|Kahapon|yesterday
+bcl|Kataraed|Kapitbahay|neighbour
+bcl|Katood|Kaibigan|friend
+bcl|Katre|Kama|bed
+bcl|Kawat|Maglaro|play
+bcl|Kilat|Kidlat|lightning
+bcl|Kita|Tayo|we (including you)
+bcl|Ko / Sako|Ko / Akin|my / mine
+bcl|Kua|Kumuha|take / get
+bcl|Kugos|Yakapin|hug
+bcl|Kumusta ka?|Kumusta ka?|how are you?
+bcl|Kun|Kung|if
+bcl|Kusina|Kusina|kitchen
+bcl|Kutsara|Kutsara|spoon
+bcl|Kuwarta|Pera|money
+bcl|Kuwarto|Kuwarto|room
+bcl|Laing|Laing|laing
+bcl|Lakaw|Maglakad|walk
+bcl|Lakaw na kita|Tara na / Alis na tayo|Let's go
+bcl|Lalaki|Lalaki|man / male
+bcl|Lalawgon|Mukha|face
+bcl|Lamesa|Mesa|table
+bcl|Langaw|Langaw|fly (insect)
+bcl|Langit|Langit|sky
+bcl|Langoy|Lumangoy|swim
+bcl|Libog|Nalilito|confused
+bcl|Libro|Libro / Aklat|book
+bcl|Lima|Lima|five
+bcl|Lingaw|Kalimutan|forget
+bcl|Liog|Leeg|neck
+bcl|Luto|Magluto|cook
+bcl|Maalsom|Maasim|sour
+bcl|Maanggot|Galit|angry
+bcl|Maati|Marumi|dirty
+bcl|Mabug-at|Mabigat|heavy
+bcl|Madali|Mabilis|fast
+bcl|Madiklom|Madilim|dark
+bcl|Madunong|Matalino|intelligent / wise
+bcl|Madya|Halika / Pumunta|come
+bcl|Madya digdi|Halika dito|Come here
+bcl|Magayon|Maganda|beautiful
+bcl|Magkita kita sa aga|Magkita tayo bukas|See you tomorrow
+bcl|Mahal|Mahal|expensive
+bcl|Mahalang|Maanghang|spicy
+bcl|Mahamis|Matamis|sweet
+bcl|Mainit|Mainit|hot
+bcl|Makusog|Malakas|strong
+bcl|Malinig|Malinis|clean
+bcl|Malipot|Malamig|cold
+bcl|Maluya|Mahina|weak
+bcl|Mamondo|Malungkot|sad
+bcl|Man|Din / Rin|also / too
+bcl|Manay|Ate|older sister
+bcl|Mangga|Mangga|mango
+bcl|Manok|Manok|chicken
+bcl|Manoy|Kuya|older brother
+bcl|Maogma|Masaya|happy
+bcl|Mapait|Mapait|bitter
+bcl|Maraot|Masama|bad
+bcl|Marhay|Mabuti / Maganda|good
+bcl|Marhay man|Mabuti naman|I'm fine
+bcl|Marhay na aga|Magandang umaga|good morning
+bcl|Marhay na banggi|Magandang gabi|good evening / good night
+bcl|Marhay na hapon|Magandang hapon|good afternoon
+bcl|Marhay na udto|Magandang tanghali|good noon
+bcl|Maribok|Maingay|noisy
+bcl|Masiram|Masarap|delicious
+bcl|Mata|Mata|eye
+bcl|Matunong|Tahimik|quiet
+bcl|Mauli na ako|Uuwi na ako|I'm going home
+bcl|May helang|May sakit|sick
+bcl|Mayo|Wala|none / there isn't
+bcl|Mi / Samuya|Namin / Amin|our (not including you)
+bcl|Mo / Saimo|Mo / Iyo|your / yours
+bcl|Na|Na|already
+bcl|Nag-aadal ako nin Bikol|Nag-aaral ako ng Bikol|I'm learning Bikol
+bcl|Nagkakan ka na?|Kumain ka na?|Have you eaten?
+bcl|Namok|Lamok|mosquito
+bcl|Namumutan ta ka|Mahal kita|I love you
+bcl|Nanggad|Talaga / Napaka-|really / very
+bcl|Nasasabotan ko|Naiintindihan ko|I understand
+bcl|Ngipon|Ngipin|tooth
+bcl|Ngirit|Tumawa|laugh
+bcl|Ngonyan|Ngayon|now / today
+bcl|Ninda / Sainda|Nila / Kanila|their / theirs
+bcl|Niya / Saiya|Niya / Kanya|his / her
+bcl|Niyog|Niyog|coconut
+bcl|Noarin|Kailan|when
+bcl|O|O|or
+bcl|Oragon|Matapang / Magaling|brave / excellent (Bicolano pride word)
+bcl|Oras|Oras|hour / time
+bcl|Orig|Baboy|pig
+bcl|Paano|Paano|how
+bcl|Paaram|Paalam|goodbye
+bcl|Pagal|Pagod|tired
+bcl|Pagkamoot|Pagmamahal|love
+bcl|Pahingalo|Magpahinga|rest
+bcl|Pamahaw|Almusal|breakfast
+bcl|Pamanggihan|Hapunan|dinner
+bcl|Panganod|Ulap|cloud
+bcl|Paniudto|Tanghalian|lunch
+bcl|Paroy|Palay|rice (unhusked)
+bcl|Pasain ka?|Saan ka pupunta?|Where are you going?
+bcl|Pasensya na|Pasensya na / Patawad|sorry
+bcl|Pato|Pato|duck
+bcl|Payo|Ulo|head
+bcl|Payong|Payong|umbrella
+bcl|Pinangat|Pinangat|pinangat
+bcl|Pinggan|Pinggan|plate
+bcl|Pinsan|Pinsan|cousin
+bcl|Pinto|Pinto|door
+bcl|Pira|Ilan / Magkano|how many / how much
+bcl|Pira ini?|Magkano ito?|How much is this?
+bcl|Pirang taon ka na?|Ilang taon ka na?|How old are you?
+bcl|Pirmi|Palagi|always
+bcl|Pito|Pito|seven
+bcl|Pula|Pula|red
+bcl|Puso|Puso|heart
+bcl|Puti|Puti|white
+bcl|Putik|Kasinungalingan|lie / falsehood
+bcl|Puwede mo daw ako tabangan?|Puwede mo ba akong tulungan?|Can you help me?
+bcl|Sa aga|Bukas|tomorrow
+bcl|Sabot|Maintindihan|understand
+bcl|Sadit|Maliit|small
+bcl|Saen / Sain|Saan|where
+bcl|Saen an saod?|Saan ang palengke?|Where is the market?
+bcl|Saen ka nag-iistar?|Saan ka nakatira?|Where do you live?
+bcl|Salog|Ilog|river
+bcl|Sampulo|Sampu|ten
+bcl|Sana|Lang / Lamang|only / just
+bcl|Sanggatos|Isang daan|one hundred
+bcl|Sanribo|Isang libo|one thousand
+bcl|Saod|Palengke|market
+bcl|Sapatos|Sapatos|shoes
+bcl|Saro|Isa|one
+bcl|Semana|Linggo|week
+bcl|Sige|Sige|okay / go ahead
+bcl|Siisay|Sino|who
+bcl|Siisay idto?|Sino iyon?|Who is that?
+bcl|Sili|Sili|chili
+bcl|Simbag|Sumagot|answer
+bcl|Simbahan|Simbahan|church
+bcl|Sinda|Sila|they
+bcl|Sinilihan|Bicol Express|Bicol Express
+bcl|Sira|Isda|fish
+bcl|Sira|Ulam|viand / dish eaten with rice
+bcl|Siya|Siya|he / she
+bcl|Siyam|Siyam|nine
+bcl|Suka|Suka|vinegar
+bcl|Surat|Sumulat|write
+bcl|Ta / Satuya|Natin / Atin|our (including you)
+bcl|Taano|Bakit|why
+bcl|Tabang|Tumulong|help
+bcl|Tabi|Paki / Makikiraan po|excuse me / please
+bcl|Taga-sain ka?|Taga-saan ka?|Where are you from?
+bcl|Takot|Takot|afraid
+bcl|Talikod|Likod|back (of body)
+bcl|Talinga|Tainga|ear
+bcl|Tao|Magbigay|give
+bcl|Taon|Taon|year
+bcl|Taram|Magsalita|speak / talk
+bcl|Tawo|Tao|person
+bcl|Tindahan|Tindahan|store
+bcl|Tindog|Tumayo|stand
+bcl|Tiya|Tiya / Tita|aunt
+bcl|Tiyo|Tiyo / Tito|uncle
+bcl|Totoo|Totoo|true
+bcl|Tubig|Tubig|water
+bcl|Tugang|Kapatid|sibling
+bcl|Tuhod|Tuhod|knee
+bcl|Tukaw|Umupo|sit
+bcl|Tukawan|Upuan|chair / seat
+bcl|Tukdo|Magturo|teach
+bcl|Tulang|Buto|bone
+bcl|Tulo|Tatlo|three
+bcl|Turog|Matulog|sleep
+bcl|Udto|Tanghali|noon
+bcl|Uli|Umuwi|go home / return
+bcl|Uran|Ulan|rain
+bcl|Walo|Walo|eight
+bcl|amígo|amigo|friend
+bcl|an|ang|direct marker for all general nouns other than personal proper nouns
+bcl|anggót|galit|angry, enraged
+bcl|apód|tawag|call, summoning / draft / way something is called
+bcl|badò|damtan|clothes; apparel; outfit; dress; garment / shirt
+bcl|bakà|baka|maybe; probably; perhaps; might
+bcl|bakô|hindi|not
+bcl|baláy|bahay / tahanan|house; home
+bcl|balík|balik|to return; to come back, to go back / to returning (for) something
+bcl|banwáan|bayan / syudad|town / municipality / country; nation
+bcl|bukás|bukas|open
+bcl|bulóng|lunas / gamot|cure; antidote / medicine; medication / remedy
+bcl|buót|magustohan|to like, to want / to mean something
+bcl|búhay|buhay|alive (having life), animate
+bcl|dakól|marami|many
+bcl|diyán|diyan|there (away from the speaker, but close to the listener)
+bcl|doktór|doktor|doctor; physician / act of tinkering with / act of fiddling with
+bcl|dungô|ilong|nose
+bcl|dápat|dapat|must; should; ought to
+bcl|dúros|hangin|wind, gust / air / breeze
+bcl|estudiyánte|inla / balintatao|a student; a pupil
+bcl|gadán|patay|dead, deceased / turned off, powered off
+bcl|gadán|patay / patayin|to kill, to end a life / to turn off, to power off
+bcl|giyaw|dilaw|yellow
+bcl|gurâno|paano|how much (to what degree, to what extent) / how (to what degree)
+bcl|gúlay|gulay|vegetable (cooked)
+bcl|gúyod|hithit|a drag / a haul / a pull
+bcl|halì|matira / hayaan|to leave, to depart, to vacate / to resign, to quit, to abdicate / to send away / to remove, to take off; to pull off (the plug)
+bcl|halóy|matagal|long (having great duration): extended, lengthy, prolonged
+bcl|higdáan|kama / higaan|bed
+bcl|háyop|hayop|animal, beast / criminal, scoundrel
+bcl|húgas|hugas|wash, washing with water
+bcl|ibabaw|ibabaw|on top, on the surface
+bcl|ibá|pahinga|the others; the rest (other people) / inclusion; inclosing; incorporating
+bcl|irárom|ander|underneath, below
+bcl|isipon|mag-isip|to think
+bcl|itlóg|itlog|egg / testicles
+bcl|kan|ng|of—objective marker for nouns or phrases other than personal names.
+bcl|kantá|kanta|a song
+bcl|karabáw|kalabaw / nuwang|carabao, water buffalo
+bcl|kaípo|pangangailangan / kailangan|need; necessity
+bcl|kulóg|sakit / pananakit|pain, ache
+bcl|kumustá|kumusta|hello / how are you?, how do you do?
+bcl|kusóg|kusog|strength; brawn / energy / muscle
+bcl|labá|labhan|to launder; to wash clothes
+bcl|lamók|lamok|mosquito
+bcl|linig|linis|cleanliness; cleanness / cleaning
+bcl|lola|lola|grandmother
+bcl|lolo|lolo|grandfather
+bcl|lumà|luma|old
+bcl|luwás|labas|outside
+bcl|làog|loob|inside
+bcl|làog|pumasok|to go inside / to enter
+bcl|láin|iba|different
+bcl|lúya|kahinaan|weakness; feebleness / sluggishness
+bcl|mabúot|mabait|kind; considerate
+bcl|maestra|guro / maestro|teacher
+bcl|magkarígos|maligo|to take a bath, to bathe / to go for a swim
+bcl|makanós|pangit|ugly (displeasing to the eye)
+bcl|mamundô|malungkot|sad, unhappy, sorrowful, depressed
+bcl|marhay man, salamat|maayos naman|I'm fine, thank you
+bcl|maísog|matapang|brave; courageous; fearless / fierce; ferocious / violent; cruel
+bcl|merkádo|merkado|market
+bcl|ngunyán|ngayon|now
+bcl|ngábil|labi|lip
+bcl|ngísi|ngisi|smile; grin / laugh
+bcl|nuarín|kailan|when
+bcl|ospitál|ospital|hospital
+bcl|padaba taka|mahal kita / iniibig kita|I love you
+bcl|padì|pari|priest
+bcl|pahà|uhaw|thirsty
+bcl|paraúma|magsasaka|farmer
+bcl|parého|pareho|same; identical; equal / similar
+bcl|pintô|sara|to close; to lock
+bcl|plántsa|plantsa|clothes iron
+bcl|prútas|prutas|fruit
+bcl|péro|pero|but (used as a connector)
+bcl|sagkód|at / saka|until / and
+bcl|sakáy|sakay|boat ride / fluvial procession / ride; embarkation
+bcl|saldáng|araw|sun
+bcl|salâ|sala|wrong; incorrect; mistaken
+bcl|sayáw|sayaw|dance
+bcl|su|ang|direct marker placed before common nouns
+bcl|sábi|sabihin / magsabi|to say
+bcl|tamà|tama|correct
+bcl|tanóm|palumpong|plant; bush; shrub
+bcl|tinápay|tinapay|bread
+bcl|trabahadór|trabahador|worker
+bcl|trabáho|trabaho|a work; a job / a chore / an employment
+bcl|tulód|iri|push
+bcl|tà|dahil|because
+bcl|tákot|takot|fear / fright, scare / fearsomeness
+bcl|tâno|bakit|why
+bcl|túlos|kagyat|immediately; promptly; instantly
+bcl|áni|ani|harvest
+bcl|ínit|init|heat; warmth / humidity / impatience
+tl||'ikà|said (by)
+tl||'no|Sentence-final question marker particle indicating emphasis and asking for confirmation: right?; eh?; isn't it, innit? / meaningless filler particle, which…
+tl||Alemán|German (inhabitant of Germany or person from German descent)
+tl||Arabo|Arab (person of Arab descent) / Middle Eastern person (or resembling one)
+tl||Biyernes|Friday
+tl||Don|title of a gentleman: sir; Sir
+tl||Facebook|Facebook (personal web profile)
+tl||Ginang|honorific used before the name of a married woman: Mrs.; ma'am
+tl||Hudyó|Jewish (pertaining to the Jews) / wily
+tl||Huwebes|Thursday
+tl||Juán|Joe; everyman
+tl||Lunes|Monday
+tl||Maláy|Malay (person)
+tl||Pransés|French (pertaining to France)
+tl||Silangan|eastern
+tl||abala|trouble; bother; inconvenience / interruption; delay; disturbance / act of borrowing from someone
+tl||abante|movement forward; advance / advantage in scoring; lead (over an opponent) / progress; development; advance / sufficiency (as of stock or supply)
+tl||abutin|to be overtaken / to be caught by surprise or redhanded / to be on time for something / to equal; to be even with; to catch up with (as of scores)
+tl||abâ|poor, indigent / humble; ordinary / oppressed; abused / unfortunate
+tl||abót|within reach / comprehensible; graspable; understandable (of something hard to understand)
+tl||adik|addict
+tl||aga|earliness / eating breakfast
+tl||agrikultura|agriculture
+tl||agád|immediately; at once / quickly; readily; forthwith
+tl||ahitin|to shave (with a razor); to cut off by shaving
+tl||akalà|presumption; surmise; assumption; thinking / belief; opinion / calculation; estimate
+tl||aksayá|wasteful; extravagant / wasted
+tl||aktibidád|activity; function / quality of being active / briskness; quickness
+tl||aktór|actor
+tl||alaala|memory; recollection / remembrance; memento; token
+tl||alagád|follower; disciple / apostle / servant; helper; assistant
+tl||alahas|jewel; jewellery
+tl||alak|alcoholic beverage; liquor / alcohol / wine
+tl||alat|salty / unlucky
+tl||aling|term of address of an elder woman
+tl||alisán|to have something removed or take away / to have a part or portion deducted / to be deprived of something (given to that person) / to be left or be get away…
+tl||alisín|to be removed; to be taken off
+tl||altár|altar (flat-topped structure used for religious rites)
+tl||alás|ace / trump card
+tl||alís|immediate imperative mood of umalis / immediate imperative mood of alisin
+tl||ambisyón|ambition; aspiration
+tl||ambulánsiyá|ambulance
+tl||aminin|to admit; to confess (one's guilt, etc.) / to appropriate something not one's own
+tl||amóy|scent; aroma / act of smelling / bad odor; stench / act of detecting something secret
+tl||anak|kin; relative; relation
+tl||ang|marks the agent, doer, or experiencer of the action in actor-trigger verbs / marks the patient, undergoer, or theme of the action in patient-trigger verbs /…
+tl||angal|prolonged cry (expressing pain, complaint, or opposition) / verbal complaint; verbal expression of resentment
+tl||angkán|clan; family; kin / generation / tribe / lineage; ancestry
+tl||angkóp|suitable; proper; suited / qualified; fit / right; correct
+tl||anumán|whatever
+tl||anyos|years (used in certain expressions)
+tl||aparadór|wardrobe; clothes closet; dresser / cupboard; sideboard
+tl||apektado|affected; having effect
+tl||aral|study; studying / instruction; education / moral lesson; moral teaching (especially from a story) / counsel; admonition; advice
+tl||ardilya|squirrel
+tl||armado|armed; provided with weapons
+tl||artista|movie star; famous actor or actress / famous musician or singer; celebrity / artist (someone skilled in the arts)
+tl||arì|property; asset; ownership / private parts; genitals / consideration; treatment / act of having; possession
+tl||asa|act of hoping / expectation; anticipation / dependence; reliance / belief
+tl||asintá|act of setting or adjusting something (in place or its proper position) / state in which something has been set or adjusted (in its proper place) / aiming…
+tl||asáp|irritation in the eye caused by smoke / smoke; fume
+tl||atake|giving; gorgeous; stunning; extravagant
+tl||atakihin|to be attacked; to be assaulted / to be having an unexpected onset (such as of symptoms of disease) / to be criticized sharply; to be slammed / to be…
+tl||aw|ouch (an expression of one's own physical pain)
+tl||ay|Separates the subject and the predicate. Indicative of a sentence inversion, i.e. from predicate-first form to subject-first form. / then; so / Particle…
+tl||aya|pleasantness of the weather, face, etc.
+tl||ayaw|to not want; to not like
+tl||ayoko|used to express one's own aversion to something or someone: I don't want it; I don't like to
+tl||ayon|agreeable; in agreement; affirming
+tl||ayos|order; arrangement / condition; situation / position; placement / form; appearance
+tl||ayusin|to be arranged; to be put in order / to be repaired; to be fixed / to be settled; to be amended / to be corrected ; to be righted
+tl||aywán|I don't know!; I forgot! / whatever
+tl||babasagín|fragile (of solid and brittle objects); easily shatters
+tl||babayaran|things to pay / bill (as of a restaurant)
+tl||babá|piggyback / coitus of animals
+tl||bading|budding
+tl||bag|ladies' bag; handbag / backpack / schoolbag / paper or cloth bag
+tl||bagamán|though; although; even though
+tl||bagamát|though; although; even though
+tl||bagay-bagay|circumstances; terms / things; articles
+tl||bagsák|fallen; knocked down / having a failing grade; having a failing mark / destroyed; demolished; collapsed / defeated; failed; unsuccessful
+tl||baguhan|novice; amateur; apprentice; tenderfoot
+tl||bagâ|abscess; tumor (especially of the breast)
+tl||baha|lower part of something / decrease in value or price / discount / stoppage (of ration, installment, subscription, etc.)
+tl||bahagi|part; portion; section / slice; cut / act of dividing into parts
+tl||bahalà|responsibility / person responsible / management; custody; charge / apprehension; presentiment
+tl||bahò|bad smell; stench; stink / disgrace; dishonor; shame
+tl||bakal|iron / steel / horseshoe / act of horseshoeing a horse
+tl||bakasyón|vacation; holiday
+tl||baklá|distress; perplexity; worry; concern / alarm; fear caused by sudden realization of danger / deception with flattery to persuade someone
+tl||bakás|sign; trace; vestige / fingerprint; handprint; footprint / trail; track
+tl||balak|plan; intention; purpose / calculation; computation
+tl||balanse|equilibrium; balance / remainder; balance / balance (of an account)
+tl||bale|worth; value / promissory note; credit; IOU / request of partial advanced payment
+tl||baligtád|reverse; opposite / inside out / upside-down
+tl||baling|inclining of the head to one side / slight turn to one side (in driving) / turning of one's attention to another thing / speech directed towards someone
+tl||balità|renowned; famous / at issue; in question by many people
+tl||balón|well / excavation; deep digging; hole
+tl||banal|discomfort in one's bones (of the hands or feet)
+tl||bandá|direction; side; place
+tl||bangkâ|banker in a gambling game
+tl||bangín|abyss; gorge; ravine / precipice; cliff
+tl||bantayan|guardhouse; sentry-box / watchtower; vantage point for watchers / waiting place
+tl||bar|bar (business selling alcoholic drinks) / bar exam / iron or steel bar
+tl||bariles|barrel; cask; keg / large yellowfin tuna / fat person
+tl||barilín|to shoot with a gun
+tl||baryo|barrio; village; suburban district of a municipality; borough
+tl||basag|crack (of solid and brittle objects) / act of breaking or cracking solid and brittle objects
+tl||basagin|to shatter; to break (solid and brittle objects)
+tl||base|base; basis / base
+tl||basehán|basis; base; foundation
+tl||baso|spleen
+tl||bastá|used to react when one refuses to give an explanation: just because!; none of your business!; no need to ask!; whatever! / used to react to one's sudden…
+tl||bastós|clubs (suit)
+tl||batas|unstitching of clothes / shortcut (such as estuary when traveling by water)
+tl||batay|based (on); taken (from)
+tl||bawat|each; every
+tl||bawiin|to retract; to cancel
+tl||bayad|payment / installment / paying or discharge of debt or loan / salary; wage; compensation
+tl||bayaran|to pay for something / to compensate someone with one's salary / to settle one's debt with
+tl||bayarín|expenses; accounts to be paid
+tl||baybayin|coast; coastline; shore
+tl||baybáy|border; edge; side / shore; shoreline / guide railing (especially for children learning to walk) / act of spelling a word
+tl||bersiyón|version
+tl||beses|time; instance; repetition
+tl||bida|protagonist; main character (of a story) / story; tale / act of telling a story / life
+tl||bigatin|having influence with important and powerful people / wealthy / prominent; famous
+tl||biglâ|sudden; abrupt
+tl||bigyán|to give (someone or something)
+tl||bihag|captive; prisoner / sprouting of a plant / act of living or letting something live / erection of a penis
+tl||bihasa|expert; professional / accustomization; manner of getting used to a certain condition / act of training or practicing
+tl||bilang|as; in the capacity of; in the role of / for the purpose of; as; by way of
+tl||bilangguan|prison; jail
+tl||bilanggô|prisoner; captive; convict / act of imprisonment / bailiff
+tl||bilyón|billion (thousand million) / billion (million million)
+tl||bilí|bought; paid for
+tl||bisitahin|to visit; to make a visit to
+tl||bos|boss, chief, head / a male term of address
+tl||bote|lifeboat / speedboat
+tl||boy|boy (young male) / errand boy, houseboy; boy doing a menial job (usually young)
+tl||boyprend|boyfriend
+tl||brad|comrade; peer; buddy (used in addressing between male peers)
+tl||buhusan|to be poured liquid, especially water, on
+tl||buksán|to be opened / to be turned on / to be mentioned; to be begun to be talked about; to be opened as a subject
+tl||bukód|act of living separately from someone / act of putting aside something for someone
+tl||bulag|blindness; loss of light / act of blinding someone
+tl||bulalás|sudden outburst of emotions; paroxysm (of crying, laughter, etc.) / exclamation; sudden expression; outcry / venting; foaming out (of passion or anger)
+tl||bulate|worm / earthworm / intestinal worm; roundworm; any parasitic worm of the Ascaris genus
+tl||bulsá|pocket / bag; sack / air pocket / air bubble (as in cheese)
+tl||bumabâ|to go down; to descend / to travel to a place of low altitude / to get off; to alight (from a vehicle or animal) / to land (of an airplane)
+tl||bumagsák|to fall / to have a failing grade; to fail in school
+tl||bumisita|to visit; to drop by
+tl||bumitíw|to release one's hold; to let go of; to unhand
+tl||bumuô|to form; to make up; to construct; to constitute
+tl||bundát|big-bellied, bloated; full, satiated
+tl||burahín|to erase
+tl||burol|wake (for the dead)
+tl||bus|bus (vehicle) / bus (electrical conductor)
+tl||buti|goodness; kindness / recovery from illness / improvement; betterment / chickenpox, measles
+tl||butil|grain; kernel; seed / small particle (of salt, sand, etc.) / grains; cereals / drop (of tears, sweat, etc.)
+tl||buweno|discourse marker used to acknowledge a statement or situation: well; all right / good!; excellent! fine!
+tl||buwisít|annoyed; irritated; vexed
+tl||bártendér|bartender
+tl||daanan|path; way; road; route / passageway; space to pass through
+tl||daga|aunt / stepmother
+tl||daigdíg|world; earth / sphere (of any human activity) / soft thunder
+tl||dakilà|majestic; sublime; glorious
+tl||dakò|direction; way / place; site; location / part of a place
+tl||dale|unprovoked attack (verbal or physical) / speaking out of turn
+tl||daloy|continuous flow (of liquid, electricity, etc.) / ooze; oozing; slow flow / spring (of water) / leak; leakage
+tl||dalá|carried along; brought; taken away / brought about; caused (by something aforementioned)
+tl||dalî|quickness; rapidity; promptness / ease; easiness; facility / shortness of duration (of a visit, etc.)
+tl||damdamin|feeling; emotion; sentiment / personal opinion (of something) / sympathy; sympathetic feeling / resentment
+tl||dami|amount; quantity / great amount or quantity
+tl||damuhán|grassland; grazing land / place covered with grass or weeds / lawn
+tl||damó|grass / weed; unwanted plants / herb (especially medicinal) / cannabis; marijuana
+tl||dapâ|lying down on one's stomach / falling down with one's face forward / defeat
+tl||dati|former; previous; old-time; ex- / accustomed; used to / old / lasting; enduring for a long time
+tl||datu|datu (title denoting a ruler of various pre-colonial and modern indigenous peoples of the Philippines)
+tl||de|of
+tl||dekada|decade
+tl||desisyón|decision / verdict
+tl||desyerto|desert; wilderness
+tl||digmaan|war; battle
+tl||dilubyo|deluge; great flood
+tl||dingdíng|wall (usually made of wood or some light material) of a room or house; partition between rooms
+tl||dinggín|to listen to; to hear; to pay attention to what one is saying / to conduct a hearing / to obey
+tl||direktór|director / manager
+tl||disenyo|design / drawing; sketch
+tl||doble|double; twofold; twice as much / folded
+tl||donasyón|donation
+tl||dote|dowry; bride price
+tl||dragón|dragon / cruel person
+tl||drama|drama; stage play / theatrics; histrionics
+tl||dulo|end; extremity; terminal / point; tip / end; conclusion / result; outcome
+tl||dumatíng|to arrive; to come; to reach / to come about; to happen; to occur
+tl||dáúngan|place for making a big ship
+tl||dî|no; not
+tl||eksena|scene
+tl||ektarya|hectare
+tl||elemento|element / component; basic part / natural environment / forces of nature
+tl||elf|any small box truck or delivery truck, regardless of the actual brand
+tl||espada|sword / swordplay / spade / swordfish
+tl||espesyál|special; exceptional; extraordinary
+tl||estasyón|railway station; train station / place of assignment / station (place used for broadcasting) / headquarters; main office
+tl||estudyante|pupil; student
+tl||gagambá|spider / spider derby
+tl||gago|foolish; stupid / contemptible; obnoxious / stuttering; stammering
+tl||galáw|movement; motion (of animate objects) / movement (of inanimate objects) / act of moving a thing from its place / theft
+tl||gamit|thing; anything that one uses / utensil; tool; paraphernalia / use; usage; utility / act of using something
+tl||gandá|garlic chive; Chinese chive
+tl||gang|gang (company of persons) / criminal gang
+tl||ganitó|like this; in this particular manner (near the speaker) / like this; in this particular manner (near the speaker and the listener)
+tl||ganiyán|like that; in that particular manner (far from the speaker, but near the person addressed)
+tl||ganoón|like that; in that particular manner (far from both the speaker and the person addressed)
+tl||ganá|at once; immediately
+tl||gas|gasoline / kerosene; petroleum; gas
+tl||gawâ|made; manufactured / created; composed / caused
+tl||gaya|imitation; copying
+tl||gayahin|to imitate
+tl||gayón|like that; in that particular manner (far from both the speaker and the person addressed)
+tl||grabe|expression of astonishment at the gravity or outrageousness of the situation: whoa! wow!
+tl||grado|grade; mark (on a test, etc.) / eyeglass prescription / grade (level of primary and secondary education) / degree; grade
+tl||guló|disorder; disarray / commotion; trouble; tumult; fight / civil disorder; public disturbance / things scattered all around
+tl||gumalà|to rove; to stroll around; to roam / to go out and have fun / to circulate; to go around
+tl||gumamit|to employ; to apply / to consume drugs, especially one that is addictive
+tl||gumastós|to spend money / to have more expenses
+tl||gumawâ|to make; to manufacture / to do; to perform; to undertake / to create / to build; to construct; to erect
+tl||gumulong|to roll down a surface
+tl||gunggóng|stupid; dull; ignoramus
+tl||gusalì|building; edifice / large house
+tl||ha|interrogative particle, used to express inquiry / speculative particle, used to express doubt, disbelief / exclamatory particle, used to express wonder,…
+tl||habang|as long as
+tl||habulin|to run after; to pursue; to chase; to catch up / to appeal something to a higher court / to make representation to recover something lost or stolen
+tl||habâ|long and narrow; elongate
+tl||haból|lacking of time; in a hurry due to time / fond of crying if not allowed to go with (especially of a child)
+tl||halatâ|obvious; noticeable; perceptible
+tl||halimaw|ferocious; bestially cruel
+tl||halos|almost; nearly
+tl||halá|used to express warning or threat for a wrongdoing: you're in trouble! / oh no
+tl||halík|kiss
+tl||halíkayó|come here, you all!
+tl||halíp|substitute; alternate / one's stead; one's place / changing of something with another
+tl||halô|mixed together (by stirring)
+tl||hamak|lowly; humble (in society) / mean; vile / insignificant; of little value
+tl||hanap|object or person being looked for / searching; act of looking for something / income; earnings
+tl||hangal|gasp for breath (due to being very tired and exhausted)
+tl||harapán|to attend; to be present in / to submit; to present to
+tl||harapín|to be faced
+tl||haráp|front; forefront / threshold / facade; front of a building / presence; attendance
+tl||hawak|holding of something in one's hand / act of holding on to something (to support oneself) / object held by one's hand / possession; ownership (of power,…
+tl||hayaan|to be left alone (to do something) / to be abandoned; to be deserted / to be threatened with one's fist or with anything held with one's hand
+tl||helmet|helmet
+tl||henerasyón|generation
+tl||henyo|genius (someone possessing extraordinary intelligence or skill)
+tl||higít|more (than) / better (than)
+tl||hila|pull; pulling / tow; towing; haul; hauling / drag; dragging / object being pulled, hauled, or towed
+tl||hilig|liking / leaning; inclining (of a standing object) / tendency; propensity; natural inclination / vocation
+tl||himalâ|miracle
+tl||hiningá|picking of one's tooth (to remove foreign matter with a toothpick, etc.)
+tl||hintayín|to be waited for; to be awaited
+tl||hintáy|act of waiting (for a person or thing) / person or thing being awaited or expected to come
+tl||hirap|difficulty; hardship (of a task or action) / poverty / suffering; affliction / childbirth pains or labor
+tl||hiyá|used to get a horse or work animal to go faster: giddyup!
+tl||hiyás|gem; precious stone / jewel / ornament; decoration / person or thing precious to someone
+tl||hotél|hotel
+tl||hubád|undressing (of a person) / nakedness (especially from the waist up)
+tl||humandâ|to prepare; to get ready / to be alert
+tl||humingî|to ask for; to request / to beg for; to appeal
+tl||humintô|to stop
+tl||humpáy|cessation; stop; pause / lull; brief calm
+tl||huwaran|role model; exemplar
+tl||hô|honorific particle used while speaking to one's superior, elder, or guest
+tl||ibabâ|place under; underneath; under part / lower part / ground floor; basement; downstairs / base; foot (of a staircase, mountain, etc.)
+tl||ibenta|to sell (something)
+tl||ibigáy|to be given; to be bestowed / to be personally handed over / to be submitted (such as of a report) / to be offered (as of food)
+tl||ideá|idea; opinion / plan; intention
+tl||igík|grunt / deep, gruff, throaty grunt of a pig
+tl||ihagis|to cast; to throw / to throw away
+tl||iho|son / term of endearment for a boy by an older person
+tl||ikot|rotation; revolution; turning round and round / round (in a race track, etc.) / going around; wandering around
+tl||ilalim|bottom / space below or underneath
+tl||iláng|desert / isolated, unfrequented place; wilderness / wide, open space or field / hindrance; disturbance
+tl||imahen|image (graphical representation) / statue (especially of a saint)
+tl||impiyerno|inferno; hell
+tl||imposible|impossible
+tl||industriyál|industrial
+tl||indáy|young girl / appellation of a young girl / girlfriend; darling / maid or maidservant
+tl||indústriyá|industry (a group of businesses of the same type) / industry (businesses that produce goods as opposed to services) / industry; diligence
+tl||ingát|being careful or cautious
+tl||ináy|term of address for one's mother: mom; mum; mommy; mummy; momma; Ma; maw
+tl||inâ|planting of seeds closely for transplantation upon sprouting (with the proper growth)
+tl||ipaalám|to be notified about; to be informed about; to be let known
+tl||ipadalá|to send to; to have something delivered to / to have someone bring something along (with them)
+tl||ipaliwanag|to be explained
+tl||is|a tmesis used for sarcasm
+tl||isará|to close (a window, door, etc.) / to conclude; to put an end to / to adjourn (a meeting, session, etc.)
+tl||isipan|mind (ability for rational thought, to be aware of things, to remember things, and to focus the thoughts)
+tl||isipín|things that need careful or deep thinking; something to think about / problem
+tl||isulat|to put in writing / to use for writing (of pens, pencils, etc.) / to send a message to by writing
+tl||itapon|to be thrown / to throw away / to deport; to exile
+tl||itáy|term of address for one's father: dad; daddy; pops; Pa; paw; papa
+tl||itóy|term of address for a young boy
+tl||iuwî|to be brought home
+tl||iwan|to be left behind (a person or thing) / to be abandoned; to be forsaken; to be let alone / to be gotten away from / to be entrusted
+tl||iwanan|to entrust to someone; to leave something to someone (before going away)
+tl||kaagád|right away; immediately
+tl||kaalamán|knowledge / information
+tl||kabukiran|farm; field under cultivation / countryside; rural area
+tl||kagubatan|forest; jungle
+tl||kagúlúhan|disorder; disarray / commotion; trouble; tumult; fight / civil disorder; public disturbance
+tl||kaha de-yero|vault; safe (box used to store valuables)
+tl||kahihiyán|shame; embarrassment; humiliation; loss of face; dishonor
+tl||kahiná-hinalà|suspicious / questionable
+tl||kahit|even though; although; even if
+tl||kahulugán|meaning; sense / meaning (value)
+tl||kailanmán|whenever
+tl||kainin|to be eaten
+tl||kainís|darn it; oh no; shoot
+tl||kakampí|ally
+tl||kakayahán|ability; skill
+tl||kakulangán|lack; deficiency; shortage
+tl||kalakal|commodity / junk (discarded items)
+tl||kalang|wedge / sustenance / suffering for someone else's wrongdoings
+tl||kalapastanganan|impudence; disrespect; irreverence; profanity; blasphemy
+tl||kalawakan|vastness; expanse / outer space / the universe / atmosphere
+tl||kalendaryo|calendar
+tl||kalikasan|nature
+tl||kalma|calmness; peace; stillness / silence
+tl||kalmado|calmly; peacefully / silently
+tl||kalokohan|nonsense; craziness; foolishness
+tl||kalooban|way of thinking / will / feeling; sentiment
+tl||kalsada|road; street
+tl||kampanya|campaign
+tl||kaniyá|his; her / its
+tl||kanâ|fixed; set in place / set as a trap; ready; readied (as of a gun)
+tl||kapalaran|fate; fortune
+tl||kapalít|something given in exchange / substitute
+tl||kapangyarihan|power; authority / faculty; ability
+tl||kapaní-paniwalà|convincing / credible / seemingly real and true
+tl||kapatagan|plain; flatland
+tl||kapitán|captain / village chief; head of a barangay or barrio
+tl||kapkapán|to have one's body to be frisked; to undergo a body search
+tl||kapág|if
+tl||kapâ|grope (search by feeling)
+tl||karagatán|ocean / deep sea; midsea; high seas / type of poetic battle, usually done on wakes, based on the loss by a princess of her ring in midsea
+tl||karakter|character (traits marking a person or group) / character (moral strength) / character (symbol for a sound or word) / character (being in a story)
+tl||karamihan|majority
+tl||karangalan|pride / dignity / honor
+tl||karapat-dapat|rightful; worthy; deserving of something
+tl||karera|race, racing / career
+tl||kasalanan|sin; guilt; fault
+tl||kasali|participant; partaker; someone who joins in / contestant
+tl||kasama|with
+tl||kasamaán|evil; wrongdoing; wickedness; sin / poor quality; poor workmanship; defectiveness / bad quality (of something)
+tl||kasiyahan|happiness; contentment; satisfaction
+tl||kaso|but; however
+tl||kasá-kasama|companion
+tl||kasí|because
+tl||katanungan|question; set of questions
+tl||katapusán|last
+tl||katarungan|justice
+tl||katotohanan|truth; reality; veracity / proof; evidence
+tl||katropa|peer; friend in a friend group / one's troop mate; one's gang mate
+tl||katulad|like; similar to
+tl||katulong|working with another; helping another
+tl||katungkulan|duty; obligation; responsibility / occupation; position; profession / office (especially a public one)
+tl||katutubò|native; indigenous / natural; inborn / sharing the same age
+tl||kausapin|to be made as one's interlocutor / to be talked to; to be conversed with
+tl||kausáp|litigant
+tl||kawal|indecisive; wavering
+tl||kawalán|loss; deprivation; depletion / lack; deficiency; insufficiency / void; emptiness; nothingness / poverty; indigence
+tl||kaya|able to do; capable to do
+tl||kayamanan|wealth; riches; treasures; fortune / quality of being rich or wealthy / prosperity; abundance; richness
+tl||kilometro|kilometer
+tl||kilos|movement; motion; move; moving / act; action (in drama, etc.) / behavior; manner or way of acting; conduct / demeanor
+tl||kinalaman|relation; connection / knowledge; understanding (about something that happened) / active part or hand in a certain deed or act
+tl||kinábukásan|future / the following day / hope (in the future) / manhood, usually when something bad happens
+tl||kolesteról|cholesterol
+tl||kombinasyón|combination (act of combining) / compound; mixture; combination of things / combination (sequence of numbers or letters to open a combination lock) /…
+tl||komersiyál|commercial (of or pertaining to commerce)
+tl||komunikasyón|communication; means of communicating / information or message sent / act of communicating with each other
+tl||konduktór|conductor; bandmaster; orchestra or band leader / conductor; fare collector in public transportation / conductor (something that can transmit electricity,…
+tl||kontinente|continent (each of main land-masses on earth's surface)
+tl||kopya|copied; unoriginal
+tl||koryente|current; electric current / electricity / paresthesia; numbness in the extremities
+tl||kuha|take; grab; act of getting (as with one's hand) / act of obtaining or receiving / capture; shot; snap; taking (of a picture) / capture; catch (of fish, etc.)
+tl||kukò|groove for fitting / engraving for inlay; inlaid work or mosaic
+tl||kulay|color / character; nature / race; nationality / color (standard or banner)
+tl||kumagát|to bite / to hold or fit tightly (as of cogs of a wheel) / to attach or stick tightly / to cut through (as of a plane on the surface of wood)
+tl||kumportable|comfortable
+tl||kumustá|best regards; respects; complimentary greeting (such as expressing one's concern for another's health)
+tl||kunan|to get someone something / to take a picture; to photograph / to video; to film / to drop a baby; to miscarry
+tl||kundî|so; then; in that case
+tl||kuneho|rabbit; cony (mammal of the family Leporidae, with long ears, long hind legs, and a short, fluffy tail)
+tl||kusà|initiative; volition; voluntary act
+tl||kákaibá|different or unusual / eccentric
+tl||kálakalán|commerce; trade
+tl||kápuwâ|kindred; both; equal (applied to one of a pair)
+tl||la|used in directing an animal to stop, especially carabaos and cattle
+tl||laban|against; contrary; opposed
+tl||labanan|to be opposed; to be resisted; to be fought against
+tl||labág|contrary; opposed; against / violating; violative; unlawful; illegal; illicit
+tl||lagi|unchanging; permanent
+tl||lagáy|act of putting or placing something on or in a certain place, application, putting on / state; condition / the manner by which a thing is placed or set up /…
+tl||lakad|walk; walking / things to do; plan / departure; leaving from a certain place / purpose in going to a certain place; mission; errand
+tl||lakás|strength; vigor / power; might / loudness; volume (of sound) / efficacy; effectiveness
+tl||lakí|bigness; largeness / size; measurement (especially in bigness) / growth (of plants, animals, etc.) / bulk
+tl||lalò|more; surpassingly; much; to a greater degree
+tl||lamesa|table
+tl||langís|oil / petroleum / servile flattery
+tl||lapis|thin stone slab, like a paving stone / thin board; plank / act of shaping a slab by making it thinner, or working stone or wood into shape / hewing of stone…
+tl||laptop|laptop
+tl||larawan|picture; portrait; photograph / drawing; illustration (as in a book, magazine, etc.) / image; reflection (as in a mirror or clear water) / image; effigy; statue
+tl||lasíng|drunkenness / drunkard; alcoholic
+tl||latag|unrolling or spreading on a flat surface (of a mat, rug, blanket, cloth, carpet, etc.) / unrolled or spread out mat, rug, etc. (on a flat surface) / paving;…
+tl||lawin|white-breasted sea eagle (Haliaeetus leucogaster) / brahminy kite (Haliastur indus) / Jerdon's baza (Aviceda jerdoni) / Sulawesi hawk-eagle (Nisaetus…
+tl||layò|distance; farness
+tl||lebél|level (degree or amount)
+tl||león|lion
+tl||lihím|secretive
+tl||likás|natural; inborn; innate / copious; plentiful; abundant
+tl||linisin|to clean; to make clean
+tl||listahan|list / notebook
+tl||lobo|balloon
+tl||loók|bay (body of water) / middle part of a bay
+tl||lubós|complete; full; absolute
+tl||luko-luko|holy basil (Ocimum tenuiflorum)
+tl||lumaban|to fight / to oppose; to go against
+tl||lumakad|to walk / to depart; to leave / to run (of an engine, motor, etc.) / to pass; to go by (of time)
+tl||lumakí|to become bigger; to increase in size / to increase in quantity or number / to grow; to grow up / to expand; to become wide
+tl||lumayô|to go away; to go farther away / to go to a far, distant place / to keep away from; to avoid
+tl||lupaín|landed property; estate; land holdings / realm; region; country; land / territory
+tl||lusubin|to invade; to attack
+tl||ma|term of address for one's mother: mom; mum; mommy; mummy; momma; maw
+tl||maaarì|can be; possible / allowed; may be
+tl||maarì|possible / rich; owning a lot of property
+tl||maayos|organized; in order; neat / shipshape; trim / regular
+tl||mabuhay|to live; to be able to be alive / to become alive / to be able to support the existence (of one's family)
+tl||mabuhók|hairy; covered with hair; full of hair
+tl||mabuti|well; all right
+tl||mag-aarál|student
+tl||mag-alalá|to worry; to be anxious
+tl||mag-ingat|to be careful; to take care
+tl||magawâ|to be able to be done
+tl||magbubukíd|plowman / farmer
+tl||magdalá|to carry / to bring something
+tl||magigì|dawdling; slow-acting; slow of action
+tl||magkaibigan|friends with one another
+tl||magkaroón|to have; to receive / to contract a disease / to form / to happen; to occur
+tl||magmadalî|to hurry; to rush
+tl||magpakailanmán|forever
+tl||magpakamatáy|to commit suicide
+tl||magpanggáp|to pretend
+tl||magpatuloy|to continue
+tl||magsimulâ|to start; to begin; to commence
+tl||magtiwalà|to trust; to believe
+tl||magtrabaho|to work; to labor; to be employed
+tl||magulang|old (of a person or animal) / adult / mature (of fruits) / dark; deep (of colors)
+tl||magíng|to become / to be
+tl||mahigít|advantageous; excessive; superior; more / harsh; heavy; having a lot of weight (of words)
+tl||mahuli|to be able to catch someone or something (doing something) / to be able to arrest or apprehend someone
+tl||mahusay|methodical; orderly; well-arranged / skillful; showing skill / well; in good health / capable; efficient; effective
+tl||maigi|good; commendable; sufficient; enough
+tl||maisip|to be able to think of; to think about / to be able to be thought of; to be able to thought about
+tl||makagawâ|to be able to do something; to be able to make / to do something unintentionally
+tl||makakain|to happen to eat (usually unintentionally) / to be able to eat
+tl||makakita|to be able to see something / to happen to see something
+tl||makakuha|to be able to get something / to happen to get something
+tl||makapangyarihan|powerful; authoritative
+tl||makatarungan|just; fair
+tl||makausap|be able to be talked to
+tl||makuha|to be able to be obtained / to be able to be understood
+tl||malaglág|to happen to fall; to happen to drop
+tl||malalim|deep
+tl||malaman|to come to be known or realized
+tl||malawak|wide; broad; spacious; extensive
+tl||maliban|except; except for
+tl||malî|wrong
+tl||mamamatay-tao|murderer; killer; manslayer
+tl||mamà|a term used in referring to, or in addressing, a male unknown to the speaker / uncle (parent's younger brother) / any relative of the father or mother
+tl||man|even (implying extreme example) / although; even if; even though / even; also; too
+tl||manahimik|to remain silent; to shut up
+tl||manalo|to win; to vanquish
+tl||mangguló|to cause trouble or disorder
+tl||mapanganib|to be in danger; to be exposed to danger
+tl||marahil|probably; maybe; perhaps
+tl||masabi|chatty; long-tongued; flippant
+tl||maselan|delicate; fragile / fastidious; meticulous / sensitive
+tl||masirà|to break down; to get broken; to get damaged
+tl||masyado|very; too much
+tl||matakot|to be afraid; to become afraid / to be able to frighten someone
+tl||matalik|close, intimate (as with friends)
+tl||matanggáp|to be able to be received / to be able to be accepted; to be able to be admitted
+tl||matapos|to be finished with activities / to be able to be ended; to be able to be finished / to be finished unintentionally
+tl||matindí|acute; severe; intense / violent; severe; extreme
+tl||mauna|to be first / to come first / to be ahead; to go ahead
+tl||mawalâ|to disappear / to get lost / to be missing
+tl||maya-maya|red snapper
+tl||medyas|socks; stockings
+tl||medyo|rather; somewhat; a little bit; kind of
+tl||mental|mental
+tl||metro|meter (unit of length) / meter (measuring instrument) / taximeter / tape measure, measuring tape
+tl||metál|metal
+tl||milya|mile
+tl||milyón|million
+tl||minuto|minute (60 seconds)
+tl||mismo|specifically / self; myself; yourself; himself; herself; itself; ourselves; themselves
+tl||mister|Mister / husband
+tl||misteryo|mystery
+tl||modelo|model / fashion model
+tl||motór|motor; engine
+tl||mulâ|from
+tl||muntík|almost; nearly
+tl||máhiyá|magic
+tl||mákiná|machine / sewing machine / engine
+tl||mámahálin|having characteristics of something of expensive taste
+tl||mángangalakál|trader; merchant
+tl||nabasa|razor
+tl||nag-íisá|sole; only / alone
+tl||nagkátaón|coincidentally
+tl||naglálakád|pedestrian
+tl||nakaraán|past
+tl||nakatayô|standing; / set upright; erect / located in a specific place; situated
+tl||nakú|an exclamation expressing surprise, wonder, fear, pain, etc.: oh my; my goodness
+tl||nandiyán|there (far from the speaker, but near the person addressed)
+tl||nasa|marks a locative phrase as predicate; to be in, on, at
+tl||naturál|natural
+tl||nawâ!|Said in hope that something will happen: may it be so!; so be it!; let it be so!; indeed
+tl||negosyo|business
+tl||negro|having dark pigmentation of the skin
+tl||nilaláng|created
+tl||ninunò|ancestor; forefather
+tl||ninyó|your
+tl||niná|possessive particle, used only with personal names / ergative marker used with personal names, equivalent of ng mga used with common nouns.
+tl||nitó|of this / its
+tl||niyán|of that (referring to a thing near the person spoken to)
+tl||niyó|second-person plural indirect personal noun: you; you all
+tl||normál|normal (according to norms or rules) / normal (usual, ordinary) / normal (healthy; not sick or ill) / normal (pertaining to a school to teach teachers how…
+tl||náritó|here (near the speaker and the listener) / here (near the speaker)
+tl||násaán|where
+tl||númeró|number
+tl||ogag|fool; stupid person; contemptible person / jerk; bastard
+tl||on|in a relationship with someone
+tl||opis|office (room(s) or building used for non-manual work)
+tl||opò|yes
+tl||organismo|organism
+tl||pa|yet / still; eventually; in the future / in addition, too / in the past
+tl||pababâ|downward
+tl||paborito|favorite
+tl||padre|father / a term of respectful address for a priest
+tl||pag-aaral|studies; academic work; lessons / act of studying; study
+tl||pag-ubó|act of coughing
+tl||pag-unlád|development; advancement; improvement / progress; prosperity
+tl||pag-usapan|to be talked about; to be discussed
+tl||pagdatíng|arrival
+tl||pagdiriwang|celebration
+tl||pagitan|space; gap; interval; distance between two points
+tl||pagkukunwarî|pretense; pretention; simulation
+tl||paglipas|lapse of time / expiration
+tl||pagpatáy|killing; murder; homicide / butchering; slaughtering / act of destroying or putting an end to / act of switching off (a machine, engine, lights, etc.)
+tl||pagsusulát|writing
+tl||pagsísisihán|blaming of each other
+tl||pakikipag-usap|engagement in conversation
+tl||pakinggán|to listen / to follow someone's advice
+tl||pakiramdám|to request to feel
+tl||paksâ|subject / topic
+tl||palaboy|vagrant; vagabond / allowed or free to graze, feed, or forage anywhere (of animals)
+tl||palabás|towards outside; outward
+tl||palagáy|opinion; thought / point of view
+tl||palakpakán|to applaud something or someone
+tl||palasô|arrowhead (pointed part of an arrow) / arrow
+tl||palihím|secret; covert
+tl||palitán|to be bartered / to be exchanged / to be replaced
+tl||palpák|failed / badly done; sloppy
+tl||palá|expressing sudden realization; indication of surprise.
+tl||pamamagitan|mediation; intercession; intervention; arbitration / means (instrument or condition for attaining a purpose)
+tl||pamilya|family
+tl||panalo|winner; victor / win; victory; triumph
+tl||panatilihin|to be kept in a certain state
+tl||panauhin|guest
+tl||pangalawá|second
+tl||panginoón|lord; master / a member of the maginoo ruling class or nobility of the precolonial polities of the Philippines, especially one with many slaves and other…
+tl||pangkaraniwan|common; ordinary
+tl||pangulo|president / leader; head; chief
+tl||panig|panel (as the side of a wood board) / side (in two or more opposing entities) / act of taking sides / page
+tl||paningín|vision; eyesight / eyeglasses; spectacles
+tl||paniniwalà|belief
+tl||pansinín|to be noticed; to be acknowledged; to be given attention intentionally
+tl||pantalón|pants; trousers
+tl||panà|arrow (projectile) / bow and arrow / act of shooting with a bow and arrow
+tl||panáy|of one kind; pure; unmixed; all inclusive / frequent / continuous; nonstop / full
+tl||papa|dad; daddy / boyfriend; sugar daddy
+tl||papasukin|to let to be inside / to be asked to be inside
+tl||papasók|heading to enter / inward
+tl||papuntá|heading towards a direction
+tl||papél|weak; flimsy
+tl||paralisado|paralyzed / rendered incapable of action
+tl||paraán|method; system; means; way / act or manner of sewing something
+tl||pares|pair
+tl||partido|party; political party
+tl||parusa|punishment / penalty
+tl||parusahan|to be punished / to be disciplined
+tl||parì|act of splitting wood with wedges
+tl||pasahero|passenger
+tl||pasok|entry; act of entering / admission / infiltration; trespassing / A work day; a school day
+tl||pasumalà|accident
+tl||pasword|password
+tl||patuloy|continuing; continuous
+tl||paták|drop (of liquid); droplet
+tl||patí|and; as well as
+tl||paumanhín|apology / act of asking for an excuse or pardon
+tl||payapà|peacefully quiet; tranquil
+tl||payo|advice; counsel
+tl||perpekto|perfect
+tl||personál|personal
+tl||pilat|scar; cicatrix
+tl||pinagmulán|origin; source / cause
+tl||pinanggalingan|source; origin
+tl||pinunò|chief; official; officer; leader
+tl||pistâ|act of undervaluing or underrating, in a mean manner, the merits of someone or something; faultfinding; belittlement
+tl||pitsa|chip (token used in gambling) / mahjong tile
+tl||planeta|planet
+tl||plano|plan; intent
+tl||pogì|handsome
+tl||populasyón|population
+tl||postmaster|postmaster
+tl||pre|buddy; bro
+tl||presidente|president (head of state of a republic)
+tl||presinto|precinct / polling station; voting station
+tl||produksiyón|production (the act of producing) / production (presentation of a theatrical work)
+tl||programa|program (set of structured activities) / program (leaflet listing information about a play, game or other activity) / program (set of political goals) /…
+tl||propesyonál|professional
+tl||proseso|process
+tl||pugón|stove / furnace; kiln
+tl||pulgada|inch
+tl||pulutóng|platoon / group / division
+tl||pumatáy|to kill / to be off; to die
+tl||pumayag|to agree; to consent; to give permission
+tl||puntahán|to be gone to (of a place) / to be come for / to be gone and picked up
+tl||puntá|destination, direction
+tl||punyeta|objectionable person; asshole; dickhead
+tl||puro|always; repeatedly; too much
+tl||pustahan|betting
+tl||pustà|slice of fish cut crosswise
+tl||puta|prostitute / term of abuse: bitch
+tl||putang iná|prostitute mother / any contemptible person
+tl||putulin|to be cut
+tl||puwede|can; able; possible
+tl||puwera|except; except for; apart from; besides; other than
+tl||puwít|buttocks; butt; rear / bottom part of any container / bottom of a vessel
+tl||pákainín|unemployed person who depends on other's livelihood
+tl||rebulto|statue
+tl||relasyón|relation; association / blood relation; kinship / romantic relationship
+tl||reputasyón|reputation / fame
+tl||repúbliká|republic
+tl||reserba|reserve (something reserved for the future) / holding back; keeping back / act of reserving (in a restaurant, etc.) / spare tire
+tl||resibo|receipt (written acknowledgement)
+tl||responsabilidád|responsibility (thing a person is responsible for) / obligation; duty
+tl||resulta|result; outcome; consequence
+tl||riles|rail (metal bar that makes the track of a railroad) / railway; railroad
+tl||rito|here (near the speaker and the listener) / here (near the speaker)
+tl||roón|there (far from both the speaker and the person addressed)
+tl||sa|the recipient or beneficiary of an action: to, for / the location of an entity or action: in; at; on (not used in a positive equational sentence) / the…
+tl||sabihan|to notify; to give notice to / to admonish; to mildly reprove
+tl||sabihin|to be said (of something, such as words, to someone) / to be pronounced (of words) / to be told; to be made known (of something to someone)
+tl||sabáy|at the same time; simultaneous / travelling together (of people to the same place)
+tl||saglít|instant; brief moment / second (1/60 of a minute) / going in a hurry for a very short time (to a certain person or place)
+tl||sagót|reply; response / answer; solution (to a problem) / backtalk (verbal impudence or argument especially to someone of authority) / assumption of another's…
+tl||sahod|wage; salary / receiving of one's salary / payday / receptacle placed under something (to hold or catch flowing water, falling objects, etc.)
+tl||sakalì|in case; if ever; if by chance; perchance (usually after kung or baka) / maybe; perhaps; possibly
+tl||saklolo|response to a call for help / help; aid; succor / person on a mission to respond to a call for help
+tl||sakop|occupation; act of occupying (of an enemy possession, territory, etc.) / part occupied (of an enemy possession, territory, etc.) / subject; vassal;…
+tl||saktán|to hurt / to suffer (as from toothache, stomachache, etc.)
+tl||sakâ|and
+tl||salbahe|savage; fierce, brutal person / person who is notoriously cunning or abusive
+tl||salà|filtering; straining / irrigation dam
+tl||sama|going with or accompanying someone to a certain place / inclusion into a group (of someone) / combining; mixing (of one thing with another) / living with…
+tl||samahán|association; federation; organization / corporation / joint partnership / group of people with a common purpose
+tl||samba|samba (music and dance)
+tl||sandalî|moment; an instant / second (unit of time) / minute (unit of time)
+tl||sandata|weapon; arms / any means of defense
+tl||sangkatauhan|humankind; mankind; all of humanity
+tl||sapát|enough; sufficient; adequate
+tl||sarado|closed; shut / stuffed or stopped up (of one's nose, pipes, etc.) / ended; finished
+tl||saranggola|kite (lightweight toy)
+tl||sarili|one's own; private / for one's own
+tl||sasakyán|used for riding
+tl||saserdote|cleric; clergyperson; priest
+tl||satín|satin
+tl||sayang|wasted; uselessly spent or consumed
+tl||saysáy|value; worth / significance; importance / relating in detail; telling in detail (to someone) / statement; declaration (in detail)
+tl||segundo|second (unit of time) / second place
+tl||seryoso|serious; sincere / showing deep concern (for someone or something)
+tl||shet|shit
+tl||sibilyán|civilian (non-military person) / ordinary clothes (in contexts where a uniform is usually worn)
+tl||siglo|century
+tl||sigurado|sure; certain / safe; secure
+tl||siguraduhin|to be made sure; to be ensured
+tl||siguro|maybe; perhaps; probably; possibly
+tl||sikmurà|stomach (digestive organ) / sense of delicacy; shame / act of bearing or stomaching something
+tl||silbí|use; function; utility / worth; importance / rendering of service; serving / service; serving
+tl||simulán|to be began; to be started
+tl||sinungaling|lying; untruthful; mendacious
+tl||siná|plural direct marker placed before names or terms of address of people
+tl||sipsíp|fond of sucking up; sycophantic; fawning; seeking favor through flattery
+tl||siraín|easily destroyed or spoiled / often out-of-order (of a machine) / weak in structure
+tl||sirà|damage; tear; rupture; defect; break / decay; putrefaction; rotting / breaking; damaging; tearing; damaging / breaking; surpassing (of a record)
+tl||sirâ-ulo|insane; lunatic; crazy
+tl||sistema|system (way of doing something) / regulation
+tl||siyotà|girlfriend; boyfriend
+tl||so|so; therefore; hence / used after a pause for thought to introduce a new topic, question or story, or a new thought or question in continuation of an…
+tl||sobra|surplus; excess; extra
+tl||solusyón|solution (answer to a problem) / solution (homogeneous mixture formed by dissolving) / act of solving a problem
+tl||subukan|to try; to attempt; to try out / to taste; to sample the taste of / to spy on; to observe or watch secretly
+tl||sugat|wound; cut (any open injury on the skin) / any hurt or injury to one's feelings, reputation, etc.
+tl||sukat|sufficient; enough
+tl||sulat|writing (on paper, etc.) / act of writing / handwriting; penmanship / letter (written message)
+tl||sumakáy|to ride; to board (a train, bus, ship, car, etc.) / to go along with; to play along (with a joke, etc.)
+tl||sumamâ|to deteriorate; to become worse / to become evil; to become morally bad
+tl||sumigáw|to shout; to yell
+tl||sumpa|a type of climbing vine (used as an antidote for poison by infusing its bark)
+tl||sumunód|to follow; to obey (a command, order, rule, law, etc.) / to go after another; to follow / to be next; to follow one immediately ahead
+tl||sundán|to follow; to trail / to be followed by another (as in a succession) / to pursue; to run after
+tl||sundín|to obey; to follow (a command, order, rule, law, etc.) / to do what is being asked to perform
+tl||sunog|fire!; there's a fire!
+tl||sunugin|to burn / to overcook
+tl||sunód|following another; next; subsequent (of someone or something) / based from (used with sa)
+tl||susmaryosep|used as an exclamation of vexation, surprise, disappointment, or fear: Jesus, Mary and Joseph
+tl||susô|snail (especially river snails with a cornucopia-like shell)
+tl||suwerte|lucky; fortunate
+tl||suót|clothing; clothes; what one is wearing / entry into somewhere extremely tight or narrow (such as a hole, small opening, thick forest, etc.) / insertion into…
+tl||ságútin|liabilities
+tl||sínumán|whoever
+tl||súsunód|next (in the future context)
+tl||ta|by both you and I; of both you and I
+tl||tabí|area beside a person or thing / act of staying adjacent to another / act of staying or passing along the side or border (of a road, river, etc.) / edge; border
+tl||tagahangà|admirer; fan
+tl||tagtuyót|drought (long period of dry weather)
+tl||tagumpáy|victory; triumph / success / traditional victory song (to commemorate a battle won or to honor victors)
+tl||tahanan|simultaneous stopping or ceasing
+tl||takpán|to cover; to provide with a cover
+tl||talento|talent (marked ability or skill)
+tl||talo|defeated; beaten; surpassed; vanquished / lost one's bet in gambling
+tl||talumpatì|speech; public talk; oration / act of delivering a speech / deference; humility (in words or actions) / bringing oneself to say or do something with the…
+tl||talunán|defeated; beaten; never able to win (in war, games, sports, politics, etc.) / defeated resulting in death (of a gamecock in cockfighting)
+tl||talî|tied together (such as vegetable shoots, etc.) / tied; confined (of animals to be butchered)
+tl||tanggalín|to be removed; to be disconnected / to be detached; to be unfastened; to be removed / to be dismiss; to be fired (from a job, office, etc.)
+tl||tanggapín|to accept / to recognize
+tl||tanggál|act of removing or disconnecting / act of detaching / act of dismissing (someone from a job, office, etc.)
+tl||tanungín|to ask someone (a question) / to inquire about something
+tl||tanóng|question (something being asked about) / question; problem (in a test or examination) / act of asking (a question) / act of inquiring (about something)
+tl||tapát|side opposite or fronting another / act of staying or stopping in front / act of going through the direct route (to a certain place) / direct route from one…
+tl||tarantado|shameless; imprudent / disrespectful; impudent / foolish; moronic; silly
+tl||tatô|tattoo
+tl||tauhan|character (being in a story) / workers; employees; personnel / followers; disciples
+tl||tawanan|to laugh at something or someone
+tl||taás|immediate imperative mood of itaas / immediate imperative mood of magtaas
+tl||teka|wait a moment!; hold on for a while!
+tl||teksas|a breed of rooster for cockfight
+tl||temperatura|temperature
+tl||teritoryo|territory (under political jurisdiction) / vast tract of land; territory / assigned area (in business for a certain branch, sales agent, etc.)
+tl||tigil|resting; not working or moving
+tl||tigilan|to stop doing something (to someone) / to stop at (a certain place) / to stop doing; to discontinue doing
+tl||tila|it seems like; it appears that
+tl||tingnán|to look at / to find out what happened; to investigate / to diagnose; to examine / to take care of; to look after
+tl||tingín|look; glance; view / act of looking or viewing (at something) / diagnosis; observation; judgment based on evidence seen / viewpoint; personal opinion (about…
+tl||tipò|notch; indentation (in the edge or rim of bladed tools, cups, plates, etc.) / breaking of the base (of a tooth, branch, horn, etc.)
+tl||tirahan|residence; place of living or dwelling; abode / home address / boarding house / low place usually filled or covered with water (especially after strong rain)
+tl||tiyák|sure; certain; without doubt
+tl||tonelada|ton (unit of weight)
+tl||tong|percentage cut or commission of the winnings taken from the winner/s for the banker/dealer or owner of the gambling house / bribe / money
+tl||totál|total; sum
+tl||tren|train
+tl||trono|throne / throne (third highest order of angel) / toilet seat
+tl||tsaka|ugly
+tl||tugatog|top; summit; highest point
+tl||tugtóg|act of playing a musical instrument / music or sound made by a musical instrument, audio device, etc. / act of ringing a bell / sound of a bell, clock, etc.
+tl||tulog|sleep; slumber / act of knocking out
+tl||tumahimik|to become quiet; to become silent / to become peaceful / to calm down / to stay in retirement
+tl||tumakas|to escape
+tl||tumawag|to call; to make a call
+tl||tumirá|to live; to stay; to dwell (in a certain place) / to remain; to stay (of water in a low place)
+tl||tumpók|small heap; small mound; small pile (of fish, shrimp, grain, soil, etc.)
+tl||tunay|truly; really
+tl||tungkulin|duty; responsibility; obligation / job; work / position; appointment (in an office)
+tl||tungkól|about; regarding; concerning
+tl||tungo|act of going or leaving towards a certain destination / direction (of the wind, etc.) / aim; purpose; objective
+tl||tupa|sheep; lamb / mutton / weak or stupid person
+tl||tuwíng|every time
+tl||táláan|list / record; register
+tl||títuló|title (of a story, poem, book, movie, etc.) / academic degree (granted to someone) / title; headline (as in a newspaper article) / claim or right to…
+tl||ugnayan|relation; relationship; connection / understanding about certain matters
+tl||ulî|again; once more
+tl||umamin|to admit; to confess
+tl||umihì|to urinate; to micturate
+tl||urì|type; class; kind / species; variety / classification / quality
+tl||utós|fond of giving orders or commands
+tl||van|van (covered vehicle)
+tl||virus|virus / computer virus
+tl||vídeó|video
+tl||was|nothing; none
+tl||ya|expression used to drive cattle: yah
+tl||yatà|maybe; perhaps; possibly; probably
+tl||yaón|yonder; that over there
+tl||yelo|yellow (color)
+tl||áníno|said by whom?
+tl||íisá|one; same; identical / sole; only one; one and only
+tl|Abaga|Balikat|shoulder
+tl|Adal|Mag-aral|study
+tl|Aga|Umaga|morning
+tl|Agom|Asawa|spouse / husband / wife
+tl|Aki|Bata / Anak|child / offspring
+tl|Ako|Ako|I
+tl|Alagad|Pero / Ngunit|but
+tl|Aldaw|Araw|day / sun
+tl|Ama / Tatay|Ama / Tatay|father
+tl|Ano|Ano|what
+tl|Anom|Anim|six
+tl|Apat|Apat|four
+tl|Aram|Alam|know
+tl|Arog|Gaya / Tulad|like / similar to
+tl|Asin|At|and
+tl|Asukar|Asukal|sugar
+tl|Asya|Asya|Asia (the largest continent, located between Europe and the Pacific Ocean)
+tl|Ayam|Aso|dog
+tl|Babayi|Babae|woman / female
+tl|Bago|Bago|new
+tl|Bagyo|Bagyo|typhoon
+tl|Baka|Baka|cow
+tl|Bakal|Bumili|buy
+tl|Banggi|Gabi|night
+tl|Banwa|Bayan|town
+tl|Barato|Mura|cheap
+tl|Bintana|Bintana|window
+tl|Bitis|Paa / Binti|foot / leg
+tl|Bitoon|Bituin|star
+tl|Boot|Gusto / Ibig|want
+tl|Bugas|Bigas|rice (uncooked)
+tl|Buhok|Buhok|hair
+tl|Bukid|Bundok|mountain
+tl|Bulan|Buwan|month / moon
+tl|Burak|Bulaklak|flower
+tl|Daan|Luma|old (thing)
+tl|Daga|Lupa|earth / ground / soil
+tl|Dagat|Dagat|sea
+tl|Dagos|Tuloy|come in / welcome
+tl|Dahon|Dahon|leaf
+tl|Dai|Hindi|no / not
+tl|Dakul|Marami|many / a lot
+tl|Dakula|Malaki|big
+tl|Dalagan|Tumakbo|run
+tl|Dalan|Daan / Kalye|road / street
+tl|Dangog|Makinig / Marinig|listen / hear
+tl|Dara|Dalhin|bring / carry
+tl|Daw|Ba|question marker
+tl|Digdi|Dito|here
+tl|Diit / Kadikit|Kaunti|a little / few
+tl|Dios mabalos|Salamat|thank you
+tl|Doros|Hangin|wind
+tl|Dugo|Dugo|blood
+tl|Duman|Doon|there
+tl|Duwa|Dalawa|two
+tl|Eskwelahan|Paaralan|school
+tl|Gabos|Lahat|all / everyone
+tl|Gamgam|Ibon|bird
+tl|Gapo|Bato|stone / rock
+tl|Garo|Parang / Mukhang|seems / maybe
+tl|Gibo|Gawin|do / make
+tl|Giraray|Muli / Ulit|again
+tl|Girumdom|Alalahanin|remember
+tl|Gubing|Damit|clothes
+tl|Gurang|Matanda|old (person)
+tl|Gutom|Gutom|hungry
+tl|Hababa|Mababa|low / short (height)
+tl|Hadok|Halikan|kiss
+tl|Halaba|Mahaba|long
+tl|Halangkaw|Mataas|tall / high
+tl|Halas|Ahas|snake
+tl|Halat|Maghintay|wait
+tl|Hanap|Maghanap|search / look for
+tl|Hapon|Hapon|afternoon
+tl|Hapot|Magtanong|ask (a question)
+tl|Harani|Malapit|near
+tl|Harayo|Malayo|far
+tl|Harong|Bahay|house
+tl|Hawak|Katawan|body
+tl|Hibi|Umiyak|cry
+tl|Hiling|Tumingin / Makita|see / look
+tl|Hinay|Mabagal / Dahan-dahan|slow / slowly
+tl|Hugakon|Tamad|lazy
+tl|Huli ta|Dahil|because
+tl|Idto|Iyon|that (over there)
+tl|Igwa|Mayroon / May|there is / to have
+tl|Ika / Ka|Ikaw / Ka|you (one person)
+tl|Ikos|Pusa|cat
+tl|Ina / Nanay|Ina / Nanay|mother
+tl|Ini|Ito|this
+tl|Inom|Uminom|drink
+tl|Itom|Itim|black
+tl|Iyan|Iyan|that (near you)
+tl|Iyo|Oo|yes
+tl|Kabayo|Kabayo|horse
+tl|Kahoy|Puno / Kahoy|tree / wood
+tl|Kakan|Kumain|eat
+tl|Kakanon|Pagkain|food
+tl|Kalayo|Apoy|fire
+tl|Kami|Kami|we (not including you)
+tl|Kamo|Kayo|you (plural / polite)
+tl|Kamot|Kamay|hand
+tl|Kape|Kape|coffee
+tl|Kapot|Hawakan|hold
+tl|Karne|Karne|meat
+tl|Kasuhapon|Kahapon|yesterday
+tl|Katood|Kaibigan|friend
+tl|Katre|Kama|bed
+tl|Kawat|Maglaro|play
+tl|Kita|Tayo|we (including you)
+tl|Ko / Sako|Ko / Akin|my / mine
+tl|Kua|Kumuha|take / get
+tl|Kun|Kung|if
+tl|Kusina|Kusina|kitchen
+tl|Kutsara|Kutsara|spoon
+tl|Kuwarta|Pera|money
+tl|Kuwarto|Kuwarto|room
+tl|Lalaki|Lalaki|man / male
+tl|Lalawgon|Mukha|face
+tl|Lamesa|Mesa|table
+tl|Langit|Langit|sky
+tl|Langoy|Lumangoy|swim
+tl|Libog|Nalilito|confused
+tl|Libro|Libro / Aklat|book
+tl|Lima|Lima|five
+tl|Lingaw|Kalimutan|forget
+tl|Liog|Leeg|neck
+tl|Luto|Magluto|cook
+tl|Maanggot|Galit|angry
+tl|Maati|Marumi|dirty
+tl|Mabug-at|Mabigat|heavy
+tl|Madali|Mabilis|fast
+tl|Madiklom|Madilim|dark
+tl|Madunong|Matalino|intelligent / wise
+tl|Madya|Halika / Pumunta|come
+tl|Mahal|Mahal|expensive
+tl|Mahamis|Matamis|sweet
+tl|Mainit|Mainit|hot
+tl|Makusog|Malakas|strong
+tl|Malinig|Malinis|clean
+tl|Malipot|Malamig|cold
+tl|Maluya|Mahina|weak
+tl|Mamondo|Malungkot|sad
+tl|Man|Din / Rin|also / too
+tl|Manay|Ate|older sister
+tl|Manok|Manok|chicken
+tl|Manoy|Kuya|older brother
+tl|Maogma|Masaya|happy
+tl|Maraot|Masama|bad
+tl|Marhay|Mabuti / Maganda|good
+tl|Masiram|Masarap|delicious
+tl|Mata|Mata|eye
+tl|Matunong|Tahimik|quiet
+tl|Mayo|Wala|none / there isn't
+tl|Mi / Samuya|Namin / Amin|our (not including you)
+tl|Mo / Saimo|Mo / Iyo|your / yours
+tl|Na|Na|already
+tl|Nanggad|Talaga / Napaka-|really / very
+tl|Ngipon|Ngipin|tooth
+tl|Ngirit|Tumawa|laugh
+tl|Ngonyan|Ngayon|now / today
+tl|Ninda / Sainda|Nila / Kanila|their / theirs
+tl|Niya / Saiya|Niya / Kanya|his / her
+tl|Noarin|Kailan|when
+tl|O|O|or
+tl|Oragon|Matapang / Magaling|brave / excellent (Bicolano pride word)
+tl|Oras|Oras|hour / time
+tl|Orig|Baboy|pig
+tl|Paano|Paano|how
+tl|Paaram|Paalam|goodbye
+tl|Pagal|Pagod|tired
+tl|Pagkamoot|Pagmamahal|love
+tl|Pahingalo|Magpahinga|rest
+tl|Pamanggihan|Hapunan|dinner
+tl|Panganod|Ulap|cloud
+tl|Payo|Ulo|head
+tl|Pinsan|Pinsan|cousin
+tl|Pinto|Pinto|door
+tl|Pira|Ilan / Magkano|how many / how much
+tl|Pirmi|Palagi|always
+tl|Puso|Puso|heart
+tl|Puti|Puti|white
+tl|Putik|Kasinungalingan|lie / falsehood
+tl|Sa aga|Bukas|tomorrow
+tl|Sabot|Maintindihan|understand
+tl|Sadit|Maliit|small
+tl|Saen / Sain|Saan|where
+tl|Salog|Ilog|river
+tl|Sampulo|Sampu|ten
+tl|Sana|Lang / Lamang|only / just
+tl|Sapatos|Sapatos|shoes
+tl|Saro|Isa|one
+tl|Semana|Linggo|week
+tl|Sige|Sige|okay / go ahead
+tl|Siisay|Sino|who
+tl|Simbahan|Simbahan|church
+tl|Sinda|Sila|they
+tl|Sira|Isda|fish
+tl|Siya|Siya|he / she
+tl|Siyam|Siyam|nine
+tl|Surat|Sumulat|write
+tl|Ta / Satuya|Natin / Atin|our (including you)
+tl|Taano|Bakit|why
+tl|Tabang|Tumulong|help
+tl|Takot|Takot|afraid
+tl|Talikod|Likod|back (of body)
+tl|Talinga|Tainga|ear
+tl|Tao|Magbigay|give
+tl|Taon|Taon|year
+tl|Taram|Magsalita|speak / talk
+tl|Tawo|Tao|person
+tl|Tindahan|Tindahan|store
+tl|Tindog|Tumayo|stand
+tl|Totoo|Totoo|true
+tl|Tubig|Tubig|water
+tl|Tugang|Kapatid|sibling
+tl|Tukaw|Umupo|sit
+tl|Tukawan|Upuan|chair / seat
+tl|Tulang|Buto|bone
+tl|Tulo|Tatlo|three
+tl|Turog|Matulog|sleep
+tl|Uli|Umuwi|go home / return
+tl|Uran|Ulan|rain
+tl|abán-abán|mamaya|later; shortly / in a while; momentarily
+tl|abó|abo|ash (the solid remains of a fire), cinder / tephra; volcanic ash / grey
+tl|agrángay|reklamo|groan / complaint
+tl|agáp|tulong|help
+tl|aksidente|aksidente|accident; mishap
+tl|alamát|alamat|legend; myth
+tl|aldáwan|araw-araw|daily
+tl|alisúhos|usok|smoke
+tl|alkohól|alkohol|alcohol (for sanitation) / alcohol (for drinking)
+tl|alpóg|alikabok / gabok|dust
+tl|alsá|itaas|to raise; lift; hoist
+tl|aláman|mapanganib / delikado|dangerous
+tl|amihánan|hilaga|north
+tl|andám|handa|prepared; ready
+tl|aníno|anino|shadow (shade created from someone or something blocking any light) / reflection
+tl|apód|tawag|call, summoning / draft / way something is called
+tl|aráng|umasa / asahan|to pray for/to / to hope; to expect
+tl|aráy|aray|ouch
+tl|atamanon|ingatan|to pet / to take care
+tl|atáke|atake|attack
+tl|atáman|depende|ward, dependent / pet (companion animal) / adoptee / manner of taking care of something or someone
+tl|atóp|atip / bubong|roof; thatch
+tl|atót|utot|fart; flatulence
+tl|badíl|baril|gun / pistol
+tl|badós|buntis|pregnant
+tl|bagá|dapat / inaasahan|supposed, expected
+tl|bagá|nga / ba|Emphatic expression determined by context.
+tl|bahâ|lawa|flooded
+tl|balyó|gumalaw / umandar|to cross on the other side, to go across / to place on the other side / to transfer; to move (from one place to another), to transpose, to transplant / to…
+tl|balát|balat|shellfish (which breeds along the beaches) / skin; scalp
+tl|balík|balik|to return; to come back, to go back / to returning (for) something
+tl|balós|paghihiganti / resbak|revenge; vengeance; act of getting even with / repayment; payback
+tl|bandéra|bandera|flag
+tl|bangkáy|bangkay|cadaver; corpse; remains
+tl|bantáy|bantay|attendant / watchman / guard, sentinel
+tl|banwáan|bayan / syudad|town / municipality / country; nation
+tl|barangáy|barangay|The smallest local government unit in the Philippines, a subdivision of a city or municipality.
+tl|barábas|balbas / gumi|beard / whiskers (of a cat)
+tl|baríya|barya|loose change
+tl|basúra|basura|garbage; waste; rubbish; trash
+tl|bateríya|salansan / baterya|battery
+tl|batíd|kilala / makilala|to know
+tl|bayanì|bayani|hero; heroine
+tl|bayág|bayag|scrotum / testicle
+tl|bayâ|pakiusap|really; truly; ever / please
+tl|bigóte|bigote|moustache / whiskers
+tl|bisíta|bisita|guest, visitor
+tl|bitúka|bituka|intestine
+tl|biyayà|biyaya|grace; blessing
+tl|biyáhe|biyahe|a journey; a travel; a trip
+tl|bubláy|kahinaan|weakness (after an ailment or sickness)
+tl|bugták|posisyon|to put or place something down / to situate; to position / to align
+tl|bugtî|suntok|a batter; a clobber / a punch
+tl|buldáng|anak|child
+tl|bulóng|lunas / gamot|cure; antidote / medicine; medication / remedy
+tl|bunáy|itlog|egg
+tl|burunyog, dai kayang matanyog|kapag nagkakaisa, matatag; kapag watak-watak, babagsak|united we stand, divided we fall
+tl|burunyóg|sama-sama|united, joined into a single entity.
+tl|buskáy|sigay|cowrie, a small gastropod (Monetaria moneta, syn. Cypraea moneta) common in the Indian Ocean; its shell
+tl|butód|patay|dead, decaying fish
+tl|buót|nais|will, volition, desire
+tl|bàno|gisingin|to wake up someone from sleep
+tl|bágay|bagay|thing, stuff
+tl|báhaw|lamig / maginaw|cold (for food once served hot) / stale
+tl|bángon|pagbangon / pagpapangalan|act of getting up from bed / naming after someone
+tl|bányo|banyo|bathroom, shower-room / toilet
+tl|bárko|barko|ship / boat
+tl|báwal|bawal|prohibited, forbidden
+tl|báybáy|buhangin|sand, finely ground rock
+tl|bélo|belo|veil
+tl|bóbo|bobo|stupid; foolish
+tl|bóla|bola|ball (object) / flattery; compliment
+tl|bóses|boses|voice
+tl|bùa|baliw / loko|crazy; insane
+tl|búhay|buhay|life
+tl|dabà|pag-ibig / pagmamahal|love; affection; endearment
+tl|dagang tinubuan|bukid|hometown
+tl|daghán|dibdib|chest, thorax / breast, bosom
+tl|dahóm|ganda / kagandahan|beauty; splendor
+tl|dalánon|magpakita / ipakita|to watch a movie, show, etc.
+tl|dalî|simple|instance of becoming easy; simple; quick; effortless
+tl|dangág|bobo / tanga|stupid; dumb
+tl|dayáday|madalas|often, frequently
+tl|demostrar|ipakita|to demonstrate
+tl|derétso|diretso|straight ahead
+tl|desesperádo|des-esperado|desperate / hopeless
+tl|determinar|tukuyin / alamin|to determine
+tl|detálye|detalye|detail
+tl|diklóm|maitim|dark (absence or lack of light)
+tl|dipísil|mahirap|difficult, hard, challenging
+tl|diyán|diyan|there (away from the speaker, but close to the listener)
+tl|diyós|diyos|god, deity
+tl|doktór|doktor|doctor; physician / act of tinkering with / act of fiddling with
+tl|dukáy|hanapin|to find; to discover
+tl|dulok|lumapit|to approach
+tl|dungô|ilong|nose
+tl|duráble|matibay|durable
+tl|dàa|daw|allegedly
+tl|dáhilán|dahilan|reason; factor / cause
+tl|dálan|manood / magmasid|to observe / to watch, present (a movie, show, etc.)
+tl|dámay|simpatya / awa|sympathy / sharing
+tl|dányo|pinsala / nasira|damage
+tl|dápat|dapat|must; should; ought to
+tl|dúgdóg|sarsa|dip
+tl|dúke|duke|duke
+tl|dúlak|away|quarrel
+tl|dúron|balang|locust
+tl|ebidénsiya|ebidensiya|evidence / proof
+tl|edukasyón|edukasyon|education
+tl|edád|edad|age
+tl|endosár|ipasa / iendorso|to endorse
+tl|enerhíya|enerhiya|energy, vigor / energy
+tl|epékto|epekto|effect
+tl|eroplano|eroplano|airplane
+tl|eskalón|sahig / misla|floor; storey
+tl|esklábo|alipin / busabos|slave
+tl|eskína|sulok|corner
+tl|espíya|espiya|spy
+tl|gabát|bigat|weight / heaviness / grievance
+tl|gadán|patay|dead, deceased / turned off, powered off
+tl|gadán|patay / patayin|to kill, to end a life / to turn off, to power off
+tl|gahâ|palayaw|nickname / alias / window
+tl|gawì|aksiyon|action / manner
+tl|gobernadór|gobernador|governor
+tl|gobiyérno|gobyerno / pamahalaan|government
+tl|grúpo|grupo|group
+tl|gurâno|gaano|how much (what amount or quantity)
+tl|guwápo|guwapo|handsome
+tl|gána|matagumpay|victorious; triumphant
+tl|gástos|gastos|expenses
+tl|géra|gera / giyera|war
+tl|gíkan|galing|from
+tl|gílid|gilid|edge; border; rim
+tl|habagátan|timog|south
+tl|habábaw|mababaw|shallow
+tl|hadì|hari|king
+tl|hagyán|hakbang|step, stair
+tl|halagá|halaga|price / value / importance
+tl|halanóhan|lalamunan|throat
+tl|halimbawà|halimbawa|for example; for instance
+tl|halóy|matagal|long (having great duration): extended, lengthy, prolonged
+tl|hanggán|hanggang|until
+tl|hangós-hangós|hingal|panting / sighing
+tl|harí|huwag|don't, do not
+tl|hiplî|itago|to take shelter; refuge / to conceal
+tl|hirá|baguhin|to alter
+tl|hopyà|hoy / uy|hey, oi
+tl|hudyán|katapusan / wakas|end
+tl|hukbó|hukbo|army; troop / the military
+tl|humali ka|umalis|go away
+tl|huní|heto|here! here it is!
+tl|huto|hayan|there! there it is!
+tl|hàbon|magnakaw|to steal, to robb
+tl|háyop|hayop|animal, beast / criminal, scoundrel
+tl|háyskul|hay-iskul / hayskul|high school
+tl|hílang|sakit / balatian|ailment, disease, illness, malady, sickness
+tl|hílo|lason|poison / toxin
+tl|hílom|sikreto / lihim|secret
+tl|húgot|pagpapatiwakal / pagpapakamatay|suicide (usually by a hangman's noose around one's neck)
+tl|húla|hula|prediction, forecast / guess
+tl|hútok|talino|brain / intelligence, intellect
+tl|i-ugsod|itulak|to push; to nudge
+tl|i-ulî|isauli / ibalik|to return an item to its original holder / to return; to go home
+tl|ibabaw|ibabaw|on top, on the surface
+tl|ilusyón|ilusyon|illusion, mirage / a lover
+tl|importánte|importante|important
+tl|inodóro|inodoro|toilet
+tl|inosénte|inosente|innocent, guiltless / naive, immature (too young)
+tl|inómon|inumin|a drink, beverage, any drinkable source
+tl|ipadalan|bigay|to present; to display (a movie/show)
+tl|ipulî|bumalik|to return; to go home
+tl|ipuwersa|puwersa|to force; to persuade; to compel
+tl|isip|isip|mind / opinion; judgement
+tl|isipon|mag-isip|to think
+tl|istóriya|kasaysayan|history / story / chat
+tl|istóriya|makipagchat / makipag-usap|to chat (with someone) / to tell a story / to tell about what happened; to fill in the news / to relate on something
+tl|itsúra|itsura|appearance, looks, feature, visage
+tl|itúrog|panaginip|dream, instance of dreaming / manner of sleeping on, slumbering on
+tl|kaaliwasan|pabayaan|neglect; neglectfulness
+tl|kaaráman|karunungan|knowledge
+tl|kababanwâ|kababayan|fellow resident of the same town or province / countrymen; countryfolk; compatriot
+tl|kabangâ|kalahati|half (consisting of a half)
+tl|kada|kada|each; every
+tl|kadiklóman|kadiliman|darkness, dimness
+tl|kadisgústo|kaaway / kagalit|someone to quarrel with
+tl|kadlagán|gubat|forest; jungle; woods
+tl|kagadánan|kamatayan|death, demise
+tl|kagrogáring|may-ari|owner
+tl|kagrít|tili / sigaw|scream
+tl|kagustóhan|gusto / kagustuhan|desire; wish; want; liking; fondness
+tl|kahadían|kaharian|kingdom; reign / monarchy
+tl|kahalagáhan|kahalagahan|value / importance
+tl|kaitó|noon / nang panahong iyon|back then, at that time
+tl|kakáwat|kalaro|playmate
+tl|kalangítan|kalangitan|heavens
+tl|kalibángbáng|paruparo / mariposa|butterfly
+tl|kaligtásan|kaligtasan|safety / salvation
+tl|kalában|kalaban|enemy, adversary / opponent
+tl|kalág|kalag / kaluluwa|a ghost; a spirit; a soul
+tl|kamiséta|kamiseta|undershirt / T-shirt
+tl|kamugtákan|kalagayan / sitwasyon|placement, alignment / position / situation / condition
+tl|kan|ng|of—objective marker for nouns or phrases other than personal names.
+tl|kantá|kanta|a song
+tl|karibóngan|kabaliwan|confusion; perplexity; intricacy / dizziness; giddiness; light-headedness / insanity
+tl|karáw|biro|misbehavior; mischief; act of playing with things forbidden / joke; jest / curse / ridicule, scorn, scoff, mockery
+tl|kasal|kasal|married; wed
+tl|kaskasón|bilisan|to speed up; to make something fast
+tl|kasubanggí|kagabi|last night
+tl|kasubâgo|kanina|recently
+tl|kasundúan|kasunduan|agreement
+tl|kauyónan|usapan|agreement
+tl|kay|kay|Used to mark oblique cases of personal nouns
+tl|kay sa|kaysa|than
+tl|kaípo|pangangailangan / kailangan|need; necessity
+tl|ki isáy|kanino|whose
+tl|kinàban|mundo|world
+tl|kinàgan|lalagyan|container
+tl|kláse|klase|class, type, kind / class (school)
+tl|klíma|klima|climate; weather
+tl|kobárde|duwag|coward
+tl|koléhiyo|kolehiyo|college
+tl|komentáriyo|komentaryo|commentary / comment
+tl|kontrata|kontrata|contract, agreement / deal
+tl|kostúmbre|ugali|custom, habit
+tl|kriminál|kriminal|a criminal
+tl|krus|krus|a cross / a crucifix
+tl|krímen|krimen|crime
+tl|kumpleányos|kaarawan|birthday
+tl|kursonáda|magustuhan|to like; to prefer
+tl|kutsílyo|kutsilyo|kitchen knife / knife
+tl|kutâ|sana|used to express an unrealized intention or situation / used to express disappointment in a desired but unrealized result, especially due to an unfulfilled…
+tl|kuwénta|kuwenta|count, enumeration / bill (money to be paid) / value, importance
+tl|kuyán|ah / eh|Used in hesitant speech, or to express uncertainty; um, umm, uh.
+tl|kàag|ilagay|to put or place something on or in a certain place
+tl|kánto|kanto|corner
+tl|káskás|bilis / tulin|speed, velocity / act or manner of hurrying up someone, rushing someone
+tl|kónsul|konsul|consul
+tl|kótse|kotse|car, automobile
+tl|kúlang|kulang|lacking; incomplete
+tl|labulabo|nagkakagulo|frenzied
+tl|labót|butas|hole; opening; perforation
+tl|lahì|lahi|ancestry / race
+tl|lampyágaw|matangkad|tall (when describing a person)
+tl|lampín|lampin|diaper
+tl|lamán|laman|flesh, meat / bulb (of a plant) / content
+tl|langób|kulungan|cage
+tl|lanób|pader|wall, (usually made of wood or some light material) of a room or house; partition between rooms
+tl|ligtás|ligtas|safe, secure / saved (from danger, peril)
+tl|likô|tanda|swerve; veer; turn
+tl|liwánag|liwanag|light, illumination / clarity, lucidity, vividness, understandability
+tl|lola|lola|grandmother
+tl|lolo|lolo|grandfather
+tl|lubogon|lumubog|to sink, submerge anything
+tl|lugár|lugar|place, location, position / area
+tl|lungsód|lungsod|city
+tl|luwás|labas|outside
+tl|lyábe|susi|key / winding a watch
+tl|làog|loob|inside
+tl|làog|pumasok|to go inside / to enter
+tl|lábot|pakialam|business, concern, care
+tl|láyas|layas|vagabond, bum / fleeing, act of running away / act of sending away
+tl|lìtag|bitag|trap; snare
+tl|líbre|libre|gratis; free of charge; for free / free; unconstrained
+tl|líder|lider|leader
+tl|maasgád|maalat|salty
+tl|maatóm|maingat / matapat sa tungkulin|conscientious
+tl|mabagsík|mabagsik|swift / strong / powerful, mighty
+tl|mabisto|kilala / makilala|to recognize, to meet, to distinguish, to know, to be introduced to, to be acquainted to someone
+tl|mabúot|mabait|kind; considerate
+tl|madagit|magalit|to get angry, mad at
+tl|madará|madala (ng sabi ng iba)|to be swayed (by other's opinion)
+tl|madya na|tara|let's go
+tl|maestra|guro / maestro|teacher
+tl|mag-apód|tawagan|to call; to hail; to summon / to draft
+tl|mag-iwal|awayin / warlahin|to fight; to contend in physical conflict / to quarrel; to squabble
+tl|mag-umay|gumaling|to heal
+tl|mag-uyók|humiga|to lie, to fib
+tl|magbâgo|magbago|to change, to make something new
+tl|magdalágan|takbo / tumakbo|to run, to dash
+tl|maghangos|huminga / hingahan|to inhale; to take a breath / to breathe on someone
+tl|magluwás|lumabas|to go out; to exit / to take outside
+tl|magpamatá|gumising|to wake up someone
+tl|magsuso|alaga / alagaan|to suck milk from the breast / to suckle, to nurse
+tl|magtaid|tumabi|to be beside
+tl|magtunóg|lumikha|to create, to emit, to make a sound
+tl|magtábang|tumulong / tulungan|to help, to aid, to assist
+tl|mahalagá|mahalaga|valuable / important
+tl|mahayáhay|astig|cool; balmy; airy / fresh; refreshing / breezy
+tl|mahimpís|manipis|thin (for objects)
+tl|mahílig mahilig|mahilig|fond of; inclined in
+tl|makanós|pangit|ugly (displeasing to the eye)
+tl|makasímpil|nakakainis|irritating (as for the wound) / irksome
+tl|makatrato|makipagkasundo / makipag-date|to make a deal; to sign a treaty / to go have a date with
+tl|makatákot|nakatatakot / katakot-takot|scary, menacing / frightening / alarming, nervewracking / fearsome
+tl|makiaram|manghimasok / makialam|to meddle; to snoop
+tl|makulóg|masakit|painful; hurt; aching
+tl|makuwárta|mayaman|moneyed, full of money / rich, wealthy
+tl|maliwánag|maliwanag|bright, brilliant, luminous / clear, vivid, understandable
+tl|malínaw|malinaw|clear (such as liquid, etc.)
+tl|mamirá|magkano|how much (what the cost or the price is)
+tl|mamùtan|mahalin|to be loved
+tl|man|naman|used to abate or soften the impacts of negatives and commands
+tl|mangaturog|pangarap|to dream
+tl|mangkók|mangkok / huwataw|bowl
+tl|mas|mas|comparative marker of inequality: more; -er
+tl|masuripot|marunong|wise, equitable, just, fair, impartial.
+tl|matabá|mataba|fat; obese; fatty; bulky; voluminous / rich; fertile (for soil) / greasy (for food)
+tl|matá|gising|awake / conscious
+tl|maungisán|kamuhian|to be hated
+tl|maísog|matapang|brave; courageous; fearless / fierce; ferocious / violent; cruel
+tl|mensáhe|mensahe|message
+tl|mga|mga|used to pluralize nouns: -s, -es
+tl|militár|militar|military
+tl|misyón|misyon|mission
+tl|mundág|ipinanganak|born
+tl|muráway|kapayapaan|peace / contentment / glory, bliss / heaven
+tl|máhàbas|magnanakaw|thief, robber
+tl|máma|nánay / iná|a mother; a (human) female who (a) parents a child (b) gives birth to a baby (c) donates a fertilized egg or (d) donates a body cell which has resulted in a…
+tl|mápa|mapa|map
+tl|mínsan|minsan|sometimes
+tl|mûna|muna|Used to indicate something to be done for a moment
+tl|nagini|demonyo (mitolohiyang Bikol)|demon forming part of a trinity with "arapayan" and "makbarubak" in Bikol mythology
+tl|nakainóm|nakainom|drunk; inebriated / intoxicated (in alcohol)
+tl|nasiyón|bansa / lipunan|nation; country
+tl|nem|kamusta / kumusta|hello
+tl|ngaspak|bibig / bunganga|mouth
+tl|ngábil|labi|lip
+tl|ngáning|upang|so that
+tl|ngáran|ngalan / pangalan|name (identity of a person or an object) / title / noun / naming after someone
+tl|ngímot|bibig / bunganga|mouth
+tl|ni|ni|of; possessive particle, used only with personal names
+tl|nindó|iyo|by you, of you; your
+tl|niyatò|atin / amin|by us, of us (including the person talking to) / our
+tl|nàgom|sarap|delectability, deliciousness
+tl|okra|okra|okra (Abelmoschus esculentus)
+tl|opisína|opisina|office
+tl|oso|oso|bear
+tl|otro|iba|another, other
+tl|pabór|pabor|favor (a kind or good deed) / favor; preference
+tl|pag-aláman|panganib|danger
+tl|pag-aráng|pag-asa / inaasahan|hope, aspiration
+tl|pagbalík|pagbalik / pagbabalik|return; act of coming back, to going back / act of returning (for) something
+tl|pagbâgo|pagbabago / baylo|change (process of something different) / act of changing; making something new / amending / transformation
+tl|paghab-ás|pagnanakaw|robbery; stealing; theft
+tl|pagkakatàon|pagkakataon|opportunity; chance
+tl|pagkatapos|pagkatapos|after; afterwards
+tl|paháyag|impormasyon / pabatid|information / act of informing
+tl|palsók|mamatay|to turn off; to switch off
+tl|palúya|dahan|moderation; act of slowing down / vulnerability; act of weakening something or someone / reduction of the volume (sound)
+tl|pamìbíon|dasal|prayer
+tl|panahón|panahon|age, epoch, period / season / weather
+tl|pangaípo|pangangailangan / kailangan|need
+tl|pangyári|pangyayari / balagha|occurrence, event
+tl|pangá|panga|jaw, jawbone
+tl|pantáy|pantay|level, even
+tl|papanay|tomboy / tibo|lesbian
+tl|papay|tatay / biyenang lalaki|one's own father or father-in-law / an affectionate or honorific term for an older man
+tl|paradálan|manonood|viewer, spectator / audience
+tl|paragibo|gumagawa|maker
+tl|paramasid|tagamasid|observer
+tl|parapakilímos|pulubi / tanglo|beggar
+tl|paráti|parati|always / often, frequently
+tl|parého|pareho|same; identical; equal / similar
+tl|pasabot|hudyat|gesture, signal / hint, clue
+tl|pasiyénte|pasyente|patient
+tl|pasénsiyá|pasensiya|patience, forebearance / endurance
+tl|pasíring|patungo|toward
+tl|paági|pamamaraan|method / system / procedure; manner
+tl|pelíkula|pelikula|motion picture, movie, film
+tl|pintúan|pintuan|doorway
+tl|pirilían|eleksiyon / botohan|the election
+tl|probléma|problema|problem
+tl|promésa|pangako|promise
+tl|propesíya|propesiya|prophecy
+tl|pruwéba|pruweba|proof; evidence / confirmation / verification
+tl|prémiyo|premyo|prize; award; reward / gift; present
+tl|présiyo|halaga / presyo|price
+tl|préso|preso|prisoner, inmate, convict
+tl|pulís|pulis|police; police officer
+tl|purít|huli|last, final
+tl|pági|pagi|stingray / manta ray
+tl|págtakmâ|kunin|a grab
+tl|pára|para|for
+tl|párte|parte|part, layer, segment / phase, stage / portion / section
+tl|pásil|madaling / madali|easy; simple; effortless
+tl|pétsa|petsa|date
+tl|pírak|pilak|silver / money
+tl|pò|po|marks respect toward the person the speaker is addressing
+tl|pùon|simula|start, beginning / stalk of a plant; trunk of a tree / leader
+tl|púgad|pugad|nest (bird-built structure)
+tl|rayô|agwat|farness; remoteness; distance
+tl|regálo|regalo|a gift, a present
+tl|reló|relo|watch; clock
+tl|respéto|respeto|respect / honor
+tl|retrato|retrato|a photograph; a picture made using a camera / a portrait
+tl|ribo|libo|thousand
+tl|ribók|ingay|noise
+tl|ringa|gawain / trabaho|occupation, job
+tl|rukyáw|papuri|homage; praise; tribute
+tl|ruróp|maunawaan / malaman|to comprehend / to find out about something
+tl|rábas|lumayas|to run away, to scamper
+tl|ráya|hanay|stripe / row
+tl|ríhaw|tandaan / alalahanin|to remember
+tl|rúta|ruta|route; itinerary
+tl|saindo|inyo|yours (possessive, in the plural)
+tl|sakripísiyo|handog|sacrifice
+tl|saksí|saksi|witness
+tl|sakuyà|akin|mine
+tl|samagták|salapi|money
+tl|sambót|utang|debt
+tl|samô|aming|1st person exclusive possessive pronoun: our
+tl|sangá|sanga|branch (of a plant) / branch; tributary (of a river, road, etc.)
+tl|sarhénto|sarhento|sergeant
+tl|sarô|mag-isa|alone, by oneself / united, unified
+tl|si|si|direct marker placed before names or terms of address of people / direct marker placed before an adjective used to refer to a person with those distinct…
+tl|sikát|sikat|renowned; famous
+tl|silahis|silahis|bisexual
+tl|singsing|singsing|ring
+tl|siyudadáno|mamamayan|citizen
+tl|siyudád|siyudad|city
+tl|siyémpre|siyempre|of course / always
+tl|soldádo|sundalo / kawal|soldier
+tl|solár|pag-aari / ari-arian|property / land
+tl|sorprésa|sorpresa|surprise
+tl|sulî|bili / bilhin|to buy
+tl|sábang|delta / sabangan|delta, a landform at the mouth of a river where it empties into a body of water
+tl|sábi|sabi|something said; statement / mention
+tl|sábi|sabihin / magsabi|to say
+tl|sákit|matigas|manner of suffering, bearing hardship / an instance of becoming difficult, hard, and/or complicated
+tl|tabá|taba|fat, lard / fatness (of a person, animal) / grease (for food, meat) / richness; fertility (for soil)
+tl|tabáy|binti|leg
+tl|tagâ|taga|slash; hack (from a sharp object)
+tl|taká|kita|Second-person form, used when speaking directly to the receiver of a verb, combining the first- and second-person. Replacement for ko ika (I or my and you).
+tl|tamà|tama|correct
+tl|tangô|tango|a nod
+tl|tanóg|tunog|sound; noise
+tl|taposon|tapusin|to finish; to end
+tl|taróm|talim|blade; cutting edge; point (of a knife); anything sharp / sharpness (able to cut through)
+tl|tatarámon|salita|word / expression / language
+tl|taták|tatak|brand; label; trademark / stamp; seal; imprint
+tl|telépono|telepono|telephone / cellular phone; mobile phone
+tl|tenér|manatili|to stay; to remain
+tl|tinanóm|halaman|plant
+tl|tiwalà|tiwala|trust
+tl|tubód|maniwala|to believe / to obey; to comply
+tl|tulák|tiyan|stomach / abdomen, belly / womb
+tl|tuóhan|kanan (kanang kamay ang gamit)|right-handed
+tl|táhaw|gitna|middle, midpoint
+tl|tános|katuwiran|straightness / methodology, systematicness / orderliness
+tl|tápos|tapos|finished; over
+tl|táwad|tawad|discount / bargain
+tl|témplo|templo|temple
+tl|tùo|karapatan|right (direction, side)
+tl|ungol|ungol|moan; groan; grunt / roar; growl; grumble
+tl|uniporme|uniporme|uniform (school attire)
+tl|usá|usa|deer
+tl|walá|kaliwa|left (direction, side)
+tl|wágas|ginto|gold mineral
+tl|yáman|yaman|wealth; riches / resource
+tl|yáon|nandito / nandoon|over here; over there
+tl|yári|mangyari|to happen, to occur
+tl|ági|dumaan|to pass by
+tl|ági|linya|tracks (of a footprint), prints (as of "fingerprints) / line (drawn by a pen(cil)) / direction
+tl|ági-ági|kuwento / istorya|story / events
+tl|ámay|maaga|early (occurring in advance)
+tl|ása|umasa / asahan|to hope; to expect
+tl|ási|bilib|impressed
+tl|ílaw|ilaw|light / flare / light bulb / lamp
+tl|ínit|init|heat; warmth / humidity / impatience
+tl|ínot|una|first
+tl|ísla|isla|island
+tl|ísog|tapang / katapangan|bravery; courage / fierceness; ferocity / violence; cruelty
+tl|ótro|ulit|redo; repeat
+tl|úmom|bangungot|nightmare / manner of stuffing something in one's mouth
+tl|útak|utak|brain / intelligence, intellect

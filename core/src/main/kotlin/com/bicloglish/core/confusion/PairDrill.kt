@@ -22,8 +22,8 @@ data class DrillQuestion(
 object PairDrill {
     fun build(a: Entry, b: Entry, language: Language, random: Random = Random.Default): List<DrillQuestion> {
         val words = listOf(a, b)
-        fun word(e: Entry) = e.text(language).substringBefore('/').trim()
-        fun meaning(e: Entry) = e.english.split(" / ", ";").first().trim()
+        fun word(e: Entry) = e.card(language).substringBefore('/').trim()
+        fun meaning(e: Entry) = e.card(Language.ENGLISH)
 
         fun pickWord(e: Entry): DrillQuestion {
             val options = words.map(::word).shuffled(random)
