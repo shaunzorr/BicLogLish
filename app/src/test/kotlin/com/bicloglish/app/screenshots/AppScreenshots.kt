@@ -149,7 +149,15 @@ class AppScreenshots {
                         once("07g_context_answer")
                         click("Good")
                     }
-                    has("Check") -> { missButGradeGood() }
+                    // Miss everything once: the word you keep missing then gets its rescue card.
+                    has("Check") && misses++ < 14 -> {
+                        click("Hint")
+                        once("07a_hint")
+                        click("I don't know")
+                        once("07a_gave_up")
+                        click("Again")
+                    }
+                    has("Check") -> missButGradeGood()
                     else -> compose.mainClock.advanceTimeBy(500)
                 }
             }
@@ -194,7 +202,7 @@ class AppScreenshots {
             click("START PRACTICE")
             // Troubling words come first (hardest first) and start with pick-from-four.
             var n = 0
-            while (n++ < 15 && text("I don't know").fetchSemanticsNodes().isEmpty()) {
+            while (n++ < 80 && text("I don't know").fetchSemanticsNodes().isEmpty()) {
                 when {
                     text("Pick the", substring = true).fetchSemanticsNodes().isNotEmpty() -> {
                         shot("09b_practice_choice")
